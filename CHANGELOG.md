@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-09
+
+### Added
+- Market Intel has a Get latest prices button: it downloads the newest prices from the GitHub site, checks them and keeps them on this PC. Nothing changes unless every list arrives and passes the check. A new league is accepted and named.
+- A status line with the league, where the prices come from and their age, progress while downloading and plain messages when it fails.
+- Prices count as stale after 3 hours, measured from the oldest list, which is named. The unique-item lists show as not updated with the reason, and Market Intel shows a greyed Uniques tab.
+- poe.ninja is credited with a link. Market Intel, its status and the item check reload by themselves when new prices are saved.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added

@@ -139,5 +139,30 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .content > footer { order: 2; }
 .update-notice, .game-data-notice { order: 3; font-size: 0.85rem; }
 
+/* GH-3 price sync */
+.sync-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sync-head h2 { margin: 0; }
+.chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.78rem; color: var(--muted); }
+.chip-ok { color: var(--green); border-color: #1f6f45; }
+.chip-new { color: #f4e6b0; border-color: #8a7431; background: #2b2410; }
+.sync-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.sync-bar.stale { border-color: #8a7431; border-left: 5px solid #e6c04a; background: #2b2410; }
+.sync-bar.error { border-color: #7a3a3a; border-left: 5px solid #e0626b; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
+.sync-dot.old { background: #e6c04a; }
+.sync-dot.bad { background: #e0626b; }
+.sync-dot.busy { background: var(--purple); }
+.sync-text { flex: 1; min-width: 220px; }
+.sync-sub { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.progress { height: 6px; border-radius: 4px; background: #0a0f20; margin-top: 6px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--purple); }
+.btn-primary { background: linear-gradient(90deg, #5b2fd6, #7c4dff); border-color: var(--purple-2); font-weight: 600; }
+.msg-line { margin: 8px 0 0; font-size: 0.88rem; }
+.msg-ok { color: var(--green); }
+.msg-bad { color: #ff9aa2; }
+.price-status a, .note a, .pub-note a { color: var(--purple-2); }
+.why { color: var(--muted); font-size: 0.88rem; }
+.tab small { color: var(--muted); font-size: 0.75rem; }
+.tab:disabled { opacity: 0.55; border-style: dashed; cursor: default; }
 @media (max-width: 1000px) { .dash-hero, .dash-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 720px) { .shell { flex-direction: column; } .sidebar { width: auto; border-right: 0; border-bottom: 1px solid var(--line); } .sidebar nav { flex-direction: row; flex-wrap: wrap; } .dash-hero, .dash-grid { grid-template-columns: 1fr; } }

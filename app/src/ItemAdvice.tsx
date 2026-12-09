@@ -3,6 +3,7 @@ import { VERDICT_LABEL, adviceFor, loadPriceData, needKind, priceLookup, saveLas
 import type { Advice, PriceResult } from './itemCheck';
 import type { ParsedItem } from './itemParser';
 import { describeAge } from './pricesLib';
+import { usePricesVersion } from './PriceSync';
 
 export function AdviceView({ item, price, advice }: { item: ParsedItem; price: PriceResult; advice: Advice }) {
   return (
@@ -41,6 +42,7 @@ export function AdviceView({ item, price, advice }: { item: ParsedItem; price: P
 
 export default function ItemAdvice({ item }: { item: ParsedItem }) {
   const [view, setView] = useState<{ price: PriceResult; advice: Advice } | null>(null);
+  const version = usePricesVersion();
   useEffect(() => {
     let alive = true;
     setView(null);
@@ -55,6 +57,6 @@ export default function ItemAdvice({ item }: { item: ParsedItem }) {
     return () => {
       alive = false;
     };
-  }, [item]);
+  }, [item, version]);
   return view ? <AdviceView item={item} price={view.price} advice={view.advice} /> : <p className="item-hint">Checking the saved prices...</p>;
 }

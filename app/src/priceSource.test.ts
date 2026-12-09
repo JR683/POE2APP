@@ -99,4 +99,23 @@ describe('priceFetch', () => {
     expect(await (await e.priceFetch('game/x.json')).text()).toBe('{}');
     expect(await leagueOf(make(net({}, bundled(OLD)), null), 'prices/index.json')).toBe('Standard');
   });
+
+  it('GH-3: reports progress, stamps the save time and says where prices come from', async () => {
+    const { st, store } = mem();
+    const e = make(net(set(L, NEW), bundled(OLD)), store);
+    expect(await e.source()).toEqual({ downloaded: false, savedAt: null, bundledAt: OLD });
+    const steps: string[] = [];
+    await e.sync((done, all) => steps.push(`${done}/${all}`));
+    expect([steps, st.value!.savedAt]).toEqual([['0/2', '1/2', '2/2'], '2026-12-11T21:00:00.000Z']);
+    expect(await e.source()).toEqual({ downloaded: true, savedAt: '2026-12-11T21:00:00.000Z', bundledAt: OLD });
+  });
+
+  it('GH-3: goes back to the built-in prices and tells listeners', async () => {
+    const e = make(net({}, bundled(OLD)), mem(snap(L, NEW)).store);
+    let told = 0;
+    e.onChange(() => told++);
+    expect(await leagueOf(e, 'prices/index.json')).toBe(L);
+    expect(await e.clearDownloaded()).toBe(true);
+    expect([await leagueOf(e, 'prices/index.json'), await leagueOf(e, 'prices/Currency.json'), told]).toEqual(['Standard', 'Standard', 1]);
+  });
 });

@@ -7,6 +7,7 @@ import { checkSnapshot, chooseSource, publishedUrl } from './priceSyncLib';
 import type { FailKind } from './priceSyncLib';
 
 export interface EngineDeps { fetchFn: typeof fetch; getStore: () => PriceStore | null; now?: () => number }
+export interface SourceInfo { downloaded: boolean; savedAt: string | null; bundledAt: string | null }
 export type SyncResult = { status: 'saved'; fetchedAt: string; league: string } | { status: 'same' } | { status: 'failed'; kind: FailKind; detail: string };
 
 const PRICE_PATH = /^prices\/([\w-]+\.json)(\?.*)?$/;
@@ -54,7 +55,7 @@ export function createPriceEngine(deps: EngineDeps) {
     return typeof text === 'string' ? json(text) : new Response('', { status: 404 });
   }
 
-  async function sync(): Promise<SyncResult> {
+  async function sync(onProgress?: (done: number, total: number) => void): Promise<SyncResult> {
     const fail = (kind: FailKind, detail = ''): SyncResult => ({ status: 'failed', kind, detail });
     try {
       const get = (path: string) => deps.fetchFn(publishedUrl(path), { cache: 'no-store' });
@@ -68,14 +69,18 @@ export function createPriceEngine(deps: EngineDeps) {
       if (times.length > 0 && !(Date.parse(index.fetchedAt) > Math.max(...times))) return { status: 'same' };
       const wanted = index.files.filter((f) => f.ok && f.count > 0);
       if (wanted.some((f) => !SAFE_FILE.test(f.file))) return fail('bad-data', 'unsafe file name');
+      let done = 0;
+      onProgress?.(0, wanted.length);
       const got = await Promise.all(wanted.map(async (f) => {
         const r = await get(`prices/${f.file}`);
-        return [f.file, r.ok ? await r.text() : null] as const;
+        const text = r.ok ? await r.text() : null;
+        onProgress?.(++done, wanted.length);
+        return [f.file, text] as const;
       }));
       const texts: Record<string, string | null> = Object.fromEntries(got);
       const check = checkSnapshot(indexText, texts);
       if (!check.ok) return fail(check.kind, check.detail);
-      const next: Snapshot = { indexText, fetchedAt: index.fetchedAt, files: texts as Record<string, string> };
+      const next: Snapshot = { indexText, fetchedAt: index.fetchedAt, savedAt: new Date(now()).toISOString(), files: texts as Record<string, string> };
       const s = getStore();
       if (!s || !(await s.save(next))) return fail('store');
       snapshot = next;
@@ -91,10 +96,27 @@ export function createPriceEngine(deps: EngineDeps) {
     listeners.add(cb);
     return () => void listeners.delete(cb);
   };
-  return { priceFetch, sync, onChange };
+  async function source(): Promise<SourceInfo> {
+    const snap = await current();
+    const bundled = await bundledAt();
+    const downloaded = !!snap && chooseSource(bundled, snap.fetchedAt) === 'downloaded';
+    return { downloaded, savedAt: downloaded ? snap?.savedAt ?? null : null, bundledAt: bundled };
+  }
+  // Back to the built-in prices: the downloaded copy is removed.
+  async function clearDownloaded(): Promise<boolean> {
+    const s = getStore();
+    if (s && !(await s.clear())) return false;
+    snapshot = null;
+    useDownloaded = null;
+    listeners.forEach((cb) => cb());
+    return true;
+  }
+  return { priceFetch, sync, onChange, source, clearDownloaded };
 }
 
 const engine = createPriceEngine({ fetchFn: (input, init) => fetch(input, init), getStore: () => openPriceStore() });
 export const priceFetch: typeof fetch = engine.priceFetch;
 export const syncPrices = engine.sync;
 export const onPricesChanged = engine.onChange;
+export const priceSourceInfo = engine.source;
+export const clearDownloadedPrices = engine.clearDownloaded;

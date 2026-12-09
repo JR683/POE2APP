@@ -3,6 +3,7 @@ import PriceStatus from './PriceStatus';
 import { GROUPS, autoUnit, changeLabel, filterSort, formatAmount, formatCount, groupFor, loadPriceFile, lowSupport, priceIn, sparkPath, unitLabel, unitsOf } from './marketLib';
 import type { SortKey, Unit } from './marketLib';
 import { priceFetch } from './priceSource';
+import SyncBar, { usePricesVersion } from './PriceSync';
 import { loadPriceIndex } from './pricesLib';
 import type { PriceFile, PriceIndex, PriceLine } from './pricesLib';
 
@@ -69,25 +70,29 @@ export default function MarketView() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('value');
   const [limit, setLimit] = useState(PAGE);
+  const version = usePricesVersion();
 
   useEffect(() => {
     let alive = true;
-    loadPriceIndex(priceFetch).then((loaded) => alive && setIndex(loaded));
+    loadPriceIndex(priceFetch).then((loaded) => alive && (setFiles({}), setIndex(loaded)));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [version]);
 
   const ready = index ? index.files.filter((f) => f.ok && f.count > 0) : [];
   const groups = GROUPS.filter((g) => ready.some((f) => groupFor(f.kind, f.type) === g.id));
   const active = groups.find((g) => g.id === group) ?? groups[0];
+  // poe.ninja has no unique-item prices right now: show the tab greyed instead of hiding it.
+  const noUniques = !!index && !groups.some((g) => g.id === 'uniques') && index.files.some((f) => f.kind === 'item');
+  const tabs = noUniques ? [...groups, { id: 'no-uniques', label: 'Uniques', types: [] }] : groups;
   const wanted = ready.filter((f) => f.file === CURRENCY_FILE || (active && groupFor(f.kind, f.type) === active.id)).map((f) => f.file);
 
   useEffect(() => {
     for (const file of wanted) {
       if (!(file in files)) loadPriceFile(file, priceFetch).then((loaded) => setFiles((prev) => ({ ...prev, [file]: loaded })));
     }
-  }, [wanted.join('|')]);
+  }, [wanted.join('|'), index]);
 
   const currency = files[CURRENCY_FILE] ?? null;
   const units = currency ? unitsOf(currency.primary, currency.rates) : [];
@@ -98,13 +103,15 @@ export default function MarketView() {
 
   return (
     <div>
+      <SyncBar />
       <PriceStatus />
       {active ? (
         <>
           <div className="market-groups">
-            {groups.map((g) => (
-              <button key={g.id} className={g.id === active.id ? 'tab active' : 'tab'} aria-pressed={g.id === active.id} onClick={() => { setGroup(g.id); setLimit(PAGE); }}>
+            {tabs.map((g) => (
+              <button key={g.id} className={g.id === active.id ? 'tab active' : 'tab'} aria-pressed={g.id === active.id} disabled={g.id === 'no-uniques'} title={g.id === 'no-uniques' ? 'poe.ninja has no unique-item prices right now' : undefined} onClick={() => { setGroup(g.id); setLimit(PAGE); }}>
                 {g.label}
+                {g.id === 'no-uniques' ? <small> no prices yet</small> : null}
               </button>
             ))}
           </div>
@@ -129,7 +136,7 @@ export default function MarketView() {
           {loaded.length > 0 && rows.length === 0 ? <p>Nothing matches that search.</p> : null}
           {rows.length > 0 ? <MarketTable lines={rows.slice(0, limit)} kind={kind} units={units} unitId={unitId} names={names} /> : null}
           {rows.length > limit ? <button className="tab" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, rows.length - limit)} more</button> : null}
-          <p className="note">Prices are poe.ninja estimates. Lists are built from the saved price files, so new items appear after the next hourly update.</p>
+          <p className="note">Prices: <a href="https://poe.ninja" target="_blank" rel="noreferrer">poe.ninja</a> {"(https://poe.ninja)"}. They are estimates. Lists are built from the saved price files, so new items appear after the next hourly update.</p>
         </>
       ) : null}
     </div>

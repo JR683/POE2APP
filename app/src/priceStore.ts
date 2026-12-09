@@ -1,5 +1,5 @@
 // The downloaded prices as ONE IndexedDB record (a save is all or nothing). Nothing runs at import; null when IndexedDB is unavailable.
-export interface Snapshot { indexText: string; fetchedAt: string; files: Record<string, string> }
+export interface Snapshot { indexText: string; fetchedAt: string; savedAt?: string; files: Record<string, string> }
 export interface PriceStore { load(): Promise<Snapshot | null>; save(snapshot: Snapshot): Promise<boolean>; clear(): Promise<boolean> }
 
 const STORE = 'snapshots';

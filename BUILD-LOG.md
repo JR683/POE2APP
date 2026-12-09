@@ -19,3 +19,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.9.1 | 2026-12-09 | Repo files for GitHub (repo JR683/POE2APP): .gitignore (keeps node_modules, d... | npm run build | PASS: build ok, js 269 kB, 7 new tests pass | Harness |
 | 0.9.2 | 2026-12-09 | League choice now scores every league instead of taking the first one that is... | npm run build | PASS: build ok, js 271 kB, 2 new test files pass | Harness |
 | 0.10.0 | 2026-12-09 | Price sync engine (no buttons yet): downloaded prices are kept in the browser... | npm run build | PASS: build ok, js 276 kB, 2 new test files pass | Harness |
+| 0.11.0 | 2026-12-09 | Market Intel has a Get latest prices button: it downloads the newest prices f... | npm run build | PASS: build ok, js 282 kB, 1 new and 1 extended test file pass | Harness |
