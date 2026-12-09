@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import HeroCard from './HeroCard';
 import LastItem from './LastItem';
+import StaleHint, { StaleChip } from './StaleHint';
 import { statValue } from './pobImport';
 import type { Character } from './pobImport';
 
@@ -23,6 +24,7 @@ function Soon({ text }: { text: string }) {
 export default function Dashboard({ onNavigate, character = null }: { onNavigate: (id: string) => void; character?: Character | null }) {
   return (
     <div className="dash">
+      <StaleHint />
       <div className="dash-hero">
         {character ? <HeroCard character={character} onNavigate={onNavigate} /> : (
         <section className="card hero">
@@ -117,6 +119,7 @@ export default function Dashboard({ onNavigate, character = null }: { onNavigate
                 </span>
               ))}
             </div>
+            <StaleChip />
             <Soon text="Charts use the price history that poe.ninja provides (P12)." />
             <p>
               <button className="btn" onClick={() => onNavigate('market')}>

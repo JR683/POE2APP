@@ -50,6 +50,16 @@ export function syncMessage(r: SyncResult, before: string | null, lists: number)
   const moved = before && before !== r.league ? `New league: ${r.league} (you had ${before}). ` : '';
   return { status: 'saved', title: 'Done', text: `${moved}Downloaded ${lists} lists and saved them on this PC. Item Analyzer and Market Intel now use them.` };
 }
+// One row per price list for Settings: its age and whether it was updated, kept from before (its update failed) or not updated.
+export interface ListRow { label: string; count: number; minutes: number | null; state: 'updated' | 'kept' | 'none'; item: boolean }
+export function listRows(index: PriceIndex, nowMs: number): ListRow[] {
+  const top = Date.parse(index.fetchedAt || '');
+  return index.files.map((f) => {
+    const at = Date.parse(f.fetchedAt || index.fetchedAt || '');
+    const usable = f.ok && f.count > 0 && !Number.isNaN(at);
+    return { label: listLabel(f.type), count: f.count, minutes: usable ? minutesSince(at, nowMs) : null, state: !usable ? 'none' : at < top ? 'kept' : 'updated', item: f.kind === 'item' };
+  });
+}
 export type SourceKind = 'downloaded' | 'bundled';
 // The newer price time wins; a tie, or a downloaded time that cannot be read, goes to the bundled copy.
 export function chooseSource(bundledAt: string | null, downloadedAt: string | null): SourceKind {

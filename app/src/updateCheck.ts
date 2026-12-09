@@ -22,9 +22,9 @@ export function isNewerVersion(latest: string, current: string): boolean {
   return false;
 }
 
-export async function fetchLatestVersion(fetchFn: typeof fetch = fetch): Promise<string | null> {
+export async function fetchLatestVersion(fetchFn: typeof fetch = fetch, url = 'version.json'): Promise<string | null> {
   try {
-    const response = await fetchFn(`version.json?ts=${Date.now()}`, { cache: 'no-store' });
+    const response = await fetchFn(`${url}?ts=${Date.now()}`, { cache: 'no-store' });
     if (!response.ok) return null;
     return parseVersion(await response.text());
   } catch {

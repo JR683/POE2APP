@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-09
+
+### Added
+- Settings has a Data and updates card: price source, league, age, the built-in copy, Get latest prices, Use the prices built into this app, a row per price list (updated, kept an older copy, or not updated), the app version against the published one, the update.cmd steps and the poe.ninja credit.
+- The Dashboard shows an amber bar with a Get latest prices button, and a chip on the Market Intelligence card, while the oldest price list is more than 3 hours old. If GitHub's copy is old too, it points to the Actions page.
+
 ## [0.11.0] - 2026-12-09
 
 ### Added

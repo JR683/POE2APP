@@ -164,5 +164,24 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .why { color: var(--muted); font-size: 0.88rem; }
 .tab small { color: var(--muted); font-size: 0.75rem; }
 .tab:disabled { opacity: 0.55; border-style: dashed; cursor: default; }
+.set-card { margin-bottom: 16px; }
+.set-card h4 { margin: 14px 0 4px; }
+.set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.set-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.set-buttons { margin: 14px 0 4px; }
+.steps { margin: 6px 0 0; padding-left: 20px; font-size: 0.92rem; line-height: 1.55; }
+.steps code { font-family: ui-monospace, Consolas, monospace; background: #0a0f20; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 0.85rem; }
+.pub-note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+.list-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.list-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.list-table td { padding: 4px 8px; border-bottom: 1px solid #1a2240; }
+.list-table .num { text-align: right; }
+.st-updated { color: var(--green); }
+.st-kept, .st-warn { color: #e6c04a; }
+.st-none { color: var(--muted); }
+.hint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 14px; margin-bottom: 14px; border: 1px solid #8a7431; border-left: 5px solid #e6c04a; border-radius: 10px; background: #2b2410; color: #f4e6b0; font-size: 0.9rem; }
+.hint-bar .grow { flex: 1; min-width: 240px; }
+.hint-bar a { color: #f4e6b0; }
+@media (max-width: 720px) { .set-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1000px) { .dash-hero, .dash-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 720px) { .shell { flex-direction: column; } .sidebar { width: auto; border-right: 0; border-bottom: 1px solid var(--line); } .sidebar nav { flex-direction: row; flex-wrap: wrap; } .dash-hero, .dash-grid { grid-template-columns: 1fr; } }

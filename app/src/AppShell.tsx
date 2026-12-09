@@ -7,6 +7,7 @@ import Sidebar from './Sidebar';
 import UpdateNotice from './UpdateNotice';
 import GameDataNotice from './GameDataNotice';
 import WhatsNew from './WhatsNew';
+import DataSettings from './DataSettings';
 import { DEFAULT_NAV, NAV } from './navItems';
 import { clearCharacter, loadCharacter, saveCharacter } from './pobImport';
 import type { Character } from './pobImport';
@@ -41,7 +42,10 @@ export default function App() {
           ) : active === 'market' ? (
             <MarketView />
           ) : active === 'settings' ? (
-            <WhatsNew />
+            <>
+              <DataSettings />
+              <WhatsNew />
+            </>
           ) : (
             <section className="card">
               <h2>{current.label}</h2>
