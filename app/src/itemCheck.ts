@@ -1,7 +1,8 @@
 // Price lookup and keep/sell hints for a pasted item, from this app's own saved price files.
 import type { ItemRarity, ParsedItem } from './itemParser';
 import { autoUnit, formatAmount, loadPriceFile, lowSupport, priceIn, unitLabel, unitsOf } from './marketLib';
-import { ageMinutes, freshness, loadPriceIndex } from './pricesLib';
+import { priceFetch } from './priceSource';
+import { ageMinutes, dataFetchedAt, freshness, loadPriceIndex } from './pricesLib';
 import type { PriceFile, PriceLine } from './pricesLib';
 import type { Store } from './pobImport';
 
@@ -46,7 +47,7 @@ export function judgeScale(data: PriceData): ValueScale | null {
 // The old fixed steps (1 and 10 Exalted) are gone: see MAYBE_FROM_DIVINE and SELL_FROM_DIVINE above.
 // Verdict steps: see judgeScale above.
 
-export async function loadPriceData(need: 'item' | 'exchange', fetchFn: typeof fetch = fetch): Promise<PriceData | null> {
+export async function loadPriceData(need: 'item' | 'exchange', fetchFn: typeof fetch = priceFetch): Promise<PriceData | null> {
   const index = await loadPriceIndex(fetchFn);
   if (!index) return null;
   const ok = index.files.filter((f) => f.ok);
@@ -57,7 +58,7 @@ export async function loadPriceData(need: 'item' | 'exchange', fetchFn: typeof f
   const currency = loaded.find((f) => f.kind === 'exchange' && f.type === 'Currency');
   const files = loaded.filter((f) => f.kind === need);
   if (files.length === 0) return null;
-  return { fetchedAt: index.fetchedAt, primary: currency ? currency.primary : null, rates: currency ? currency.rates : {}, names: currency ? currency.lines : [], files, settling: index.thin };
+  return { fetchedAt: dataFetchedAt(index), primary: currency ? currency.primary : null, rates: currency ? currency.rates : {}, names: currency ? currency.lines : [], files, settling: index.thin };
 }
 
 export function needKind(item: ParsedItem): 'item' | 'exchange' | null {

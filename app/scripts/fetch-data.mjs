@@ -75,7 +75,7 @@ for (const job of makeJobs(league)) {
   const file = fileNameFor(job.kind, job.type);
   const path = join(dataDir, file);
   const before = previous ? previous.files.find((f) => f.file === file) : undefined;
-  const entry = { kind: job.kind, type: job.type, file, count: before ? before.count : 0, ok: false };
+  const entry = { kind: job.kind, type: job.type, file, count: before ? before.count : 0, ok: false, fetchedAt: before ? before.fetchedAt || (previous ? previous.fetchedAt : null) : null };
   files.push(entry);
   if (stopped) {
     if (sameLeague && before && before.ok && before.count > 0 && existsSync(path)) entry.ok = true;
@@ -85,7 +85,12 @@ for (const job of makeJobs(league)) {
   await sleep(DELAY_MS);
   try {
     const res = await get(job.url, sameLeague && existsSync(path) ? etags[file] : undefined);
+    if (res.status === 304 && !(before && before.count > 0 && existsSync(path))) {
+      delete etags[file];
+      throw new Error('unchanged, but there is no saved copy with prices');
+    }
     if (res.status === 304) {
+      entry.fetchedAt = fetchedAt;
       entry.ok = true;
       console.log(`fetch-data: ${file} unchanged`);
       continue;
@@ -95,9 +100,11 @@ for (const job of makeJobs(league)) {
     const meta = { league, type: job.type, fetchedAt };
     const raw = await res.json();
     const data = job.kind === 'exchange' ? normalizeExchange(raw, meta) : normalizeItems(raw, meta);
+    if (data.lines.length === 0) throw new Error('poe.ninja returned an empty list');
     writeFileSync(path, JSON.stringify(data));
     if (res.headers.get('etag')) etags[file] = res.headers.get('etag');
     entry.count = data.lines.length;
+    entry.fetchedAt = fetchedAt;
     entry.ok = true;
     console.log(`fetch-data: ${file} ${data.lines.length} lines`);
   } catch (err) {

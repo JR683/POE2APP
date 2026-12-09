@@ -6,6 +6,16 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-09
+
+### Added
+- Price sync engine (no buttons yet): downloaded prices are kept in the browser (IndexedDB); the newer of them and the built-in copy is used by Market Intel and the item check. A sync is all or nothing and accepts a league change.
+- index.json has a fetchedAt per list; the price age is the oldest usable list's.
+
+### Fixed
+- A list that keeps failing looked fresh (its kept copy carried the new index time).
+- A list poe.ninja returns empty (today all 9 unique-item lists) is no longer marked ok.
+
 ## [0.9.2] - 2026-12-09
 
 ### Fixed

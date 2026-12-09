@@ -13,7 +13,7 @@ export interface PriceFile {
   schema: 1; kind: PriceKind; type: string; league: string; fetchedAt: string;
   primary: string | null; secondary: string | null; rates: Record<string, number>; lines: PriceLine[];
 }
-export interface IndexEntry { kind: PriceKind; type: string; file: string; count: number; ok: boolean; thin: boolean }
+export interface IndexEntry { kind: PriceKind; type: string; file: string; count: number; ok: boolean; thin: boolean; fetchedAt: string | null }
 export interface PriceIndex {
   schema: 1; source: 'poe.ninja'; game: 'poe2'; fetchedAt: string | null; appVersion: string;
   league: string | null; challengeLeague: boolean; leagues: League[]; files: IndexEntry[]; errors: string[];
@@ -167,7 +167,7 @@ export function parsePriceIndex(text: string): PriceIndex | null {
   for (const entry of arr(o.files)) {
     const f = obj(entry);
     const kind = f.kind === 'item' || f.kind === 'exchange' ? f.kind : null;
-    if (kind && str(f.file)) files.push({ kind, type: str(f.type), file: str(f.file), count: num(f.count) ?? 0, ok: f.ok === true, thin: f.thin === true });
+    if (kind && str(f.file)) files.push({ kind, type: str(f.type), file: str(f.file), count: num(f.count) ?? 0, ok: f.ok === true, thin: f.thin === true, fetchedAt: str(f.fetchedAt) || null });
   }
   return {
     schema: 1, source: 'poe.ninja', game: 'poe2', fetchedAt: o.fetchedAt as string | null, appVersion: str(o.appVersion),
@@ -184,6 +184,18 @@ export function ageMinutes(fetchedAt: string | null, nowMs: number): number | nu
 export function isDue(index: PriceIndex | null, nowMs: number, minMinutes = 55): boolean {
   const age = index ? ageMinutes(index.fetchedAt, nowMs) : null;
   return age === null || age >= minMinutes;
+}
+
+// When the oldest usable list was really fetched (a kept copy of a failing list is older than the index time). No per-list time: use the index time.
+export function dataFetchedAt(index: PriceIndex): string | null {
+  let oldest: string | null = null;
+  for (const f of index.files) {
+    if (!f.ok || f.count <= 0) continue;
+    const at = f.fetchedAt || index.fetchedAt;
+    if (!at) return null;
+    if (oldest === null || Date.parse(at) < Date.parse(oldest)) oldest = at;
+  }
+  return oldest;
 }
 
 export type Freshness = 'fresh' | 'old' | 'stale';

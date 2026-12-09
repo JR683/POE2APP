@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PriceStatus from './PriceStatus';
 import { GROUPS, autoUnit, changeLabel, filterSort, formatAmount, formatCount, groupFor, loadPriceFile, lowSupport, priceIn, sparkPath, unitLabel, unitsOf } from './marketLib';
 import type { SortKey, Unit } from './marketLib';
+import { priceFetch } from './priceSource';
 import { loadPriceIndex } from './pricesLib';
 import type { PriceFile, PriceIndex, PriceLine } from './pricesLib';
 
@@ -71,7 +72,7 @@ export default function MarketView() {
 
   useEffect(() => {
     let alive = true;
-    loadPriceIndex().then((loaded) => alive && setIndex(loaded));
+    loadPriceIndex(priceFetch).then((loaded) => alive && setIndex(loaded));
     return () => {
       alive = false;
     };
@@ -84,7 +85,7 @@ export default function MarketView() {
 
   useEffect(() => {
     for (const file of wanted) {
-      if (!(file in files)) loadPriceFile(file).then((loaded) => setFiles((prev) => ({ ...prev, [file]: loaded })));
+      if (!(file in files)) loadPriceFile(file, priceFetch).then((loaded) => setFiles((prev) => ({ ...prev, [file]: loaded })));
     }
   }, [wanted.join('|')]);
 
