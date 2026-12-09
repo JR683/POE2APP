@@ -1,0 +1,90 @@
+# Deploys the app and fresh poe.ninja prices to GitHub Pages: on every push to main, every hour, and on demand (Run workflow).
+# Prices are NOT committed to git. They are fetched here, built into the site and deployed. The last published prices and game data are restored first, so a list that fails keeps its last copy.
+# If the whole fetch fails on the hourly run the job stops before deploy and the live site keeps its previous copy.
+# Public repos: GitHub pauses hourly runs after 60 days with no commits. Click Enable workflow at https://github.com/JR683/POE2APP/actions if it emails you.
+# Assumes the repository root is the POE2APP folder (CHANGELOG.md sits beside app/).
+# Jerry decides when to commit and push. Nothing here runs on this PC; the workflow runs on GitHub.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - name: Restore last published data
+        shell: bash
+        run: |
+          BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          mkdir -p data/prices data/game
+          for f in prices/index.json prices/etags.json game/index.json game/bases.json; do
+            curl -fsSL --retry 2 --max-time 60 "$BASE/$f" -o "data/$f" || rm -f "data/$f"
+          done
+          if [ -f data/prices/index.json ]; then
+            node -e "const i=JSON.parse(require('fs').readFileSync('data/prices/index.json','utf8'));for(const f of i.files||[])console.log(f.file)" |
+            while read -r f; do curl -fsSL --retry 2 --max-time 60 "$BASE/prices/$f" -o "data/prices/$f" || rm -f "data/prices/$f"; done
+          fi
+          ls data/prices | wc -l
+        continue-on-error: true
+      - name: Fetch poe.ninja prices
+        shell: bash
+        run: |
+          FORCE=""; if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then FORCE="--force"; fi
+          set +e
+          node scripts/fetch-data.mjs $FORCE
+          code=$?
+          if [ "$code" = "2" ]; then echo "::warning::Some price lists failed; their last published copies were kept."; exit 0; fi
+          exit $code
+        working-directory: app
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        env:
+          POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+      - run: node scripts/fetch-game-data.mjs
+        working-directory: app
+        continue-on-error: true
+        env:
+          POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+      - run: npm run test:run
+        working-directory: app
+        if: github.event_name == 'push'
+      - run: npm run build
+        working-directory: app
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    timeout-minutes: 10
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

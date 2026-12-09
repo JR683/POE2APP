@@ -1,0 +1,19 @@
+# Build log
+
+One row per build or release, newest at the bottom. Add a row every time a build is run for a release (skill: release-cut does this). The CHANGELOG says what changed for people; this log says what was built and whether it worked.
+
+Columns: version, date (America/New_York), what changed (one line), build command, result (PASS or FAIL with the key number or error), who ran it.
+
+| Version | Date | What changed | Build command | Result | Run by |
+|---|---|---|---|---|---|
+| 0.0.0 | 2026-12-08 | Project folder and plan created; no build yet | n/a | n/a | Charlie |
+| 0.1.0 | 2026-12-08 | App skeleton: tabs, What's new view, version 0.1.0 | npm run build | PASS: build ok, js 222 kB, 2 tests pass | Harness |
+| 0.2.0 | 2026-12-08 | Update notice: the app checks version.json every ten minutes and when you ret... | npm run build | PASS: build ok, js 224 kB, 6 new tests pass | Harness |
+| 0.3.0 | 2026-12-08 | Price data pipeline: a script (app\scripts\fetch-data.mjs) saves poe.ninja cu... | npm run build | PASS: build ok, js 228 kB, 7 new tests pass | Harness |
+| 0.4.0 | 2026-12-08 | The Prices tab now shows market tables for currency, gems, runes and cores, a... | npm run build | PASS: build ok, js 235 kB, 9 new tests pass | Harness |
+| 0.5.0 | 2026-12-08 | Game data import: a script (app\scripts\fetch-game-data.mjs) saves 1,828 rele... | npm run build | PASS: build ok, js 237 kB, 5 new tests pass | Harness |
+| 0.6.0 | 2026-12-08 | Dashboard look after Jerry's mockup: dark navy background with purple accents... | npm run build | PASS: build ok, js 242 kB, 3 new tests pass | Harness |
+| 0.7.0 | 2026-12-08 | Character import: paste a Path of Building 2 code on the Character page. It i... | npm run build | PASS: build ok, js 251 kB, 6 new tests pass | Harness |
+| 0.8.0 | 2026-12-08 | Item Analyzer page: paste item text from the game (Ctrl+C, or Ctrl+Alt+C for ... | npm run build | PASS: build ok, js 261 kB, 5 new tests pass | Harness |
+| 0.9.0 | 2026-12-09 | Item Analyzer shows a price and a keep or sell hint with reasons. Uniques, cu... | npm run build | PASS: build ok, js 269 kB, 6 new tests pass | Harness |
+| 0.9.1 | 2026-12-09 | Repo files for GitHub (repo JR683/POE2APP): .gitignore (keeps node_modules, d... | npm run build | PASS: build ok, js 269 kB, 7 new tests pass | Harness |

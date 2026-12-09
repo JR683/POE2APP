@@ -1,0 +1,101 @@
+# Changelog
+
+All notable changes to POE2APP are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+Rules: every paste that changes the app adds a line under Unreleased. Cutting a release moves those lines under a new version heading (skill: release-cut). Never edit released entries.
+
+## [Unreleased]
+
+## [0.9.1] - 2026-12-09
+
+### Added
+- Repo files for GitHub (repo JR683/POE2APP): .gitignore (keeps node_modules, dist, logs, downloaded data and private .harness files out of git), .gitattributes, and update.cmd (double-click: git pull, npm ci only if package-lock.json changed, then build).
+- README: how hosting and updates work, and a credit to poe.ninja for the prices.
+- One new test file that guards the repo files, the workflow, update.cmd and the AGENTS.md size.
+
+### Changed
+- The hourly deploy workflow now deploys on every push to main (not only on tags), restores the last published prices and game data before fetching so a failed list keeps its last copy, treats a partly failed fetch as a warning, runs the tests on pushes, and has time limits.
+- fetch-data.mjs keeps the last copy of a price list that fails to download.
+- AGENTS.md trimmed and updated for git and hosting.
+
+## [0.9.0] - 2026-12-09
+
+### Added
+- Item Analyzer shows a price and a keep or sell hint with reasons. Uniques, currency and gems are matched by name in the saved poe.ninja prices; rares are scored from tiers and rolls (Ctrl+Alt+C copy). Rares get a link to the official trade site.
+- The dashboard card Latest Item Analysis shows the last item analyzed, kept in this browser only.
+- One new test file.
+
+## [0.8.0] - 2026-12-08
+
+### Added
+- Item Analyzer page: paste item text from the game (Ctrl+C, or Ctrl+Alt+C for tiers) and the app reads rarity, class, base, item level, requirements, sockets, properties, runes, implicit and explicit modifiers.
+- With the Ctrl+Alt+C copy it also shows prefix or suffix, modifier name, tier, tags and how high each roll is in its range. A plain copy works too, without tiers.
+- The text is read in this browser only. The app never reads the clipboard or the game by itself. Price and keep or sell advice come in a later step.
+- Five sidebar icons that P28 turned into wrong characters are back to their \u escapes.
+- One new test file.
+
+## [0.7.0] - 2026-12-08
+
+### Added
+- Character import: paste a Path of Building 2 code on the Character page. It is unpacked in the browser with built-in decompression; nothing is sent anywhere and no package is added.
+- The dashboard hero card and Character Overview show the imported class, level, ascendancy, life, mana, spirit, damage, defences and resistances. Missing stats show --.
+- Until a character is imported the hero card says "Import your character", with a button to the import page.
+- The character is kept in this browser only, with a Forget button. Web links and Path of Exile 1 codes are refused.
+- One new test file.
+
+## [0.6.0] - 2026-12-08
+
+### Added
+- Dashboard look after Jerry's mockup: dark navy background with purple accents, a left sidebar with the mockup's ten sections, and Dashboard as the first page.
+- Dashboard cards in the mockup's order. Cards that are not built yet are placeholders, and the hero card shows "Import your character" until a character is imported.
+- Our own POE2APP wordmark. No official logo, game fonts or GGG art.
+- Item card styled like an in-game tooltip, with the rarity colours (normal, magic, rare, unique, gem, currency), ready for later pastes.
+- One new test file.
+
+## [0.5.0] - 2026-12-08
+
+### Added
+- Game data import: a script (app\scripts\fetch-game-data.mjs) saves 1,828 released item bases from the RePoE PoE2 export under data\game, stamped with the export's patch.
+- The live game patch is read from the ExileData current-patch list, never hardcoded, and saved beside the data.
+- A notice at the top of the app says which patch the item data is from and warns when it is older than the current game patch.
+- The hourly deploy workflow also refreshes the game data; if that fails, the last saved copy stays.
+- One new test file.
+
+## [0.4.0] - 2026-12-08
+
+### Added
+- The Prices tab now shows market tables for currency, gems, runes and cores, and unique items, read from the saved price files.
+- Search by name, sort by price, change, volume or name, and show prices in Divine, Exalted, Chaos or the best fit.
+- A small seven-point trend line with the change percent, and a "Few trades" warning when listings or volume are low.
+- The lists are built from the saved prices, so new items and new price lists appear on their own after each hourly update.
+- One new test file for the market helpers.
+
+## [0.3.0] - 2026-12-08
+
+### Added
+- Price data pipeline: a script (app\scripts\fetch-data.mjs) saves poe.ninja currency and unique item prices as JSON under data\prices, once an hour at most.
+- The Prices tab shows the league of the saved prices, when they were updated and how fresh they are.
+- The GitHub deploy workflow (.github\workflows\deploy.yml) now also runs every hour: it saves fresh prices and redeploys the app. 
+- One new test file.
+
+## [0.2.0] - 2026-12-08
+
+### Added
+- Update notice: the app checks version.json every ten minutes and when you return to the tab, and shows a Reload button when a newer version is live.
+- Build step that writes version.json and a small service worker (sw.js) so the app opens offline after the first visit.
+- Release helper (app\scripts\release.mjs) that rolls these entries under a new version, bumps package.json and adds a BUILD-LOG row.
+- GitHub Pages deploy workflow (.github\workflows\deploy.yml), used only when Jerry pushes a version tag.
+- One new test file for the update check.
+
+## [0.1.0] - 2026-12-08
+
+### Added
+- App skeleton in app: Vite, React and TypeScript web app with five tabs (Prices, Item check, Builds, Tree, What's new) and a footer with the version and the not-affiliated notice.
+- What's new view that reads this changelog and shows the running version.
+- One test for the changelog reader.
+- Project folder, AGENTS.md project map, PLAN.md, starter skills and data/rules maps.
+
+## [0.0.0] - 2026-12-08
+
+### Added
+- Project created. No release yet.

@@ -1,0 +1,33 @@
+# POE2APP
+
+A Path of Exile 2 companion app for Jerry: market prices, paste-an-item check, passive tree viewer, build planner with .build export, and an explainable advisor.
+
+Click-to-run: it is a web app (PWA), so there is nothing to download. It is not affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Where things are
+- PLAN.md: the full plan, milestones, release checklist, paste roadmap.
+- AGENTS.md: the project map the Harness model reads first.
+- CHANGELOG.md: what changed in each version. BUILD-LOG.md: each build and its result.
+- app/: the web app (created by paste P01). data/: saved price and game data (created by P03 and P05).
+- .harness/: Harness skills and rule maps for this project.
+- update.cmd: double-click to pull the newest code from GitHub and rebuild. .gitignore and .gitattributes: git settings.
+
+## Status
+Version 0.9.1: app skeleton, update notice, release script, hourly price data, market tables, game data import, the dashboard look, character import, the item analyzer, item price hints and the GitHub hosting files. See CHANGELOG.md.
+
+## Run it (after P01 and Jerry's OK to install)
+From D:\PROJECTS\POE2APP\app in PowerShell: npm.cmd install; npm.cmd run dev. Open the address it prints.
+
+## Updates
+The app shows its version and a What's new view, checks for a newer version, and shows a "New version available" notice with a Reload button. See PLAN.md, section Updates and release log.
+
+## Hosting and updates (GitHub)
+- Repo: https://github.com/JR683/POE2APP (public). Site: https://jr683.github.io/POE2APP/
+- A GitHub Action (.github/workflows/deploy.yml) fetches the poe.ninja prices every hour (minute 17) and on every push to main, builds the app and publishes it with the prices. Prices are published, not committed to git.
+- Update the app on this PC: close it, double-click update.cmd (git pull, npm.cmd ci only if package-lock.json changed, then npm.cmd run build). Then run: Set-Location D:\PROJECTS\POE2APP\app; npm.cmd run preview and open http://localhost:4173
+- GitHub pauses hourly runs after 60 days with no commits. If it emails you, click Enable workflow at https://github.com/JR683/POE2APP/actions
+
+## Credits and terms
+- Prices come from poe.ninja (https://poe.ninja). They are used under the guidelines at https://poe.ninja/docs/api: one fetch per hour from the GitHub Action, a User-Agent with this repo URL as contact, ETag requests, and never the builds or profiles API. This app is not affiliated with poe.ninja.
+- This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+- Run the price script by hand only if you must: Set-Location D:\PROJECTS\POE2APP\app; $env:POE2APP_CONTACT='https://github.com/JR683/POE2APP'; node scripts\fetch-data.mjs --dry

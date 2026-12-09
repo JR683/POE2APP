@@ -1,0 +1,33 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Logs and temp files
+*.log
+logs/
+npm-debug.log*
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini
+
+# Secrets and local settings (there should be none; belt and braces)
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# Harness agent working files stay on this PC. Only skills and rule maps are shared.
+.harness/*
+!.harness/skills/
+!.harness/rules/
+.harness/rules/*
+!.harness/rules/maps/
+
+# Downloaded data. The GitHub Action fetches it fresh every hour; never commit it.
+# (A leftover index.json from before is kept out of git too.)
+data/prices/*
+data/game/*

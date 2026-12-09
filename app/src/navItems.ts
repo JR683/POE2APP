@@ -1,0 +1,23 @@
+// Sidebar sections, in the order of Jerry's mockup. `ready` marks the ones that already have a view.
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: string; // short text glyph, our own
+  ready: boolean;
+  note: string;
+}
+
+export const NAV: NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: '\u25A6', ready: true, note: '' },
+  { id: 'item', label: 'Item Analyzer', icon: '◈', ready: true, note: 'Paste an item to read its rarity, base, modifiers and tiers.' },
+  { id: 'builds', label: 'Build Planner', icon: '⚔', ready: false, note: 'Build planner and .build export arrive in milestone M2.' },
+  { id: 'tree', label: 'Passive Tree', icon: '\u273B', ready: false, note: 'The passive skill tree viewer arrives in milestone M2.' },
+  { id: 'skills', label: 'Skill & Supports', icon: '\u25C9', ready: false, note: 'Skill and support gem analysis arrives later.' },
+  { id: 'market', label: 'Market Intel', icon: '\u25A4', ready: true, note: 'Prices saved from poe.ninja and refreshed about once an hour.' },
+  { id: 'character', label: 'Character', icon: '\u265F', ready: true, note: 'Paste a Path of Building 2 code to fill in the dashboard.' },
+  { id: 'loot', label: 'Loot Tracker', icon: '✦', ready: false, note: 'Manual entry only, or the Client.txt file you pick yourself. Arrives later.' },
+  { id: 'recs', label: 'Recommendations', icon: '✧', ready: false, note: 'Explainable suggestions arrive in milestone M3.' },
+  { id: 'settings', label: 'Settings', icon: '⚙', ready: true, note: '' },
+];
+
+export const DEFAULT_NAV = 'dashboard';
