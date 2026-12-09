@@ -21,3 +21,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.10.0 | 2026-12-09 | Price sync engine (no buttons yet): downloaded prices are kept in the browser... | npm run build | PASS: build ok, js 276 kB, 2 new test files pass | Harness |
 | 0.11.0 | 2026-12-09 | Market Intel has a Get latest prices button: it downloads the newest prices f... | npm run build | PASS: build ok, js 282 kB, 1 new and 1 extended test file pass | Harness |
 | 0.11.1 | 2026-12-09 | Settings has a Data and updates card: price source, league, age, the built-in... | npm run build | PASS: build ok, js 289 kB, 1 new test file passes | Harness |
+| 0.11.2 | 2026-12-09 | Game-data guard: the item-base import keeps bases that exist only on uniques.... | npm run build | PASS: build ok, js 290 kB, 2 new test files pass | Harness |

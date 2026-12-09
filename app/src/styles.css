@@ -87,7 +87,8 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.0
 .market-table th, .market-table td { border-bottom-color: var(--line); }
 .market-table small, .note, .date, .tagline { color: var(--muted); }
 .update-notice { background: #2b2410; border-color: #8a7431; color: #f4e6b0; }
-.game-older { background: #2a1216; }
+.game-older, .game-guard { border-left-color: #e6c04a; background: #2b2410; color: #f4e6b0; }
+.item-note { border-left: 4px solid #e6c04a; background: #2b2410; color: #f4e6b0; padding: 6px 12px; border-radius: 6px; margin: 8px 0; font-size: 0.9rem; }
 footer { border-top-color: var(--line); color: var(--muted); }
 .dash-col { display: grid; gap: 14px; grid-auto-rows: minmax(0, auto); }
 .dash-col:nth-child(1) { grid-template-rows: 1.25fr 1fr; }

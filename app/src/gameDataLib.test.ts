@@ -56,7 +56,7 @@ describe('index file', () => {
   it('shows the older-than-current-patch notice', () => {
     const gi = parseGameIndex(JSON.stringify(index));
     const html = renderToStaticMarkup(createElement(NoticeBody, { index: gi }));
-    expect(html).toContain('item data is older than the current patch');
+    expect(html).toContain('item data source has not published it yet');
     expect(html).toContain('game-older');
     const same = renderToStaticMarkup(createElement(NoticeBody, { index: parseGameIndex(JSON.stringify({ ...index, currentPatch: '0.5.5.10' })) }));
     expect(same).toContain('Up to date with the current patch.');

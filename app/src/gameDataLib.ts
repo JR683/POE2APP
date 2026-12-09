@@ -15,6 +15,7 @@ export interface ItemBase {
   dex: number;
   int: number;
   tags: string[];
+  uniqueOnly?: boolean; // exists only on unique items
 }
 
 export interface GameIndex {
@@ -26,6 +27,7 @@ export interface GameIndex {
   currentPatchCheckedAt: string | null;
   counts: Record<string, number>;
   errors: string[];
+  guard: Guard | null; // set when the newest export was refused and the last good copy kept
 }
 
 type Obj = Record<string, unknown>;
@@ -39,11 +41,12 @@ export function trimBases(raw: unknown): ItemBase[] {
   for (const [id, entry] of Object.entries(obj(raw))) {
     const o = obj(entry);
     const name = str(o.name);
-    if (o.domain !== 'item' || o.release_state !== 'released' || !name || o.item_class === 'HiddenItem') continue;
+    if (o.domain !== 'item' || (o.release_state !== 'released' && o.release_state !== 'unique_only') || !name || o.item_class === 'HiddenItem') continue;
     const req = obj(o.requirements);
     out.push({
       id, name, itemClass: str(o.item_class), dropLevel: int(o.drop_level), level: int(req.level),
       str: int(req.strength) ?? 0, dex: int(req.dexterity) ?? 0, int: int(req.intelligence) ?? 0,
+      uniqueOnly: o.release_state === 'unique_only',
       tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === 'string' && t !== 'default') : [],
     });
   }
@@ -70,6 +73,20 @@ export function comparePatch(a: string, b: string): number {
   return 0;
 }
 
+function guardOf(x: unknown): Guard | null {
+  const g = obj(x);
+  return typeof g.bases === 'number' ? { patch: typeof g.patch === 'string' ? g.patch : null, bases: g.bases } : null;
+}
+
+export const GUARD_DROP = 0.2;
+export interface Guard { patch: string | null; bases: number }
+// Why a new export must not replace the saved one (null: it may). More than 20% fewer bases, or an older patch.
+export function guardReason(saved: { patch: string | null; bases: number } | null, next: Guard): string | null {
+  if (!saved || saved.bases <= 0) return null;
+  if (saved.patch && next.patch && comparePatch(next.patch, saved.patch) < 0) return `older patch ${next.patch}`;
+  if (next.bases < saved.bases * (1 - GUARD_DROP)) return `${Math.round((1 - next.bases / saved.bases) * 100)}% fewer bases`;
+  return null;
+}
 export type PatchStatus = 'current' | 'older' | 'newer' | 'unknown';
 
 export function patchStatus(dataPatch: string | null, currentPatch: string | null): PatchStatus {
@@ -92,7 +109,7 @@ export function parseGameIndex(text: string): GameIndex | null {
   const s = (x: unknown): string | null => (typeof x === 'string' && x !== '' ? x : null);
   return {
     schema: 1, source: str(o.source), fetchedAt: s(o.fetchedAt), dataPatch: s(o.dataPatch), currentPatch: s(o.currentPatch),
-    currentPatchCheckedAt: s(o.currentPatchCheckedAt), counts, errors: Array.isArray(o.errors) ? o.errors.map(str).filter((e) => e !== '') : [],
+    currentPatchCheckedAt: s(o.currentPatchCheckedAt), counts, guard: guardOf(o.guard), errors: Array.isArray(o.errors) ? o.errors.map(str).filter((e) => e !== '') : [],
   };
 }
 

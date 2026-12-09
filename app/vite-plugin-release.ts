@@ -54,7 +54,7 @@ export default function releaseAssets(): Plugin {
     name: 'release-assets',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const files = Array.from(new Set(['index.html', ...Object.keys(bundle)]));
+      const files = Array.from(new Set(['index.html', 'manifest.webmanifest', 'favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', ...Object.keys(bundle)]));
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',

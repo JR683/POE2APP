@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-09
+
+### Added
+- Game-data guard: the item-base import keeps bases that exist only on uniques. The hourly job refuses a new export with more than 20% fewer bases, or an older patch, and keeps the last good copy.
+- The notice at the bottom of every page is amber (was red) when the item data is older than the game, explains that the item data source has not published the new patch yet, and says when a new export was refused.
+- Item Analyzer: when a base is not in the item data and the item data is older than the game, a note says the base may be new.
+- App icon: Jerry's icon as the favicon, the apple touch icon and the install icons, plus a web app manifest, so the browser can offer to install the app.
+
 ## [0.11.1] - 2026-12-09
 
 ### Added

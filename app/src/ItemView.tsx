@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ItemCard from './ItemCard';
-import type { ItemBase } from './gameDataLib';
+import { loadGameIndex, patchStatus } from './gameDataLib';
+import type { GameIndex, ItemBase } from './gameDataLib';
 import ItemAdvice from './ItemAdvice';
 import { parseItem } from './itemParser';
 import type { ItemMod, ParsedItem } from './itemParser';
@@ -73,12 +74,14 @@ export default function ItemView() {
   const [item, setItem] = useState<ParsedItem | null>(null);
   const [error, setError] = useState('');
   const [bases, setBases] = useState<ItemBase[]>([]);
+  const [game, setGame] = useState<GameIndex | null>(null);
 
   useEffect(() => {
     fetch('game/bases.json?ts=' + Date.now(), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { items?: ItemBase[] } | null) => setBases(j && Array.isArray(j.items) ? j.items : []))
       .catch(() => setBases([]));
+    loadGameIndex().then(setGame);
   }, []);
 
   function read() {
@@ -117,6 +120,9 @@ export default function ItemView() {
       {item ? (
         <section className="card item-result">
           <ItemDetails item={item} />
+          {item.baseType && !item.base && bases.length > 0 && game && patchStatus(game.dataPatch, game.currentPatch) === 'older' ? (
+            <p className="item-note">Base not found in the item data (patch {game.dataPatch}). The game is on patch {game.currentPatch}, so this base may be new.</p>
+          ) : null}
           <ItemAdvice item={item} />
         </section>
       ) : null}
