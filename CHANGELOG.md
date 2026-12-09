@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-09
+
+### Added
+- The PoE2 look, in CSS only (nothing is copied from the game): cards are dark stone with a thin bronze frame and gold corner flourishes, the sidebar glows gold on the active item, buttons are dark with a gold edge and a gold glow on hover, and headings use the Cormorant Garamond font (the sidebar uses Cinzel). Both fonts are free under the SIL Open Font License, are kept in data/fonts and load from this site only.
+
+### Changed
+- The active tab and the chosen strength button in Settings turn gold instead of purple.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added

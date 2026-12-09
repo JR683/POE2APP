@@ -7,5 +7,5 @@ export default defineConfig({
   base: './',
   publicDir: '../data',
   server: { fs: { allow: ['..'] } },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts'], css: { include: [/styles\.css/] } },
 });
