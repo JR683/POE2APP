@@ -7,6 +7,8 @@ export interface Character {
   ascendancy: string;
   level: number;
   mainSkill: string | null;
+  treeVersion?: string | null; // passive tree version from the code, e.g. 0_5; missing for a build imported before 0.12.0
+  targetVersion?: string | null;
   stats: Record<string, number>;
 }
 
@@ -94,6 +96,15 @@ function findMainSkill(xml: string, mainGroup: number): string | null {
   return null;
 }
 
+const version = (s: unknown): string | null => (typeof s === 'string' && /^[\w.]{1,12}$/.test(s) ? s : null);
+
+// The passive tree version of the active spec (the first spec when it is not named).
+function findTreeVersion(xml: string): string | null {
+  const tree = /<Tree\b([^>]*)>/.exec(xml);
+  const specs = [...xml.matchAll(/<Spec\b([^>]*)>/g)].map((m) => attrs(m[1]).treeVersion);
+  return version(specs[(Number(tree ? attrs(tree[1]).activeSpec : 1) || 1) - 1] ?? specs[0]);
+}
+
 // Reads the build XML that Path of Building 2 saved. Only a few named stats are kept; nothing is guessed.
 export function parsePobXml(xml: string, now: Date = new Date()): Character {
   if (!/<PathOfBuilding2[\s>]/.test(xml)) {
@@ -120,6 +131,8 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
     ascendancy: none(a.ascendClassName),
     level,
     mainSkill: findMainSkill(xml, Number(a.mainSocketGroup) || 1),
+    treeVersion: findTreeVersion(xml),
+    targetVersion: version(a.targetVersion),
     stats,
   };
 }
@@ -189,6 +202,7 @@ export function loadCharacter(store: Store | null = browserStore()): Character |
     return {
       schema: 1, source: SOURCE, importedAt: text(raw.importedAt, 40), className: text(raw.className, 40), ascendancy: text(raw.ascendancy, 40),
       level: raw.level, mainSkill: text(raw.mainSkill, 60) || null, stats,
+      treeVersion: version(raw.treeVersion), targetVersion: version(raw.targetVersion),
     };
   } catch {
     return null;

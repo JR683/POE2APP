@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { STAT_LABELS, importPobCode } from './pobImport';
 import type { Character } from './pobImport';
+import BuildBanner from './BuildBanner';
 
 interface Props {
   character: Character | null;
@@ -29,6 +30,7 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
 
   return (
     <div className="dash">
+      <BuildBanner character={character} />
       <section className="card char-import">
         <h3>Import your character</h3>
         <p>
@@ -57,6 +59,7 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
             {character.className}, level {character.level}
             {character.ascendancy ? `, ${character.ascendancy}` : ''}
           </h3>
+          <BuildBanner character={character} line />
           <table className="char-table">
             <tbody>
               {STAT_LABELS.filter(([k]) => k in character.stats).map(([k, label]) => (

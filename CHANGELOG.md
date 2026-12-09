@@ -6,6 +6,16 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-09
+
+### Added
+- Item Analyzer: a unique that the patch notes list as reworked (48 for patch 1.0.0, 4 of them renamed) gets an amber note above the advice. It matches the old or the new name. The list is the data file patch/reworked-uniques.json, with its own patch number and source.
+- Character import saves the passive tree version (and the build target version) from the Path of Building 2 code. A build older than the game's current patch (major.minor) gets an amber bar on Dashboard and Character. A build imported before this update only gets a grey line on Character that asks to import it again.
+
+### Changed
+- Settings, Data and updates: on the live site or the installed app the "How to update the app" steps are replaced by one line, "Updates install automatically". Local runs keep the steps.
+- The service worker no longer caches /patch/ files.
+
 ## [0.11.2] - 2026-12-09
 
 ### Added

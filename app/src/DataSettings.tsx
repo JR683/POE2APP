@@ -75,6 +75,10 @@ export default function DataSettings() {
           <Row name="Published version on GitHub">
             <strong>{published ?? 'unknown'}</strong> {published && isNewerVersion(published, APP_VERSION) ? <span className="chip chip-new">newer</span> : null}
           </Row>
+          {onLiveSite ? (
+            <p className="pub-note">Updates install automatically: the app checks for a new version when it opens.</p>
+          ) : (
+            <>
           <h4>How to update the app</h4>
           <ol className="steps">
             <li>Close the app window or press Ctrl+C in the PowerShell that runs it.</li>
@@ -86,6 +90,8 @@ export default function DataSettings() {
             </li>
           </ol>
           <p className="pub-note">Your saved prices stay. A browser cannot update itself, so the app only tells you when a new version is out.</p>
+            </>
+          )}
         </div>
       </div>
       <h4>Price lists ({rows.length})</h4>

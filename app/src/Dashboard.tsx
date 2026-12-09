@@ -4,6 +4,7 @@ import LastItem from './LastItem';
 import StaleHint, { StaleChip } from './StaleHint';
 import { statValue } from './pobImport';
 import type { Character } from './pobImport';
+import BuildBanner from './BuildBanner';
 
 function Card({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
   return (
@@ -24,6 +25,7 @@ function Soon({ text }: { text: string }) {
 export default function Dashboard({ onNavigate, character = null }: { onNavigate: (id: string) => void; character?: Character | null }) {
   return (
     <div className="dash">
+      <BuildBanner character={character} />
       <StaleHint />
       <div className="dash-hero">
         {character ? <HeroCard character={character} onNavigate={onNavigate} /> : (

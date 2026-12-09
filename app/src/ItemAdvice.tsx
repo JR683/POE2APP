@@ -4,6 +4,7 @@ import type { Advice, PriceResult } from './itemCheck';
 import type { ParsedItem } from './itemParser';
 import { describeAge } from './pricesLib';
 import { usePricesVersion } from './PriceSync';
+import ReworkedNote from './ReworkedNote';
 
 export function AdviceView({ item, price, advice }: { item: ParsedItem; price: PriceResult; advice: Advice }) {
   return (
@@ -58,5 +59,10 @@ export default function ItemAdvice({ item }: { item: ParsedItem }) {
       alive = false;
     };
   }, [item, version]);
-  return view ? <AdviceView item={item} price={view.price} advice={view.advice} /> : <p className="item-hint">Checking the saved prices...</p>;
+  return (
+    <>
+      <ReworkedNote item={item} />
+      {view ? <AdviceView item={item} price={view.price} advice={view.advice} /> : <p className="item-hint">Checking the saved prices...</p>}
+    </>
+  );
 }

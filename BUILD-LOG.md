@@ -22,3 +22,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.11.0 | 2026-12-09 | Market Intel has a Get latest prices button: it downloads the newest prices f... | npm run build | PASS: build ok, js 282 kB, 1 new and 1 extended test file pass | Harness |
 | 0.11.1 | 2026-12-09 | Settings has a Data and updates card: price source, league, age, the built-in... | npm run build | PASS: build ok, js 289 kB, 1 new test file passes | Harness |
 | 0.11.2 | 2026-12-09 | Game-data guard: the item-base import keeps bases that exist only on uniques.... | npm run build | PASS: build ok, js 290 kB, 2 new test files pass | Harness |
+| 0.12.0 | 2026-12-09 | Item Analyzer: a unique that the patch notes list as reworked (48 for patch 1... | npm run build | PASS: build ok, js 295 kB, 3 new test files pass | Harness |
