@@ -13,7 +13,7 @@ Click-to-run: it is a web app (PWA), so there is nothing to download. It is not 
 - update.cmd: double-click to pull the newest code from GitHub and rebuild. .gitignore and .gitattributes: git settings.
 
 ## Status
-Version 0.12.0: reworked uniques note, old build banner, game-data guard, app icon, Get latest prices button, price settings card, app skeleton, update notice, release script, hourly price data, market tables, game data import, the dashboard look, character import, the item analyzer, item price hints and the GitHub hosting files. See CHANGELOG.md.
+Version 0.13.0: art backgrounds, reworked uniques note, old build banner, game-data guard, app icon, Get latest prices button, price settings card, app skeleton, update notice, release script, hourly price data, market tables, game data import, the dashboard look, character import, the item analyzer, item price hints and the GitHub hosting files. See CHANGELOG.md.
 
 ## Run it (after P01 and Jerry's OK to install)
 From D:\PROJECTS\POE2APP\app in PowerShell: npm.cmd install; npm.cmd run dev. Open the address it prints.

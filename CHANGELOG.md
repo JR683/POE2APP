@@ -6,6 +6,16 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-09
+
+### Added
+- Art backgrounds: twelve Path of Exile 2 artworks sit behind the app under a dark layer, one for each sidebar panel, and the picture cross-fades (600 ms) when you change panel. Cards, tables and the footer keep a dark panel under their text so it stays easy to read (WCAG AA). The credit line shows in the footer and in Settings. The pictures live in the data/art folder.
+- Settings, Background art card: Art backgrounds on or off; how strong the art shows (Subtle, Normal or Bold); when the picture changes (when you change panel, on a timer of 30 seconds, 1 minute or 5 minutes, or one fixed picture picked from thumbnails); Shuffle; and a Next picture button. All of it is saved in this browser.
+
+### Changed
+- The Dashboard's two spare pictures only show in timer or shuffle mode, or when you pick one.
+- The service worker does not precache the pictures. Each one is cached the first time it shows.
+
 ## [0.12.0] - 2026-12-09
 
 ### Added

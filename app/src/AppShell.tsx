@@ -8,6 +8,10 @@ import UpdateNotice from './UpdateNotice';
 import GameDataNotice from './GameDataNotice';
 import WhatsNew from './WhatsNew';
 import DataSettings from './DataSettings';
+import ArtBackground from './ArtBackground';
+import BackgroundSettings from './BackgroundSettings';
+import { ART_CREDIT } from './backgroundLib';
+import { useBackground } from './useBackground';
 import { DEFAULT_NAV, NAV } from './navItems';
 import { clearCharacter, loadCharacter, saveCharacter } from './pobImport';
 import type { Character } from './pobImport';
@@ -17,6 +21,7 @@ export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
   const current = NAV.find((n) => n.id === active) ?? NAV[0];
   const [character, setCharacter] = useState<Character | null>(() => loadCharacter());
+  const bg = useBackground(active);
   const importCharacter = (c: Character) => {
     saveCharacter(c);
     setCharacter(c);
@@ -28,6 +33,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <ArtBackground art={bg.shown} on={bg.settings.on} upcoming={bg.upcoming} />
       <Sidebar active={active} onSelect={setActive} />
       <div className="content">
         <UpdateNotice />
@@ -43,6 +49,7 @@ export default function App() {
             <MarketView />
           ) : active === 'settings' ? (
             <>
+              <BackgroundSettings bg={bg} />
               <DataSettings />
               <WhatsNew />
             </>
@@ -56,6 +63,7 @@ export default function App() {
         <footer>
           <span>Version {APP_VERSION}</span>
           <span>{GGG_NOTICE}</span>
+          {bg.settings.on ? <span>{ART_CREDIT}</span> : null}
         </footer>
       </div>
     </div>
