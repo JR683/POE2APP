@@ -28,6 +28,7 @@ export default function PriceStatus() {
         {state === 'stale' ? ' More than six hours old: treat these prices with care.' : ''}
       </p>
       <p>{index.files.length - failed} price lists saved{failed > 0 ? `, ${failed} not updated last time` : ''}. Prices come from poe.ninja.</p>
+  {index.thin ? <p>Prices for this league are still settling: {index.thinReason || 'few items are listed yet'} Treat Sell and Probably skip hints with care.</p> : null}
     </div>
   );
 }

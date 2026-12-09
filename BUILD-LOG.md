@@ -17,3 +17,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.8.0 | 2026-12-08 | Item Analyzer page: paste item text from the game (Ctrl+C, or Ctrl+Alt+C for ... | npm run build | PASS: build ok, js 261 kB, 5 new tests pass | Harness |
 | 0.9.0 | 2026-12-09 | Item Analyzer shows a price and a keep or sell hint with reasons. Uniques, cu... | npm run build | PASS: build ok, js 269 kB, 6 new tests pass | Harness |
 | 0.9.1 | 2026-12-09 | Repo files for GitHub (repo JR683/POE2APP): .gitignore (keeps node_modules, d... | npm run build | PASS: build ok, js 269 kB, 7 new tests pass | Harness |
+| 0.9.2 | 2026-12-09 | League choice now scores every league instead of taking the first one that is... | npm run build | PASS: build ok, js 271 kB, 2 new test files pass | Harness |

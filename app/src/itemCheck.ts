@@ -10,10 +10,11 @@ export interface PriceData {
   primary: string | null;
   rates: Record<string, number>;
   names: PriceLine[];
+  settling?: boolean;
   files: PriceFile[];
 }
-export type Verdict = 'keep' | 'sell' | 'maybe' | 'check' | 'skip';
-export const VERDICT_LABEL: Record<Verdict, string> = { keep: 'Keep', sell: 'Sell', maybe: 'Maybe sell', check: 'Check first', skip: 'Probably skip' };
+export type Verdict = 'keep' | 'sell' | 'maybe' | 'check' | 'skip' | 'cannot';
+export const VERDICT_LABEL: Record<Verdict, string> = { keep: 'Keep', sell: 'Sell', maybe: 'Maybe sell', check: 'Check first', skip: 'Probably skip', cannot: "Can't judge" };
 export interface PriceMatch { name: string; variant: string; value: number; text: string; low: boolean }
 export interface PriceResult {
   status: 'priced' | 'unlisted' | 'no-data' | 'none';
@@ -26,9 +27,24 @@ export interface PriceResult {
 }
 export interface Advice { verdict: Verdict; headline: string; reasons: string[] }
 
-// Value steps in Exalted Orbs (or the main currency). Tune here.
-export const MAYBE_FROM = 1;
-export const SELL_FROM = 10;
+// Value steps are fractions of one Divine, so they follow the economy (new league or Standard).
+export const MAYBE_FROM_DIVINE = 0.01;
+export const SELL_FROM_DIVINE = 0.1;
+
+export interface ValueScale { exPerPrimary: number; exPerDivine: number }
+const usable = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+
+// Exalted per price unit and per Divine, from the saved rates. Null when a rate is missing: never guess (never treat Divine as Exalted).
+export function judgeScale(data: PriceData): ValueScale | null {
+  const primary = data.primary;
+  if (!primary) return null;
+  const ex = primary === 'exalted' ? 1 : data.rates.exalted;
+  const div = primary === 'divine' ? 1 : data.rates.divine;
+  if (!usable(ex) || !usable(div)) return null;
+  return { exPerPrimary: ex, exPerDivine: ex / div };
+}
+// The old fixed steps (1 and 10 Exalted) are gone: see MAYBE_FROM_DIVINE and SELL_FROM_DIVINE above.
+// Verdict steps: see judgeScale above.
 
 export async function loadPriceData(need: 'item' | 'exchange', fetchFn: typeof fetch = fetch): Promise<PriceData | null> {
   const index = await loadPriceIndex(fetchFn);
@@ -41,7 +57,7 @@ export async function loadPriceData(need: 'item' | 'exchange', fetchFn: typeof f
   const currency = loaded.find((f) => f.kind === 'exchange' && f.type === 'Currency');
   const files = loaded.filter((f) => f.kind === need);
   if (files.length === 0) return null;
-  return { fetchedAt: index.fetchedAt, primary: currency ? currency.primary : null, rates: currency ? currency.rates : {}, names: currency ? currency.lines : [], files };
+  return { fetchedAt: index.fetchedAt, primary: currency ? currency.primary : null, rates: currency ? currency.rates : {}, names: currency ? currency.lines : [], files, settling: index.thin };
 }
 
 export function needKind(item: ParsedItem): 'item' | 'exchange' | null {
@@ -94,13 +110,24 @@ export function adviceFor(item: ParsedItem, price: PriceResult, data: PriceData 
   if (item.fractured) notes.push('It has a fractured modifier that stays on the item.');
   let a: Advice;
   if (price.status === 'priced' && data) {
-    const unit = data.primary === 'exalted' ? undefined : unitsOf(data.primary, data.rates).find((u) => u.id === 'exalted');
-    const ex = price.min * (unit ? unit.rate : 1);
+    const scale = judgeScale(data);
+    const ex = scale ? price.min * scale.exPerPrimary : 0;
     const why = [`Saved price: ${price.label}${price.stack > 1 ? ` for ${price.stack}` : ''}.`];
     if (price.matches.length > 1) why.push(`${price.matches.length} listings share this name, so the price is a range.`);
     if (price.matches.some((m) => m.low)) why.push('Few listings back this price. Check the trade site before selling.');
     if (price.ageMin !== null && freshness(price.ageMin) !== 'fresh') why.push('The saved prices are more than two hours old.');
-    a = ex >= SELL_FROM ? done('sell', 'Worth selling or listing.', why) : ex >= MAYBE_FROM ? done('maybe', 'Small value: sell if you need currency or space.', why) : done('skip', 'Worth very little.', why);
+    if (!scale) {
+      why.push('The saved prices have no usable Divine or Exalted rate, so this price cannot be turned into a value. Check the trade site.');
+      a = done('cannot', 'Cannot judge the value. Check the trade site.', why);
+    } else {
+      const sellAt = scale.exPerDivine * SELL_FROM_DIVINE;
+      const maybeAt = scale.exPerDivine * MAYBE_FROM_DIVINE;
+      a = ex >= sellAt ? done('sell', 'Worth selling or listing.', why) : ex >= maybeAt ? done('maybe', 'Small value: sell if you need currency or space.', why) : done('skip', 'Worth very little.', why);
+      if (data.settling && (a.verdict === 'sell' || a.verdict === 'skip')) {
+        why.push('Prices for this league are still settling (few items are listed yet), so a Sell or Probably skip call would be a guess.');
+        a = done('check', 'Prices are still settling: check the trade site before deciding.', why);
+      }
+    }
     if (price.matches.some((m) => m.low) && a.verdict === 'sell') a = { ...a, verdict: 'check', headline: 'Looks valuable, but check the trade site first.' };
   } else if (item.rarity === 'unique' || needKind(item)) {
     const why = [price.status === 'no-data' ? 'No saved price data yet. Prices appear after the price fetch has run.' : price.status === 'none' ? 'This item has no name to look up (it may be unidentified).' : 'This name is not in the saved price lists.'];

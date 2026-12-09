@@ -121,7 +121,7 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .verdict { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.8rem; }
 .verdict-sell, .verdict-keep { color: var(--green); border-color: var(--green); }
 .verdict-maybe, .verdict-check { color: var(--r-rare); }
-.verdict-skip { color: var(--muted); }
+.verdict-skip, .verdict-cannot { color: var(--muted); }
 .char-table { border-collapse: collapse; width: 100%; max-width: 420px; }
 .char-table th, .char-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .btn-quiet { background: transparent; border-color: var(--line); color: var(--muted); }

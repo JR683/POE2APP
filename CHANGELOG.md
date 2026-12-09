@@ -6,6 +6,16 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-09
+
+### Fixed
+- League choice now scores every league instead of taking the first one that is not Standard or Hardcore: hardcore, HC (also at the end of a name), SSF, solo, self-found and Ruthless copies are never chosen, an Early Access or event league loses to a normal challenge league, and Standard is used when nothing else fits. The reason is saved in prices\index.json (leagueNote).
+- The item check no longer uses fixed 1 and 10 Exalted. Sell and Maybe sell are 10 percent and 1 percent of a Divine, from the saved rates. A missing Divine or Exalted rate gives "Can't judge" instead of treating Divine as Exalted.
+
+### Added
+- Price lists with very few prices are marked thin in index.json. While the league is settling, Market Intel says so and the item check shows Check first instead of Sell or Probably skip.
+- Tests for league choice and value thresholds, written first and seen failing before the change.
+
 ## [0.9.1] - 2026-12-09
 
 ### Added

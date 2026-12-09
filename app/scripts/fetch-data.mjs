@@ -2,6 +2,7 @@
 // --dry: no network, just print the addresses. --force: fetch even if prices are under 55 minutes old.
 // Needs POE2APP_CONTACT (web address or email). Exit: 0 all saved, 1 failed early, 2 some lists failed.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { explainLeaguePick, thinFields } from '../src/pricesLib.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXCHANGE_TYPES, ITEM_TYPES, exchangeUrl, fileNameFor, isDue, itemUrl, leaguesUrl, normalizeExchange, normalizeItems, parseLeagues, parsePriceIndex, pickLeague } from '../src/pricesLib.ts';
@@ -60,6 +61,8 @@ const leagues = parseLeagues(await leagueRes.json());
 const picked = pickLeague(leagues);
 if (!picked.league) fail('poe.ninja returned no leagues');
 const league = picked.league;
+const leagueNote = explainLeaguePick(leagues, picked);
+console.log('fetch-data: ' + leagueNote);
 console.log(`fetch-data: league ${league}${picked.challenge ? '' : ' (no challenge league running, using Standard)'}`);
 
 const sameLeague = previous !== null && previous.league === league;
@@ -106,7 +109,7 @@ for (const job of makeJobs(league)) {
   }
 }
 
-const index = { schema: 1, source: 'poe.ninja', game: 'poe2', fetchedAt, appVersion: pkg.version, league, challengeLeague: picked.challenge, leagues, files, errors };
+const index = { schema: 1, source: 'poe.ninja', game: 'poe2', fetchedAt, appVersion: pkg.version, league, challengeLeague: picked.challenge, leagueNote, ...thinFields(files), leagues, files, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 writeFileSync(etagPath, JSON.stringify(etags, null, 2) + '\n');
 console.log(`fetch-data: saved ${files.filter((f) => f.ok).length} of ${files.length} lists to ${dataDir}`);

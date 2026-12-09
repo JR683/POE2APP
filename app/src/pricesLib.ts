@@ -13,10 +13,11 @@ export interface PriceFile {
   schema: 1; kind: PriceKind; type: string; league: string; fetchedAt: string;
   primary: string | null; secondary: string | null; rates: Record<string, number>; lines: PriceLine[];
 }
-export interface IndexEntry { kind: PriceKind; type: string; file: string; count: number; ok: boolean }
+export interface IndexEntry { kind: PriceKind; type: string; file: string; count: number; ok: boolean; thin: boolean }
 export interface PriceIndex {
   schema: 1; source: 'poe.ninja'; game: 'poe2'; fetchedAt: string | null; appVersion: string;
   league: string | null; challengeLeague: boolean; leagues: League[]; files: IndexEntry[]; errors: string[];
+  leagueNote: string; thin: boolean; thinReason: string;
 }
 interface Meta { league: string; type: string; fetchedAt: string }
 type Obj = Record<string, unknown>;
@@ -42,12 +43,73 @@ export function parseLeagues(raw: unknown): League[] {
   return out;
 }
 
-// Challenge league = first league that is not Standard, Hardcore or a hardcore/solo/SSF copy; else Standard.
+// League choice (LAUNCH-1). Never tied to a league name. Hardcore, HC, SSF, solo, self-found and Ruthless copies are never chosen, wherever the word sits.
+const VARIANT_LEAGUE = /hard\s*-?core|\bhc(ssf)?\b|\bssf\b|\bsolo\b|self[\s-]*found|ruthless/i;
+const STANDARD_LEAGUE = /\bstandard\b/i;
+// Early Access and event leagues lose to a normal challenge league but can still win if alone.
+const OLD_OR_EVENT_LEAGUE = /early\s*access|\bea\b|\bevent\b|\brace\b|tournament|weekly|\bdemo\b|playtest/i;
+
+export const isVariantLeague = (id: string): boolean => VARIANT_LEAGUE.test(id);
+export const isOldOrEventLeague = (id: string): boolean => OLD_OR_EVENT_LEAGUE.test(id);
+
+// Higher is better. poe.ninja lists the current league first, so earlier entries score a little higher.
+export function leagueScore(id: string, position: number): number {
+  const name = id.trim();
+  if (!name || isVariantLeague(name) || STANDARD_LEAGUE.test(name)) return -Infinity;
+  return 100 - (isOldOrEventLeague(name) ? 60 : 0) - position * 5 - Math.min(name.length, 40) * 0.25;
+}
+
+export function bestChallengeLeague(leagues: League[]): League | undefined {
+  let best: League | undefined;
+  let bestScore = -Infinity;
+  for (let i = 0; i < leagues.length; i++) {
+    const score = leagueScore(leagues[i].id, i);
+    if (score > bestScore) {
+      best = leagues[i];
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+export const firstUsableLeague = (leagues: League[]): string | null => leagues.find((l) => !isVariantLeague(l.id))?.id ?? null;
+
+// One plain sentence for index.json (leagueNote) and the log.
+export function explainLeaguePick(leagues: League[], picked: { league: string | null; challenge: boolean }): string {
+  if (!picked.league) return "No usable league was found in poe.ninja's list.";
+  const skipped = leagues.filter((l) => isVariantLeague(l.id)).map((l) => l.id);
+  const tail = skipped.length > 0 ? ` Skipped hardcore, HC, SSF, solo and Ruthless copies: ${skipped.join(', ')}.` : '';
+  if (!picked.challenge) return `No challenge league found among ${leagues.length} listed, so ${picked.league} prices are used.${tail}`;
+  const early = isOldOrEventLeague(picked.league) ? ' It looks like an Early Access or event league: check the league list on poe.ninja.' : '';
+  return `Using the challenge league ${picked.league}.${early}${tail}`;
+}
+
+// Thin lists: a list under THIN_LIST_MIN prices is thin. The league is settling when Currency is missing or under THIN_CURRENCY_MIN,
+// or half of the currency-style lists are thin (empty unique lists do not count).
+export const THIN_LIST_MIN = 5;
+export const THIN_CURRENCY_MIN = 25;
+export function markThin(files: { kind: string; type: string; count: number; ok: boolean; thin?: boolean }[]): { thin: boolean; reason: string } {
+  for (const f of files) f.thin = f.ok && f.count < THIN_LIST_MIN;
+  const exchange = files.filter((f) => f.kind === 'exchange' && f.ok);
+  const currency = exchange.find((f) => f.type === 'Currency');
+  if (!currency) return { thin: true, reason: 'The Currency list is missing.' };
+  if (currency.count < THIN_CURRENCY_MIN) return { thin: true, reason: `Only ${currency.count} currency prices are listed so far.` };
+  const few = exchange.filter((f) => f.thin).length;
+  if (few * 2 >= exchange.length) return { thin: true, reason: `${few} of ${exchange.length} currency-style lists have fewer than ${THIN_LIST_MIN} prices.` };
+  return { thin: false, reason: '' };
+}
+
+export const thinFields = (files: Parameters<typeof markThin>[0]) => {
+  const t = markThin(files);
+  return { thin: t.thin, thinReason: t.reason };
+};
+
+// Challenge league = best-scoring league (see leagueScore); else Standard.
 export function pickLeague(leagues: League[]): { league: string | null; challenge: boolean } {
-  const challenge = leagues.find((l) => !/^(standard|hardcore)$/i.test(l.id.trim()) && !/^(hardcore|hc|ssf|solo)\b/i.test(l.id.trim()));
+  const challenge = bestChallengeLeague(leagues);
   if (challenge) return { league: challenge.id, challenge: true };
   const standard = leagues.find((l) => /^standard$/i.test(l.id.trim()));
-  return { league: standard ? standard.id : leagues.length > 0 ? leagues[0].id : null, challenge: false };
+  return { league: standard ? standard.id : firstUsableLeague(leagues), challenge: false };
 }
 
 function sparkOf(x: unknown): { change: number | null; spark: number[] } {
@@ -105,11 +167,11 @@ export function parsePriceIndex(text: string): PriceIndex | null {
   for (const entry of arr(o.files)) {
     const f = obj(entry);
     const kind = f.kind === 'item' || f.kind === 'exchange' ? f.kind : null;
-    if (kind && str(f.file)) files.push({ kind, type: str(f.type), file: str(f.file), count: num(f.count) ?? 0, ok: f.ok === true });
+    if (kind && str(f.file)) files.push({ kind, type: str(f.type), file: str(f.file), count: num(f.count) ?? 0, ok: f.ok === true, thin: f.thin === true });
   }
   return {
     schema: 1, source: 'poe.ninja', game: 'poe2', fetchedAt: o.fetchedAt as string | null, appVersion: str(o.appVersion),
-    league: typeof o.league === 'string' ? o.league : null, challengeLeague: o.challengeLeague === true,
+    league: typeof o.league === 'string' ? o.league : null, challengeLeague: o.challengeLeague === true, leagueNote: str(o.leagueNote), thin: o.thin === true, thinReason: str(o.thinReason),
     leagues: parseLeagues(o.leagues), files, errors: arr(o.errors).map(str).filter((e) => e !== ''),
   };
 }
