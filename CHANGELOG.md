@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.17] - 2026-12-10
+
+### Added
+- The exported .build file now names what your items give you. The description ends with a short "Also uses:" line for skills that are not gems (item skills such as Harbinger of Madness from Sadist's Mercy, and default attacks such as Mace Strike), and each slot that grants a skill gets a note, shown when you hover that slot in the game's Build Planner, with the skill and its supports. The item's rarity is read at import so a single unique item is named in the file. Import your character again once, then press Start again from my character, to get them.
+
 ## [0.21.16] - 2026-12-10
 
 ### Added

@@ -59,3 +59,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.14 | 2026-12-10 | Build Planner data, not on screen yet: new app/src/buildFileLib.ts makes a pl... | npm run build | PASS: build ok, js 406 kB, 1 new test file passes | Harness |
 | 0.21.15 | 2026-12-10 | Build Planner page: the Build Planner item in the sidebar is now a real page.... | npm run build | PASS: build ok, js 408 kB, 1 new test file passes | Harness |
 | 0.21.16 | 2026-12-10 | Build Planner: Import .build. Pick a .build file (read in your browser, nothi... | npm run build | PASS: build ok, js 417 kB, 1 new test file passes | Harness |
+| 0.21.17 | 2026-12-10 | The exported .build file now names what your items give you. The description ... | npm run build | PASS: build ok, js 419 kB, 1 new test file passes | Harness |

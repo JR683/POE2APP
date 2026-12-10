@@ -9,10 +9,12 @@ export const NOTE_MAX = 300;
 export interface PlanPassive { id: string; node: number; name: string; kind: string; auto: string; note: string }
 export interface PlanSupport { id: string; name: string; note?: string }
 export interface PlanSkill { id: string; name: string; level: number; supports: PlanSupport[]; note: string }
+export interface PlanLeft { name: string; from: string; slot?: string | null; rarity?: string | null; supports?: string[] } // slot is the Path of Building 2 slot name
+export interface BuildSlot { inventory_id: string; unique_name?: string; additional_text: string }
 export interface Plan {
   schema: 1; name: string; description: string; ascendancy: string; patch: string | null;
   passives: PlanPassive[]; skills: PlanSkill[];
-  left: { name: string; from: string }[]; // skills the game gives you (items, default attack): not gems, so not in the file
+  left: PlanLeft[]; // skills the game gives you (items, default attack): not gems, so not in the file
   missing: number; // allocated nodes that this tree does not know
 }
 export interface PlanResult { plan: Plan | null; problem: string | null; warnings: string[] }
@@ -48,7 +50,7 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
   const left: Plan['left'] = [];
   for (const g of c.offence?.groups ?? []) {
     if (!g.name || !g.enabled) continue;
-    if (g.source) left.push({ name: g.name, from: itemOf(g.source) });
+    if (g.source) left.push({ name: g.name, from: itemOf(g.source), slot: g.slot ?? null, rarity: g.sourceRarity ?? null, supports: [...g.supports] });
     else if (g.gemId && !skills.some((s) => s.id === g.gemId)) {
       const ids = g.supportIds ?? [];
       skills.push({ id: g.gemId, name: g.name, level: g.level, note: '', supports: g.supports.map((name, i) => ({ id: ids[i] ?? '', name })).filter((s) => s.id) });
@@ -72,11 +74,12 @@ export interface BuildFile {
   name: string; author: string; description: string; ascendancy?: string;
   passives?: (string | { id: string; additional_text: string })[];
   skills?: { id: string; additional_text?: string; support_skills?: (string | { id: string; additional_text: string })[] }[];
+  inventory_slots?: BuildSlot[];
 }
 
 // The file in GGG's shape. Plain ids unless there is a note; empty lists and empty notes are left out.
 export function makeBuildFile(plan: Plan, author: string = BUILD_AUTHOR): BuildFile {
-  const out: BuildFile = { name: plan.name.trim() || 'Untitled Build', author, description: plan.description };
+  const out: BuildFile = { name: plan.name.trim() || 'Untitled Build', author, description: withAlsoUses(plan) };
   if (plan.ascendancy) out.ascendancy = plan.ascendancy;
   if (plan.passives.length) out.passives = plan.passives.map((p) => { const t = join(p.auto, p.note); return t ? { id: p.id, additional_text: t } : p.id; });
   if (plan.skills.length) {
@@ -85,11 +88,69 @@ export function makeBuildFile(plan: Plan, author: string = BUILD_AUTHOR): BuildF
       ...(s.supports.length ? { support_skills: s.supports.map((x) => (cleanNote(x.note ?? '') ? { id: x.id, additional_text: cleanNote(x.note ?? '') } : x.id)) } : {}),
     }));
   }
+  const slots = slotNotes(plan);
+  if (slots.length) out.inventory_slots = slots;
   return out;
 }
 export const buildFileText = (plan: Plan): string => JSON.stringify(makeBuildFile(plan), null, 2) + '\n';
 export const buildFileName = (name: string): string => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'build'}.build`;
 
+// P10a: an "Also uses:" line in the description and notes on the inventory slots that grant skills. GGG's docs list Weapon1, BodyArmour1, Helm1, Ring2 and the like;
+// Weapon2 (the swap weapon set), Flask1 and Charm1 are not in GGG's docs yet (community-tested), so every id lives in this one table.
+export const SLOT_IDS: Record<string, string> = {
+  'Weapon 1': 'Weapon1', 'Weapon 2': 'Weapon1', 'Weapon 1 Swap': 'Weapon2', 'Weapon 2 Swap': 'Weapon2', Helmet: 'Helm1', 'Body Armour': 'BodyArmour1', Gloves: 'Gloves1',
+  Boots: 'Boots1', Amulet: 'Amulet1', Belt: 'Belt1', 'Ring 1': 'Ring1', 'Ring 2': 'Ring2',
+};
+export function slotIdOf(slot: string | null | undefined): string | null {
+  const s = (slot ?? '').trim();
+  if (Object.prototype.hasOwnProperty.call(SLOT_IDS, s)) return SLOT_IDS[s];
+  return /^Flask \d+$/.test(s) ? 'Flask1' : /^Charm \d+$/.test(s) ? 'Charm1' : null;
+}
+export const DESCRIPTION_MAX = 400;
+const SLOT_NOTE_MAX = 1000;
+const fromGame = (l: PlanLeft): boolean => l.from === 'the game';
+
+// The description plus one plain line such as "Also uses: Harbinger of Madness (Sadist's Mercy), Mace Strike (weapon)." Too long a list ends with "and N more".
+export function withAlsoUses(plan: Plan): string {
+  const base = plan.description.trimEnd();
+  if (!plan.left.length || /Also uses:/.test(base)) return base;
+  const parts = [...new Set(plan.left.map((l) => `${l.name} (${fromGame(l) ? 'weapon' : l.from})`))];
+  const head = base ? `${base} Also uses: ` : 'Also uses: ';
+  const text = (n: number) => `${head}${parts.slice(0, n).join(', ')}${n < parts.length ? `, and ${parts.length - n} more` : ''}.`;
+  let shown = parts.length;
+  while (shown > 1 && text(shown).length > DESCRIPTION_MAX) shown--;
+  return text(shown).slice(0, DESCRIPTION_MAX);
+}
+
+// One note per inventory id for the skills that items grant (never the default attack): one line each, the item named with GGG's <silver>{...} markup.
+export function slotNotes(plan: Plan): BuildSlot[] {
+  const by = new Map<string, PlanLeft[]>();
+  for (const l of plan.left) {
+    const id = fromGame(l) ? null : slotIdOf(l.slot);
+    if (id) by.set(id, [...(by.get(id) ?? []), l]);
+  }
+  return [...by].map(([id, ls]) => {
+    const lines = ls.map((l) => {
+      const sup = (l.supports ?? []).filter(Boolean);
+      return `<silver>{${l.from}} grants ${l.name}${sup.length ? `, supported by ${sup.join(', ')}` : ''}.`;
+    });
+    while (lines.length > 1 && lines.join('\n').length > SLOT_NOTE_MAX) lines.pop();
+    const items = [...new Set(ls.map((l) => l.from))];
+    const unique = items.length === 1 && /^unique$/i.test(ls[0].rarity ?? '');
+    return { inventory_id: id, ...(unique ? { unique_name: items[0] } : {}), additional_text: lines.join('\n') };
+  });
+}
+
+// A note as plain text for the app: GGG's tags such as <silver>{...} removed, the words inside kept.
+export function plainNote(s: string): string {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const m = /^<[^<>{}]*>\{/.exec(s.slice(i));
+    if (m) { depth++; i += m[0].length - 1; } else if (s[i] === '}' && depth > 0) depth--; else out += s[i];
+  }
+  return out;
+}
 // A gem name from its item id when the file is all we have: ".../SkillGemInfernalCry" becomes "Infernal Cry".
 export const gemNameOf = (id: string): string => (id.split('/').pop() ?? id).replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim() || id;
 

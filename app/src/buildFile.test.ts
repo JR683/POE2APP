@@ -40,7 +40,7 @@ describe('P09a plan and .build file', () => {
     expect(p.missing).toBe(1);
     expect(r.warnings[0]).toContain('1 allocated passives');
     expect(p.skills.map((s) => [s.id, s.level, s.supports.map((x) => x.id)])).toEqual([['Metadata/Items/Gems/SkillGemForgeHammer', 10, ['Metadata/Items/Gems/SupportGemStunTwo', 'Metadata/Items/Gems/SupportGemFieryDeath']]]);
-    expect(p.left).toEqual([{ name: 'Harbinger of Madness', from: "Sadist's Mercy" }]);
+    expect(p.left).toEqual([{ name: 'Harbinger of Madness', from: "Sadist's Mercy", slot: null, rarity: null, supports: [] }]);
     expect([p.name, p.ascendancy, p.patch, p.description]).toEqual(['Titan build, level 80', 'Warrior1', '0.5.5', 'Titan (Warrior), level 80. Planned in POE2APP from a Path of Building 2 import.']);
   });
   it('says what is missing instead of guessing', () => {
@@ -59,7 +59,7 @@ describe('P09a plan and .build file', () => {
     p.skills[0].note = 'Main slam.';
     const f = makeBuildFile(p);
     expect(f).toEqual({
-      name: 'Titan build, level 80', author: 'POE2APP', description: p.description, ascendancy: 'Warrior1',
+      name: 'Titan build, level 80', author: 'POE2APP', description: p.description + " Also uses: Harbinger of Madness (Sadist's Mercy).", ascendancy: 'Warrior1',
       passives: [{ id: 'mace10', additional_text: 'Take this first.' }, { id: 'attributes51', additional_text: 'Take Intelligence here.' }, 'armour7'],
       skills: [{ id: 'Metadata/Items/Gems/SkillGemForgeHammer', additional_text: 'Main slam.', support_skills: ['Metadata/Items/Gems/SupportGemStunTwo', 'Metadata/Items/Gems/SupportGemFieryDeath'] }],
     });

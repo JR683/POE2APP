@@ -17,7 +17,7 @@ const PLAN: Plan = {
   schema: 1, name: 'Rolow the Titan', description: 'Titan (Warrior), level 80. Planned in POE2APP.', ascendancy: 'Warrior1', patch: '0.5.5', missing: 1,
   passives: [P('mace10', 3, 'Heavy Hits', 'n', '', 'Take this first.'), P('resolute1', 6, 'Resolute Technique', 'k'), P('armour7', 5, 'Armour', 's'), P('attributes51', 4, 'Intelligence', 'a', 'Take Intelligence here.'), P('AscendancyWarrior1Notable2', 9, 'Aftershocks', 'n'), P('AscendancyWarrior1Small1', 10, 'Asc small', 's'), P('jewel3', 11, 'Jewel socket', 'j')],
   skills: [{ id: `${G}SkillGemForgeHammer`, name: 'Forge Hammer', level: 10, note: 'Main slam.', supports: [{ id: `${G}SupportGemStunTwo`, name: 'Stun II', note: '' }, { id: `${G}SupportGemHeft`, name: 'Heft', note: 'Swap in later.' }] }],
-  left: [{ name: 'Harbinger of Madness', from: 'Sadist' }],
+  left: [{ name: 'Harbinger of Madness', from: 'Sadist', slot: null, rarity: null, supports: [] }],
 };
 const TREE = { schema: 1, patch: '0.5.5', commit: 'abc', nodes: [] } as unknown as TreeData;
 const page = (plan: Plan | null, character: Character | null = null, tree: PlanTree = TREE, initialEdit = '') => renderToStaticMarkup(createElement(PlannerBody, { character, tree, initialPlan: plan, initialEdit }));

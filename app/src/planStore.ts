@@ -33,7 +33,7 @@ export function cleanPlan(raw: unknown): Plan | null {
       id: str(s.id, 120), name: str(s.name, 60), level: n(s.level), note: note(s.note),
       supports: list(s.supports, MAX_SUPPORTS).filter((x) => str(x.id, 120)).map((x) => ({ id: str(x.id, 120), name: str(x.name, 60), note: note(x.note) })),
     })),
-    left: list(o.left, MAX_SKILLS).filter((x) => str(x.name, 60)).map((x) => ({ name: str(x.name, 60), from: str(x.from, 60) })),
+    left: list(o.left, MAX_SKILLS).filter((x) => str(x.name, 60)).map((x) => ({ name: str(x.name, 60), from: str(x.from, 60), slot: str(x.slot, 40) || null, rarity: str(x.rarity, 12) || null, supports: arr(x.supports).filter((s): s is string => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => s.slice(0, 60)) })),
   };
 }
 

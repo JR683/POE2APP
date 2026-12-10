@@ -4,7 +4,7 @@ import { activeWeaponSet } from '../defence/mods';
 
 export interface OffenceSkill {
   name: string; level: number; supports: string[]; enabled: boolean; set1: boolean; set2: boolean; slot: string | null; source: string | null;
-  gemId?: string | null; supportIds?: string[]; // P09a: gem item ids (for the .build file); supportIds line up with supports
+  gemId?: string | null; supportIds?: string[]; sourceRarity?: string | null; // P09a: gem item ids (for the .build file); supportIds line up with supports
 }
 export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
 export interface Offence {
@@ -28,6 +28,13 @@ const attr = (s: string, name: string): string | undefined => {
 };
 const isSupport = (gem: string) => /Support/.test(attr(gem, 'skillId') ?? '') || /\/SupportGem/.test(attr(gem, 'gemId') ?? '');
 
+// P10a: the rarity (UNIQUE, RARE...) of the item named in a skill's source, "Item:14:Name, Base". Null for gems and the default attack.
+function rarityOf(xml: string, source: string): string | null {
+  const id = /^Item:(\d+):/.exec(source)?.[1];
+  const body = id ? new RegExp(`<Item\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)<\/Item>`).exec(xml)?.[1] : undefined;
+  return (body ? /Rarity:\s*([A-Za-z]+)/.exec(body)?.[1] ?? '' : '').toUpperCase().slice(0, 12) || null;
+}
+
 function findGroups(xml: string): OffenceSkill[] {
   const skills = /<Skills\b([^>]*)>([\s\S]*?)<\/Skills>/.exec(xml);
   let text = skills ? skills[2] : '';
@@ -43,7 +50,7 @@ function findGroups(xml: string): OffenceSkill[] {
       name: (active ? attr(active, 'nameSpec') : '')!.slice(0, 60), level: Number(active ? attr(active, 'level') : 0) || 0,
       supports: sup.map((s) => s.n), supportIds: sup.map((s) => s.id), gemId: active ? (attr(active, 'gemId') ?? '').slice(0, 120) || null : null,
       enabled: attr(g[1], 'enabled') !== 'false', set1: attr(g[1], 'set1') !== 'false', set2: attr(g[1], 'set2') !== 'false',
-      slot: (attr(g[1], 'slot') ?? '').slice(0, 40) || null, source: (attr(g[1], 'source') ?? '').slice(0, 80) || null,
+      slot: (attr(g[1], 'slot') ?? '').slice(0, 40) || null, source: (attr(g[1], 'source') ?? '').slice(0, 80) || null, sourceRarity: rarityOf(xml, attr(g[1], 'source') ?? ''),
     });
     if (out.length >= MAX_GROUPS) break;
   }
@@ -111,7 +118,7 @@ function cleanBase(raw: unknown): Omit<Offence, 'offhand'> | undefined {
     groups: o.groups.slice(0, MAX_GROUPS).filter((g): g is OffenceSkill => !!g && typeof g === 'object').map((g) => ({
       name: text(g.name, 60), level: Number.isFinite(g.level) ? Number(g.level) : 0,
       supports: Array.isArray(g.supports) ? g.supports.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 60)) : [],
-      supportIds: Array.isArray(g.supportIds) ? g.supportIds.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 120)) : [], gemId: opt(g.gemId, 120),
+      supportIds: Array.isArray(g.supportIds) ? g.supportIds.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 120)) : [], gemId: opt(g.gemId, 120), sourceRarity: opt(g.sourceRarity, 12),
       enabled: g.enabled !== false, set1: g.set1 !== false, set2: g.set2 !== false, slot: opt(g.slot, 40), source: opt(g.source, 80),
     })),
     weapon: w && typeof w === 'object' && Array.isArray(w.lines)
