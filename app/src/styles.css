@@ -451,5 +451,10 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .iv .iv-bad { color: #ffb0b8; border-color: #8a3a44; background: rgba(90,24,32,0.4); }
 .iv .iv-good { color: var(--green); border-color: #1f6f45; }
 @media (max-width: 720px) { .iv .iv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.iv .def-t tr.weak td { background: rgba(224,98,107,0.08); }
+.iv .iv-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.iv .chipbtn { background: none; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.iv .chipbtn.on { color: var(--gold); border-color: var(--gold); }
+.iv-dash { display: block; margin-top: 6px; }
 .def .iv-skills .iv-under { display: block; color: var(--muted); font-size: 0.8rem; white-space: normal; margin-top: 3px; }
 .plan .gear-desc { margin: 4px 0; font-size: 0.9rem; line-height: 1.5; background: rgba(8,12,28,0.6); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; overflow-wrap: anywhere; }

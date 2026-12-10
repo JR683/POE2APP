@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.25] - 2026-12-10
+
+### Added
+- Versus your build card for armour, belts, rings and amulets in the Item Analyzer. Paste one and read it: the card finds the item you wear in that slot (from the worn items saved by the 0.21.22 import), adds the difference in its resistance, life, mana and energy shield lines to your imported defence numbers and runs the defence engine before and after. It shows a plain verdict with a reason, your resistances now and with the item (over the cap too), the biggest hit you survive for each damage type with drops marked, the lines you lose, gain and keep (runes can be moved), and what is not counted. For a ring you can switch between Ring 1 and Ring 2; the better one is marked. Base armour, evasion and energy shield are shown, not counted. The Dashboard's Latest Item Analysis now shows the build verdict (Better, Mixed, Worse) next to the price verdict, for weapons and armour alike. It is kept in this browser only. This finishes P10 (Item versus build). Nothing new is fetched. New: app\src\DefenceVsCard.tsx, app\src\versusCard.test.ts. Edits: app\src\itemVsView.ts, app\src\itemVsView.test.ts, app\src\ItemVsCard.tsx, app\src\LastItem.tsx, app\src\styles.css, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.24] - 2026-12-10
 
 ### Added

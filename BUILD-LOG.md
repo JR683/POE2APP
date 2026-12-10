@@ -67,3 +67,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.22 | 2026-12-10 | Character import: the app now also saves the items your build wears, for the ... | npm run build | PASS: build ok, js 432 kB, 1 new test file passes | Harness |
 | 0.21.23 | 2026-12-10 | Behind the scenes for the coming Versus your build card: the app can now work... | npm run build | PASS: build ok, js 433 kB, 1 new test file passes | Harness |
 | 0.21.24 | 2026-12-10 | Versus your build card in the Item Analyzer for weapons. Paste a weapon and r... | npm run build | PASS: build ok, js 446 kB, 1 new test file passes | Harness |
+| 0.21.25 | 2026-12-10 | Versus your build card for armour, belts, rings and amulets in the Item Analy... | npm run build | PASS: build ok, js 459 kB, 1 new test file passes | Harness |

@@ -72,7 +72,7 @@ describe('Versus your build card (P10h)', () => {
 
   it('shows nothing for a non-weapon and a plain message without a character or packs', () => {
     expect(isWeaponItem(BOOTS, bases)).toBe(false);
-    expect(card({ item: BOOTS })).toBe('');
+    expect(card({ item: BOOTS })).not.toContain('Total DPS');
     expect(card({ character: null })).toContain('Import your character');
     expect(card({ set: null })).toContain('Loading the rule packs');
     const old = card({ character: {} as Character });

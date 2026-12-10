@@ -68,7 +68,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] O DPS engine (O1a to O4 done)
 - [x] P08 Passive tree viewer
 - [x] P09 Build planner and .build export
-- [ ] P10 Item versus build
+- [x] P10 Item versus build
 - [ ] P11 Node advisor
 - [ ] P12 Price history
 - [ ] P13 Client.txt panel (optional)
@@ -76,4 +76,4 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] P15 Tauri wrapper (optional, Jerry must approve)
 
 ## Current state
-Version 0.21.24. P09, P10a to P10h (Build Planner: buildFileLib.ts plan, .build maths; planStore.ts, BuildPlanner.tsx, GearNotes.tsx, gearRows.ts, YourBuildsCard.tsx; tree and gem ids), O5a and O5b (skillDataLib.ts with item skills, data/game/skills.json; offence/skillMaths.ts, altView.ts, itemSkillsView.ts; item compare: itemVs*.ts, gear.ts, ItemVsCard.tsx), P08c to P08e (tree page, engine, search and words drawer: app/src/tree), P08a (tree data: data/game/tree.json, Character.tree), P08b (tree art: app/scripts/fetch-tree-art.mjs, treeArtLib.ts, data/game/tree/*.webp built by sharp, a devDependency), P01 to P07, LAUNCH-1 to LAUNCH-2b, BG-1 and BG-2 (art in data/art), STYLE-1, POLISH-1, D0 to D6 (defence: app/src/defence, packs 1.0.0 and 0.5-ea; Defence tab DefenceView.tsx, key poe2app.defence; Character.defenceMods), O1a to O4 (offence: app/src/offence; Offence tab OffenceView.tsx), GH-1 to GH-3b, P28 and P29 done (items, character import, game data, prices, release script, deploy.yml, update.cmd).
+Version 0.21.25. P09, P10 (Build Planner: buildFileLib.ts plan, .build maths; planStore.ts, BuildPlanner.tsx, GearNotes.tsx, gearRows.ts, YourBuildsCard.tsx; tree and gem ids), O5a and O5b (skillDataLib.ts with item skills, data/game/skills.json; offence/skillMaths.ts, altView.ts, itemSkillsView.ts; vs build: itemVs*.ts, gear.ts, ItemVsCard.tsx, DefenceVsCard.tsx), P08c to P08e (tree page, engine, search and words drawer: app/src/tree), P08a (tree data: data/game/tree.json, Character.tree), P08b (tree art: app/scripts/fetch-tree-art.mjs, treeArtLib.ts, data/game/tree/*.webp built by sharp, a devDependency), P01 to P07, LAUNCH-1 to LAUNCH-2b, BG-1 and BG-2 (art in data/art), STYLE-1, POLISH-1, D0 to D6 (defence: app/src/defence, packs 1.0.0 and 0.5-ea; Defence tab DefenceView.tsx, key poe2app.defence; Character.defenceMods), O1a to O4 (offence: app/src/offence; Offence tab OffenceView.tsx), GH-1 to GH-3b, P28 and P29 done (items, character import, game data, prices, release script, deploy.yml, update.cmd).

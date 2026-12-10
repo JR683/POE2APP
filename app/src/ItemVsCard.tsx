@@ -4,6 +4,7 @@ import { pickPack } from './DefenceView';
 import type { PackSet } from './defence/packLoader';
 import type { ItemBase } from './gameDataLib';
 import type { ParsedItem } from './itemParser';
+import DefenceVsCard, { RememberVs } from './DefenceVsCard';
 import { compareWeapon } from './itemVsBuild';
 import { VERDICT_CLASS, isWeaponItem, sumText, weaponRows, weaponTiles } from './itemVsView';
 import type { Character } from './pobImport';
@@ -24,7 +25,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 export default function ItemVsCard({ item, bases, character, set, packId = null }: Props) {
-  if (!isWeaponItem(item, bases)) return null;
+  if (!isWeaponItem(item, bases)) return <DefenceVsCard item={item} bases={bases} character={character} set={set} packId={packId} />;
   if (!character) return <Shell><p className="muted">Import your character on the Stats &amp; import tab to compare this weapon with yours.</p></Shell>;
   if (!set) return <Shell><p className="muted">Loading the rule packs...</p></Shell>;
   const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null });
@@ -40,6 +41,7 @@ export default function ItemVsCard({ item, bases, character, set, packId = null 
         If this weapon replaces your weapon in weapon set {character.offence?.weaponSet ?? 1}: <b>{w.name}</b> ({w.base}, quality {w.quality}%).
       </p>
       <p className="iv-verdict">{chip} {v.text}</p>
+      <RememberVs item={item} verdict={v} />
       <div className="tiles iv-tiles">
         {weaponTiles(c).map((t) => (
           <div className="tile" key={t.label}>
