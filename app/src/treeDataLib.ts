@@ -13,7 +13,7 @@ const num = (x: unknown): number | null => (typeof x === 'number' && Number.isFi
 // Node kinds: c class start, A ascendancy start, k keystone, j jewel socket, n notable, m mastery, a attribute, s small passive.
 export type TreeKind = 'c' | 'A' | 'k' | 'j' | 'n' | 'm' | 'a' | 's';
 // [id, x, y, kind, name, stats, ascendancy id ('' for the main tree), icon rectangle index (-1: no icon)]
-export type TreeNode = [number, number, number, TreeKind, string, string[], string, number];
+export type TreeNode = [number, number, number, TreeKind, string, string[], string, number, string?]; // P09a: the ninth item is GGG's string id, for example mace10 (missing in a tree saved before 0.21.14)
 // [from, to] or [from, to, orbit centre x, orbit centre y] for a curved connection
 export type TreeEdge = [number, number] | [number, number, number, number];
 
@@ -94,7 +94,7 @@ export function trimTree(raw: unknown, sprites: { skills?: unknown; frame?: unkn
     const kind = kindOf(v);
     const icon = 'knsAa'.includes(kind) ? rect(`${sheet[kind] ?? 'normalActive'}:${str(v.icon)}`) : -1;
     const stats = Array.isArray(v.stats) ? v.stats.filter((s): s is string => typeof s === 'string').map(cleanTreeText) : [];
-    nodes.push([id, Math.round(x), Math.round(y), kind, cleanTreeText(str(v.name)), stats, str(v.ascendancyId), icon]);
+    nodes.push([id, Math.round(x), Math.round(y), kind, cleanTreeText(str(v.name)), stats, str(v.ascendancyId), icon, str(v.id)]);
     if (Array.isArray(v.classStartIndex)) for (const c of v.classStartIndex) if (typeof c === 'number') starts[String(c)] = id;
   }
   const attrIcons: Record<string, number> = {};

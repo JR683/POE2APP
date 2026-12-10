@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.14] - 2026-12-10
+
+### Added
+- Build Planner data, not on screen yet: new app/src/buildFileLib.ts makes a plan from your imported character (every allocated passive with its game id, the attribute you picked as a hover note, and your gem skills with their supports; skills that an item or the game gives you are listed as not in the file) and writes it as a .build file in the shape GGG documents for the game's Build Planner, with notes as hover text. It can also read a .build file back, listing passive ids the tree does not know and the parts it cannot keep yet (level stages, weapon sets, gear hints). The saved passive tree now keeps each node's game id, and the character import keeps gem ids. To get both, run node scripts\fetch-game-data.mjs in the app folder once (the site refreshes by itself every hour) and import your character again. The Build Planner page comes in the next step.
+
 ## [0.21.13] - 2026-12-10
 
 ### Added
