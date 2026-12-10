@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-09
+
+### Added
+- Building blocks for the coming Defence tab (no new screens yet): number and percent wording, bar widths, the Armour curve, monster levels 1 to 85, a typed accuracy, the remembered choices (rules pack 1.0 or 0.5, hit type and size, monster level), and the Defence styles in the PoE2 look.
+
 ## [0.17.1] - 2026-12-09
 
 ### Added
