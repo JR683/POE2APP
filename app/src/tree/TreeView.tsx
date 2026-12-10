@@ -8,6 +8,7 @@ import { NO_IMAGES, loadTreeImages } from './treeDraw';
 import type { TreeImages } from './treeDraw';
 import { BUTTON_STEP, fitAll, fitMine, kindName, nameOf, prepTree, searchTree, statsOf, treeFileUrl, treeVersionKey, versionNote, zoomAbout, zoomToNode, zoomToPath } from './treeLib';
 import type { View } from './treeLib';
+import { RESULT_LIMIT, attributeLine, keyView, resultRows, treeInWords } from './treeWords';
 
 export type TreeLoad = TreeData | 'loading' | 'missing';
 
@@ -40,15 +41,16 @@ export default function TreeView({ character }: { character: Character | null })
 
 const note = (text: string) => <section className="card"><h2>Passive tree</h2><p className="soon">{text}</p></section>;
 
-export function TreeBody({ character, tree, imgs }: { character: Character | null; tree: TreeLoad; imgs: TreeImages }) {
+export function TreeBody({ character, tree, imgs, initialQuery = '' }: { character: Character | null; tree: TreeLoad; imgs: TreeImages; initialQuery?: string }) {
   const ct = character?.tree;
   const p = useMemo(() => (typeof tree === 'object' && ct ? prepTree(tree, ct) : null), [tree, ct]);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
+  const [mine, setMine] = useState(false);
   const [view, setView] = useState<View | null>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [sel, setSel] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const hitList = useMemo(() => (p ? searchTree(p, q) : []), [p, q]);
+  const hitList = useMemo(() => (p ? searchTree(p, q, mine) : []), [p, q, mine]);
   const hits = useMemo(() => new Set(hitList), [hitList]);
   const onSize = useCallback((w: number, h: number) => setSize([w, h]), []);
   useEffect(() => { if (p && !view && size[0] > 0) setView(fitMine(p, size[0], size[1])); }, [p, view, size]);
@@ -74,6 +76,19 @@ export function TreeBody({ character, tree, imgs }: { character: Character | nul
     const v = first !== undefined && w ? zoomToNode(p, w, h, first, view) : null;
     if (v && first !== undefined) { setView(v); setSel(first); }
   };
+  const go = (id: number) => {
+    const v = w ? zoomToNode(p, w, h, id, view) : null;
+    if (v) { setView(v); setSel(id); }
+  };
+  const onKey = (key: string): boolean => {
+    if (key === 'Escape') { if (sel === null) return false; setSel(null); return true; }
+    const v = view && w ? keyView(p, view, key, w, h) : null;
+    if (!v) return false;
+    setView(v);
+    return true;
+  };
+  const rows = q.trim().length >= 2 ? resultRows(p, hitList) : [];
+  const words = treeInWords(p);
   const shown = hover ?? sel;
   const n = shown !== null ? p.nodes.get(shown) : undefined;
   const on = n ? p.alloc.has(n.id) : false;
@@ -87,10 +102,11 @@ export function TreeBody({ character, tree, imgs }: { character: Character | nul
         {p.missing.length > 0 ? <p className="tree-warn">Not on this tree: {p.missing.length} allocated node{p.missing.length === 1 ? '' : 's'} (ids {p.missing.slice(0, 12).join(', ')}{p.missing.length > 12 ? ', \u2026' : ''}).</p> : null}
       </div>
       <section className="card tree-card">
-        <TreeMap tree={tree} p={p} imgs={imgs} view={view} onView={setView} hits={hits} selected={sel} onPick={setSel} onHover={setHover} onSize={onSize}>
+        <TreeMap tree={tree} p={p} imgs={imgs} view={view} onView={setView} hits={hits} selected={sel} onPick={setSel} onHover={setHover} onSize={onSize} onKey={onKey}>
           <div className="tree-over">
             <div className="tree-tools">
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') jump(); }} placeholder="Search nodes, e.g. armour" aria-label="Search the passive tree" />
+              <label className="tree-mine"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Mine only</label>
               {q.trim().length >= 2 ? <span className="tree-count" aria-live="polite">{hits.size} found</span> : null}
               <div className="seg small" role="group" aria-label="Zoom">
                 <button type="button" className="seg-btn" onClick={() => zoom('in')} aria-label="Zoom in">+</button>
@@ -98,6 +114,14 @@ export function TreeBody({ character, tree, imgs }: { character: Character | nul
                 <button type="button" className="seg-btn" onClick={() => zoom('mine')}>My tree</button>
                 <button type="button" className="seg-btn" onClick={() => zoom('all')}>Whole tree</button>
                 <button type="button" className="seg-btn" onClick={() => zoom('path')}>Zoom to my path</button>
+              </div>
+              {rows.length > 0 ? (
+                <ul className="tree-results" aria-label="Search results">
+                  {rows.map((r) => <li key={r.id}><button type="button" onClick={() => go(r.id)}>{r.on ? '\u25CF ' : '\u25CB '}{r.name} <small>{r.kind}</small></button></li>)}
+                  {hitList.length > RESULT_LIMIT ? <li className="tree-more">{hitList.length - RESULT_LIMIT} more on the map</li> : null}
+                </ul>
+              ) : null}
+              <div hidden>
               </div>
             </div>
           </div>
@@ -110,6 +134,19 @@ export function TreeBody({ character, tree, imgs }: { character: Character | nul
             </div>
           ) : null}
         </TreeMap>
+        <details className="tree-words">
+          <summary>Your tree in words</summary>
+          <div className="tree-cols">
+            {words.map((g) => (
+              <div className="tree-list" key={g.key}>
+                <h4>{g.key === 'asc' ? ascName : g.title} <small>{g.ids.length}</small></h4>
+                <ul>{g.ids.map((id) => <li key={id}><button type="button" className={id === sel ? 'on' : undefined} onClick={() => go(id)}>{nameOf(p.nodes.get(id)!, p)}</button></li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <p className="tree-note">{attributeLine(p)}Click a name to find it on the map. Small passives are on the map only.</p>
+        </details>
+        <p className="tree-legend">Keyboard: click the map, then the arrow keys move, + and - zoom, 0 shows My tree, Esc closes the card.</p>
         <p className="tree-legend"><span className="lg on" /> allocated <span className="lg" /> not allocated <span className="lg hit" /> search match <span className="lg asc" /> {ascName}, in the centre</p>
       </section>
     </div>

@@ -29,7 +29,7 @@ export function canvasPixels(w: number, h: number, dpr: number): { width: number
   return { width: Math.round(w * ratio), height: Math.round(h * ratio), ratio };
 }
 
-export interface DrawState { hits: ReadonlySet<number>; selected: number | null }
+export interface DrawState { hits: ReadonlySet<number>; selected: number | null; fast?: boolean } // fast: a finger is moving the map, so skip the faint connections and names
 export interface DrawStats { sprites: number; dots: number }
 
 export function drawTree(g: CanvasRenderingContext2D, tree: TreeData, p: Prepared, v: View, size: { w: number; h: number; dpr: number }, imgs: TreeImages, state: DrawState): DrawStats {
@@ -66,7 +66,7 @@ export function drawTree(g: CanvasRenderingContext2D, tree: TreeData, p: Prepare
   }
   if (imgs.circle) g.drawImage(imgs.circle, c.ring[0], c.ring[1], c.ring[2], c.ring[3]);
   // Connections: all first, then the allocated path in gold over a soft glow.
-  for (const pass of [0, 1]) {
+  for (const pass of state.fast ? [1] : [0, 1]) {
     g.beginPath();
     for (const e of p.edges) {
       if ((pass === 1) !== (p.alloc.has(e.a) && p.alloc.has(e.b))) continue;
@@ -122,7 +122,7 @@ export function drawTree(g: CanvasRenderingContext2D, tree: TreeData, p: Prepare
   g.font = '600 12px "Cormorant Garamond", Georgia, serif';
   g.textAlign = 'center';
   g.lineJoin = 'round';
-  for (const l of labelPlan(p, v, w, h)) {
+  for (const l of state.fast ? [] : labelPlan(p, v, w, h)) {
     g.lineWidth = 3;
     g.strokeStyle = 'rgba(5,7,16,0.9)';
     g.strokeText(l.text, l.x, l.y);

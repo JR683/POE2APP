@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.11] - 2026-12-10
+
+### Added
+- Passive tree page, search and reading help: typing 2 letters or more now lists the first 8 matches under the search box (filled dot: allocated; with the kind of node in words), and clicking one zooms to it and shows its card. A "Mine only" box limits the search to your allocated nodes. A new "Your tree in words" drawer under the map lists the ascendancy nodes, keystones, notables and jewel sockets you took, plus your attribute counts, each a button that zooms to it. The map takes keyboard focus: arrow keys move, + and - zoom, 0 shows My tree and Esc closes the card. On phones the map draws a lighter picture (no faint connections or names) while a finger is moving it, then the full picture returns a moment after you stop.
+
 ## [0.21.10] - 2026-12-10
 
 ### Added

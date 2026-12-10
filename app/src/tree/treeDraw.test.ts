@@ -75,7 +75,7 @@ describe('treeDraw', () => {
   });
   it('renders the map canvas with its help text and overlay', () => {
     const html = renderToStaticMarkup(createElement(TreeMap, { tree: TREE, p: P, imgs: NO_IMAGES, view: null, onView: () => undefined, hits: new Set<number>(), selected: null, onPick: () => undefined, onHover: () => undefined, onSize: () => undefined }, createElement('b', null, 'overlay')));
-    expect(html).toContain('<canvas role="img" aria-label="Passive tree map. Drag to move, scroll or pinch to zoom, click or tap a node to read it.">');
+    expect(html).toContain('<canvas role="img" aria-label="Passive tree map. Drag to move, scroll or pinch to zoom, click or tap a node to read it." tabindex="0">');
     expect(html).toContain('class="tree-map"');
     expect(html).toContain('<b>overlay</b>');
   });
