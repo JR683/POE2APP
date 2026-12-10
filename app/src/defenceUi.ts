@@ -48,7 +48,7 @@ export function parseAccuracy(text: string): number | null {
   return n <= 1_000_000 ? n : null;
 }
 
-export interface DefenceSettings { tab: 'stats' | 'defence'; packId: string | null; type: DmgType; size: number | null; level: number | null; accuracy: number | null }
+export interface DefenceSettings { tab: 'stats' | 'defence' | 'offence'; packId: string | null; type: DmgType; size: number | null; level: number | null; accuracy: number | null }
 export const DEFENCE_KEY = 'poe2app.defence';
 export const DEFAULT_DEFENCE: DefenceSettings = { tab: 'stats', packId: null, type: 'physical', size: null, level: null, accuracy: null };
 interface KeyStore { getItem(key: string): string | null; setItem(key: string, value: string): void }
@@ -64,7 +64,7 @@ export function cleanDefence(raw: unknown): DefenceSettings {
   const o = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const n = (v: unknown, lo: number, hi: number) => (fin(v) && v >= lo && v <= hi ? Math.round(v) : null);
   return {
-    tab: o.tab === 'defence' ? 'defence' : 'stats',
+    tab: o.tab === 'defence' || o.tab === 'offence' ? o.tab : 'stats',
     packId: typeof o.packId === 'string' && /^poe2-[\w.-]{1,40}$/.test(o.packId) ? o.packId : null,
     type: DAMAGE_TYPES.includes(o.type as DmgType) ? (o.type as DmgType) : 'physical',
     size: n(o.size, 1, 10_000_000), level: n(o.level, 1, 1000), accuracy: n(o.accuracy, 0, 1_000_000),

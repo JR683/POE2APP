@@ -3,6 +3,7 @@ import { STAT_LABELS, importPobCode } from './pobImport';
 import type { Character } from './pobImport';
 import BuildBanner from './BuildBanner';
 import DefenceView from './DefenceView';
+import OffenceView from './OffenceView';
 import { loadDefence, saveDefence } from './defenceUi';
 import type { DefenceSettings } from './defenceUi';
 
@@ -25,6 +26,7 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
     <div className="subtabs" role="tablist" aria-label="Character pages">
       <button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'on' : undefined} onClick={() => pick('stats')}>Stats &amp; import</button>
       <button type="button" role="tab" aria-selected={tab === 'defence'} className={tab === 'defence' ? 'on' : undefined} onClick={() => pick('defence')}>Defence</button>
+      <button type="button" role="tab" aria-selected={tab === 'offence'} className={tab === 'offence' ? 'on' : undefined} onClick={() => pick('offence')}>Offence</button>
     </div>
   );
 
@@ -42,6 +44,15 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
     }
   }
 
+  if (tab === 'offence') {
+    return (
+      <div className="dash">
+        <BuildBanner character={character} />
+        {strip}
+        <OffenceView character={character} />
+      </div>
+    );
+  }
   if (tab === 'defence') {
     return (
       <div className="dash">

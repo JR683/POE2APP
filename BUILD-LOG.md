@@ -46,3 +46,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.1 | 2026-12-10 | Weapon maths in the DPS engine, not on screen yet: from a weapon's own lines,... | npm run build | PASS: build ok, js 372 kB, 1 new test file passes | Harness |
 | 0.21.2 | 2026-12-10 | Weapon bases in the game data, not on screen yet: the game data import now ke... | npm run build | PASS: build ok, js 373 kB, 1 new test file passes | Harness |
 | 0.21.3 | 2026-12-10 | Offence numbers ready for the Offence tab, which comes next: Path of Building... | npm run build | PASS: build ok, js 373 kB, 1 new test file passes | Harness |
+| 0.21.4 | 2026-12-10 | Offence tab on the Character page, next to Defence: the main skill's damage f... | npm run build | PASS: build ok, js 388 kB, 1 new test file passes | Harness |

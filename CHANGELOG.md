@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.4] - 2026-12-10
+
+### Added
+- Offence tab on the Character page, next to Defence: the main skill's damage from Path of Building (or why it was not worked out), your weapon's own DPS with the maths, every skill in the build with its supports, and what the app does not work out yet. On a phone the supports show under each skill name.
+
+### Fixed
+- Dashboard: Not worked out in the Damage row no longer wraps onto three lines; it sits on the right like the other values.
+
 ## [0.21.3] - 2026-12-10
 
 ### Added
