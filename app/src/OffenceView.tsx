@@ -13,6 +13,8 @@ import type { Offence } from './offence/skills';
 import { buildAltView } from './offence/altView';
 import type { AltItem, AltView } from './offence/altView';
 import { loadSkills } from './offence/skillMaths';
+import { itemSkillRows } from './offence/itemSkillsView';
+import ItemSkillsCard from './ItemSkillsCard';
 import type { SkillData } from './skillDataLib';
 import { buildOffenceView } from './offence/view';
 import type { MainView, SkillRow, WeaponView } from './offence/view';
@@ -151,9 +153,11 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
   const v = buildOffenceView(character, game.bases, game.index, pack);
   const alt = buildAltView(v.main, character, game.bases, game.index, pack, game.skills ?? null);
   const chosen = alt.items.find((i) => i.name === pick) ?? null;
+  const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
+      <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />
         <section className="card def-card">

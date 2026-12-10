@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.20] - 2026-12-10
+
+### Added
+- Offence tab: a Skills from items card. It lists each enabled skill your build gets from an item or from the game (Harbinger of Madness, Soaring Midnight, Raise Shield, your default attack), with its level, the item it comes from, and a plain sentence about what it does. The numbers (base hit, multiplier, cooldown, critical hit chance, conversion, piercing) are read from Path of Building 2's skill data at the skill's level, so they follow the patch. No damage per second is shown for them, and the card says which are not worked out yet. A skill the game data does not have yet says so.
+
 ## [0.21.19] - 2026-12-10
 
 ### Added
