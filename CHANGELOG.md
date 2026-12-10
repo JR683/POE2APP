@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.32] - 2026-12-10
+
+### Added
+- Versus your build card for jewels, with a socket picker (approved mockup). A pasted jewel (Item Class: Jewels) is compared through the defence engine with each jewel your character has in an allocated socket ("Jewel 1: Brute Gem", "Jewel 2: ...") and with an empty socket; the best choice is picked first and marked "(best)", and the pick is kept for that paste only. The chips are numbered rather than named after the place on the tree, since the import does not keep where each socket is. The character import now keeps up to 32 worn items (was 24), so socketed jewels are not cut off by many flasks and charms. Not counted: radius effects of jewels on the tree and percent bonuses. New: app\src\vsJewels.ts, vsJewels.test.ts. Edits: app\src\gear.ts, itemVsDefence.ts, DefenceVsCard.tsx, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.31] - 2026-12-10
 
 ### Added

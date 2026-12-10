@@ -11,10 +11,11 @@ import { DEF_SAME_BELOW, compareDefence } from './itemVsDefence';
 import { VERDICT_CLASS, defenceRows, delta, num, ringPick, saveLastVs } from './itemVsView';
 import { OFFHAND } from './vsOffhand';
 import { offhandTiles } from './vsOffhandCard';
+import { JEWEL_HINT, jewelBase } from './vsJewels';
 import type { Character } from './pobImport';
 
 interface Props { item: ParsedItem; bases: ItemBase[]; character: Character | null; set: PackSet | null; packId?: string | null }
-const SLOTS = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring', ...OFFHAND];
+const SLOTS = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring', ...OFFHAND, 'Jewel'];
 const OFF_HINT = "New for the off hand: block chance from the shield's base block and its block lines (block is a roll, so it does not change the biggest hit you survive), the skills the item grants, and for a bow build the quiver's added damage to attacks on your bow. Not counted: block bonuses from your passive tree, the rest of your gear, percent armour bonuses.";
 const cap = (s: string): string => s[0].toUpperCase() + s.slice(1);
 const CHIP = { lose: ['iv-bad', 'Lose'], gain: ['iv-good', 'Gain'], change: ['', 'Changes'], same: ['', 'Same'] } as const;
@@ -38,7 +39,7 @@ function Shell({ children }: { children: ReactNode }) {
 export default function DefenceVsCard({ item, bases, character, set, packId = null }: Props) {
   const [picked, setPick] = useState<{ item: ParsedItem; n: number } | null>(null);
   const pick = ringPick(picked, item);
-  const base = bases.find((b) => b.name === item.baseType);
+  const base = bases.find((b) => b.name === item.baseType) ?? jewelBase(item);
   if (!base || !SLOTS.includes(base.itemClass)) return null;
   if (!character) return <Shell><p className="muted">Import your character on the Stats & import tab to compare this item with the one you wear.</p></Shell>;
   if (!set) return <Shell><p className="muted">Loading the rule packs...</p></Shell>;
@@ -52,13 +53,13 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
     <Shell>
       <RememberVs item={item} verdict={r.verdict} />
       <p className="def-sub">
-        {o.offhand ? <>{o.worn ? <>If this {base.itemClass.toLowerCase()} replaces <b>{o.worn.name}</b> ({o.worn.base}) in your {o.offhand.place}.</> : <>Your {o.offhand.place} is empty, so this {base.itemClass.toLowerCase()} is added to what you have.</>}{o.offhand.note ? ` ${o.offhand.note}` : ''}</> : o.worn ? <>If this item replaces <b>{o.worn.name}</b> ({o.worn.base}) in the {o.slot} slot.</> : <>Your {o.slot} slot is empty, so this item is added to what you have.</>}
+        {o.jewel ? (o.worn ? <>If this jewel replaces <b>{o.worn.name}</b> ({o.worn.base}) in its socket on your passive tree.</> : <>This jewel goes in an empty socket on your passive tree, so it is added to what you have.</>) : o.offhand ? <>{o.worn ? <>If this {base.itemClass.toLowerCase()} replaces <b>{o.worn.name}</b> ({o.worn.base}) in your {o.offhand.place}.</> : <>Your {o.offhand.place} is empty, so this {base.itemClass.toLowerCase()} is added to what you have.</>}{o.offhand.note ? ` ${o.offhand.note}` : ''}</> : o.worn ? <>If this item replaces <b>{o.worn.name}</b> ({o.worn.base}) in the {o.slot} slot.</> : <>Your {o.slot} slot is empty, so this item is added to what you have.</>}
       </p>
       {r.options.length > 1 ? (
         <p className="iv-pick">
           {r.options.map((x, i) => (
-            <button key={x.slot} type="button" className={i === n ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === n} onClick={() => setPick({ item, n: i })}>
-              {x.slot}{i === r.pick ? ' (best)' : ''}
+            <button key={i} type="button" className={i === n ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === n} onClick={() => setPick({ item, n: i })}>
+              {x.jewel ? x.jewel.label : x.slot}{i === r.pick ? ' (best)' : ''}
             </button>
           ))}
         </p>
@@ -120,6 +121,7 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
         ))}
       </ul>
 {o.offhand ? <p className="def-hint">{OFF_HINT}</p> : null}
+      {o.jewel ? <p className="def-hint">{JEWEL_HINT}</p> : null}
       <p className="def-hint">
         Worked out with the defence engine on your imported numbers.{shown ? ` Base values, shown only: ${shown}.` : ''} Not counted: {r.notCounted.join('; ')}.
       </p>

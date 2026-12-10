@@ -8,7 +8,7 @@ export interface GearItem {
   armour: number | null; evasion: number | null; energyShield: number | null; ward: number | null;
   runes: string[]; corrupted: boolean; lines: GearLine[];
 }
-export const GEAR_MAX_ITEMS = 24;
+export const GEAR_MAX_ITEMS = 32; // VS4: was 24, so socketed jewels are not cut off by many flasks and charms
 export const GEAR_MAX_LINES = 30;
 const KINDS: GearKind[] = ['implicit', 'explicit', 'enchant', 'rune', 'crafted', 'fractured', 'desecrated'];
 const TAGGED: GearKind[] = ['rune', 'enchant', 'crafted', 'fractured', 'desecrated']; // when two tags are on one line, the first one listed wins
