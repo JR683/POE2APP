@@ -1,0 +1,156 @@
+// P09b: the Build Planner page. A plan made from the imported character, kept in this browser, with notes and an Export .build button.
+import { useEffect, useMemo, useState } from 'react';
+import type { Character } from './pobImport';
+import { NOTE_MAX, buildFileText, planFromCharacter } from './buildFileLib';
+import type { Plan } from './buildFileLib';
+import { loadPlan, passiveGroups, planCounts, planFileName, savePlan, withName, withPassiveNote, withSkillNote } from './planStore';
+import { parseTree } from './treeDataLib';
+import type { TreeData } from './treeDataLib';
+import { treeFileUrl } from './tree/treeLib';
+
+const SUB = "A plan from your imported character, kept in this browser. Export it as a .build file for the game's own Build Planner.";
+export type PlanTree = TreeData | 'loading' | 'missing';
+
+async function fetchPlanTree(): Promise<TreeData | null> {
+  try {
+    const res = await fetch(treeFileUrl('tree.json', ''), { cache: 'no-cache' });
+    return res.ok ? parseTree(await res.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
+// The browser saves the text as a file (a download); nothing is sent anywhere.
+function download(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function BuildPlanner({ character }: { character: Character | null }) {
+  const [tree, setTree] = useState<PlanTree>('loading');
+  useEffect(() => {
+    let live = true;
+    fetchPlanTree().then((t) => { if (live) setTree(t ?? 'missing'); });
+    return () => { live = false; };
+  }, []);
+  return <PlannerBody character={character} tree={tree} initialPlan={loadPlan()} />;
+}
+
+const note = (text: string) => <section className="card"><h2>Build Planner</h2><p className="soon">{text}</p></section>;
+
+function NoteEdit({ label, value, onChange, onDone }: { label: string; value: string; onChange: (v: string) => void; onDone: () => void }) {
+  return (
+    <span className="plan-edit">
+      <input aria-label={label} value={value} maxLength={NOTE_MAX} autoFocus onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') onDone(); }} />
+      <button type="button" className="plan-add" onClick={onDone}>Done</button>
+    </span>
+  );
+}
+
+export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: { character: Character | null; tree: PlanTree; initialPlan: Plan | null; initialEdit?: string }) {
+  const [plan, setPlan] = useState<Plan | null>(initialPlan);
+  const [made, setMade] = useState<string | null>(null);
+  const [edit, setEdit] = useState(initialEdit);
+  const [again, setAgain] = useState(false);
+  const fresh = useMemo(() => (character && typeof tree === 'object' ? planFromCharacter(character, tree) : null), [character, tree]);
+  const change = (next: Plan) => { setPlan(next); savePlan(next); };
+  const start = () => {
+    if (!fresh?.plan) return;
+    change(fresh.plan);
+    setMade(fresh.warnings.join(' '));
+    setAgain(false);
+    setEdit('');
+  };
+  const counts = plan ? planCounts(plan) : null;
+  const addNote = (key: string, label: string, text: string, set: (v: string) => void) =>
+    edit === key ? <NoteEdit label={label} value={text} onChange={set} onDone={() => setEdit('')} />
+      : text ? <button type="button" className="plan-note" onClick={() => setEdit(key)}>{'✎'} {text}</button>
+        : <button type="button" className="plan-add" onClick={() => setEdit(key)}>+ note</button>;
+
+  if (!plan) {
+    if (!character) return note('Import your character on the Character page, then make a plan from it here.');
+    if (tree === 'loading') return note('Loading the passive tree…');
+    if (tree === 'missing') return note('The passive tree data is not here yet. It comes with the next game data update.');
+    return (
+      <div className="def plan"><section className="card def-card">
+        <h2>Build Planner</h2>
+        <p className="def-sub">{SUB}</p>
+        {fresh?.problem ? <p className="def-hint">{fresh.problem}</p> : null}
+        <div className="plan-bar"><button type="button" className="off-btn" disabled={!fresh?.plan} onClick={start}>Make a plan from my character</button></div>
+      </section></div>
+    );
+  }
+  const c = counts as NonNullable<typeof counts>;
+  const groups = passiveGroups(plan).filter((g) => g.items.length);
+  return (
+    <div className="def plan">
+      <section className="card def-card">
+        <h2>Build Planner</h2>
+        <p className="def-sub">{SUB}</p>
+        <div className="plan-bar">
+          <label className="plan-name">Plan name <input value={plan.name} maxLength={80} onChange={(e) => change(withName(plan, e.target.value))} /></label>
+          <button type="button" className="off-btn" onClick={() => download(planFileName(plan), buildFileText(plan))}>Export .build</button>
+          <button type="button" className="off-btn quiet" disabled={!fresh?.plan} onClick={() => (again || c.notes === 0 ? start() : setAgain(true))}>{again ? 'Press again to drop your notes' : 'Start again from my character'}</button>
+        </div>
+        {made ? <p className="def-hint">{made}</p> : null}
+        <div className="tiles plan-tiles">
+          <div className="tile"><div className="k">Passive points</div><div className="big">{c.points}</div><small>{c.notables} notables, {c.small + c.attributes} small and attribute</small></div>
+          <div className="tile"><div className="k">Ascendancy</div><div className="big">{c.ascendancy}</div><small>{plan.description.split(',')[0]}</small></div>
+          <div className="tile"><div className="k">Skills in the file</div><div className="big">{c.skills}</div><small>with {c.supports} supports</small></div>
+          <div className="tile"><div className="k">Your notes</div><div className="big">{c.notes}</div><small>shown when you hover in game</small></div>
+        </div>
+      </section>
+      <div className="def-grid def-a1">
+        <section className="card def-card">
+          <h3>Passives <small className="muted">{plan.passives.length} in the file</small></h3>
+          {groups.map((g) => (
+            <div className="plan-group" key={g.key}>
+              <h4>{g.title} <small>{g.items.length}</small></h4>
+              <ul className="plan-list">
+                {g.items.map((p) => <li key={p.id}><span>{p.name}</span>{addNote(`p:${p.id}`, `Note for ${p.name}`, p.note, (v) => change(withPassiveNote(plan, p.id, v)))}</li>)}
+              </ul>
+            </div>
+          ))}
+          <p className="def-hint">Small passives and attribute picks are in the file too ({c.small + c.attributes}). The game has no field for the attribute you pick, so the file says it in the hover note (for example Take Strength here.).{plan.missing ? ` ${plan.missing} allocated passives are not on this tree and are left out.` : ''}</p>
+        </section>
+        <section className="card def-card">
+          <h3>Skills</h3>
+          {plan.skills.length === 0 && plan.left.length === 0 ? <p className="def-hint">No skills in this plan. Import your character again on the Character page to bring its gem skills in.</p> : (
+            <div className="table-wrap">
+              <table className="def-t plan-skills">
+                <thead><tr><th>Skill gem and supports</th><th className="r">Level</th></tr></thead>
+                <tbody>
+                  {plan.skills.map((s) => (
+                    <tr key={s.id}><td><b>{s.name}</b><small className="plan-sup">{s.supports.map((x) => x.name).join(', ') || 'no supports'}</small>{addNote(`s:${s.id}`, `Note for ${s.name}`, s.note, (v) => change(withSkillNote(plan, s.id, v)))}</td><td className="r">{s.level || '–'}</td></tr>
+                  ))}
+                  {plan.left.map((g) => (
+                    <tr key={g.name} className="plan-off"><td><b>{g.name}</b><small className="muted"> from {g.from}, not in the file</small></td><td className="r">{'–'}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="def-hint">Skills from items or the game are not gems, so the game's Build Planner cannot show them.</p>
+        </section>
+      </div>
+      <section className="card def-card">
+        <h3>The .build file</h3>
+        <dl className="kv kvr">
+          <dt>File name</dt><dd>{planFileName(plan)}</dd>
+          <dt>Inside</dt><dd>{plan.passives.length} passives, {c.skills} skills, {c.notes} notes</dd>
+          <dt>Tree</dt><dd>{plan.patch ? `patch ${plan.patch}` : 'patch not known'}, from GGG's official export</dd>
+        </dl>
+        <ol className="plan-steps">
+          <li>Press <b>Export .build</b>. Your browser saves the file.</li>
+          <li>Move it into <code>Documents\My Games\Path of Exile 2\BuildPlanner</code>.</li>
+          <li>In the game, open the Build Planner: the game finds the file by itself.</li>
+        </ol>
+        <p className="def-hint">Not in the file yet: level stages, weapon-set passives and gear hints.</p>
+      </section>
+    </div>
+  );
+}

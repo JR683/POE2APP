@@ -10,7 +10,7 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '\u25A6', ready: true, note: '' },
   { id: 'item', label: 'Item Analyzer', icon: '◈', ready: true, note: 'Paste an item to read its rarity, base, modifiers and tiers.' },
-  { id: 'builds', label: 'Build Planner', icon: '⚔', ready: false, note: 'Build planner and .build export arrive in milestone M2.' },
+  { id: 'builds', label: 'Build Planner', icon: '⚔', ready: true, note: 'Your plan from the imported character, with hover notes, as a .build file for the game.' },
   { id: 'tree', label: 'Passive Tree', icon: '\u273B', ready: true, note: 'Your imported character on the passive tree: move, zoom and search.' },
   { id: 'skills', label: 'Skill & Supports', icon: '\u25C9', ready: false, note: 'Skill and support gem analysis arrives later.' },
   { id: 'market', label: 'Market Intel', icon: '\u25A4', ready: true, note: 'Prices saved from poe.ninja and refreshed about once an hour.' },

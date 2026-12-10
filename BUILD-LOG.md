@@ -57,3 +57,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.12 | 2026-12-10 | Skill data for the DPS engine, not on screen yet: the game data import now al... | npm run build | PASS: build ok, js 399 kB, 1 new test file passes | Harness |
 | 0.21.13 | 2026-12-10 | Other skills on the Offence tab: when Path of Building exported 0 DPS for the... | npm run build | PASS: build ok, js 405 kB, 1 new test file passes | Harness |
 | 0.21.14 | 2026-12-10 | Build Planner data, not on screen yet: new app/src/buildFileLib.ts makes a pl... | npm run build | PASS: build ok, js 406 kB, 1 new test file passes | Harness |
+| 0.21.15 | 2026-12-10 | Build Planner page: the Build Planner item in the sidebar is now a real page.... | npm run build | PASS: build ok, js 408 kB, 1 new test file passes | Harness |

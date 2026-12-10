@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.15] - 2026-12-10
+
+### Added
+- Build Planner page: the Build Planner item in the sidebar is now a real page. Make a plan from your imported character: passives (ascendancy, keystones, notables, jewel sockets) and gem skills with supports. A note on any passive or skill becomes its hover text in the game's own Build Planner. Press Export .build, move the file into Documents\My Games\Path of Exile 2\BuildPlanner and open it in the game. Item and default skills show greyed as not in the file. One plan is kept in this browser. Needs the data from 0.21.14 (run node scripts\fetch-game-data.mjs once and import your character again if the page says so).
+
 ## [0.21.14] - 2026-12-10
 
 ### Added

@@ -19,6 +19,7 @@ import type { Character } from './pobImport';
 import { APP_VERSION, GGG_NOTICE } from './version';
 
 const TreeView = lazy(() => import('./tree/TreeView'));
+const BuildPlanner = lazy(() => import('./BuildPlanner'));
 
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
@@ -51,6 +52,10 @@ export default function App() {
           ) : active === 'tree' ? (
             <Suspense fallback={<section className="card"><p className="soon">Loading the passive tree{'\u2026'}</p></section>}>
               <TreeView character={character} />
+            </Suspense>
+          ) : active === 'builds' ? (
+            <Suspense fallback={<section className="card"><p className="soon">Loading the Build Planner{'\u2026'}</p></section>}>
+              <BuildPlanner character={character} />
             </Suspense>
           ) : active === 'market' ? (
             <MarketView />
