@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.8] - 2026-12-10
+
+### Added
+- Passive tree engine, not on screen yet: new app/src/tree/treeLib.ts holds the logic for the Passive tree page. It joins the tree data with the imported character (only the character's own ascendancy is shown, moved into the centre circle), finds the views for "My tree", "Whole tree" and "Zoom to my path", zooms, searches node names and stats, picks the node under a click, plans the names to print without overlaps, and works out each node's sprite (1.3 times the tree's own size; allocated nodes use the normal icons, every other node GGG's disabled icons). The centre circle will show the app's own bg-05 picture as a centred cover fit, slightly darkened and faded into the ring. Phones will draw at most 2 pixels per screen pixel. Nothing is drawn yet: the map screen comes in P08d.
+
 ## [0.21.7] - 2026-12-10
 
 ### Added

@@ -50,3 +50,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.5 | 2026-12-10 | Art backgrounds: the twelve pictures are replaced by fourteen new Path of Exi... | npm run build | PASS: build ok, js 389 kB, 1 test file edited, 14 pictures | Harness |
 | 0.21.6 | 2026-12-10 | Passive tree data, not on screen yet: the game data import now also saves the... | npm run build | PASS: build ok, js 391 kB, 1 new test file passes | Harness |
 | 0.21.7 | 2026-12-10 | Passive tree art, not on screen yet: a new build step (app/scripts/fetch-tree... | npm run build | PASS: build ok, js 392 kB, 1 new test file passes | Harness |
+| 0.21.8 | 2026-12-10 | Passive tree engine, not on screen yet: new app/src/tree/treeLib.ts holds the... | npm run build | PASS: build ok, js 393 kB, 1 new test file passes | Harness |
