@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-09
+
+### Added
+- Cards for the coming Defence tab (no new screens yet): biggest hit you survive with the Path of Building number next to it, pools, Armour and its curve, resistances, evade, deflect and block, Bleed, Poison and Ignite, what is not worked out yet, and the layer-by-layer trace, each with its how-sure badge.
+
 ## [0.18.0] - 2026-12-09
 
 ### Added
