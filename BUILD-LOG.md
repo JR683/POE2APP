@@ -54,3 +54,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.9 | 2026-12-10 | Passive tree drawing, not on screen yet: new app/src/tree/treeDraw.ts draws t... | npm run build | PASS: build ok, js 394 kB, 1 new test file passes | Harness |
 | 0.21.10 | 2026-12-10 | Passive tree page: Passive Tree in the sidebar now shows your imported charac... | npm run build | PASS: build ok, js 397 kB, 1 new test file passes | Harness |
 | 0.21.11 | 2026-12-10 | Passive tree page, search and reading help: typing 2 letters or more now list... | npm run build | PASS: build ok, js 398 kB, 1 new test file passes | Harness |
+| 0.21.12 | 2026-12-10 | Skill data for the DPS engine, not on screen yet: the game data import now al... | npm run build | PASS: build ok, js 399 kB, 1 new test file passes | Harness |

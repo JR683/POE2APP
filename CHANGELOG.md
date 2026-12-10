@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.12] - 2026-12-10
+
+### Added
+- Skill data for the DPS engine, not on screen yet: the game data import now also saves the weapon attack skills from Path of Building 2's open skill files as data/game/skills.json (the damage multiplier for every gem level, attack speed change, cooldown, stored uses and the weapon types each skill needs, for example Forge Hammer with a mace). The files are read only when the data is updated, never while a page runs, and the update is skipped when Path of Building has no newer change to them. A list with no skills, or more than 20% fewer than the saved one, is refused and the last good copy kept. The site's copy refreshes by itself every hour; to refresh your own copy, run node scripts\fetch-game-data.mjs in the app folder. The Offence tab will use it in the next step.
+
 ## [0.21.11] - 2026-12-10
 
 ### Added

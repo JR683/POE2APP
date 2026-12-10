@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
 import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason } from '../src/gameDataLib.ts';
 
+import { SKILL_COMMITS_URL, SKILL_FILES, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, trimSkills } from '../src/skillDataLib.ts';
+
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = join(appDir, '..', 'data', 'game');
 const UA = 'poe2app-game-data/1.0 (contact: ' + (process.env.POE2APP_CONTACT || 'no contact set') + ')';
@@ -32,6 +34,37 @@ async function getText(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`${url} answered HTTP ${res.status}`);
   return res.text();
+}
+
+// O5a: skill data for the DPS engine from Path of Building 2's skill files, saved as data\game\skills.json. Skipped when the newest commit on those
+// files is the one already saved. A failure here never touches the item bases or the tree.
+async function updateSkills() {
+  const skillPath = join(dataDir, 'skills.json');
+  const saved = parseSkills(existsSync(skillPath) ? readFileSync(skillPath, 'utf8') : '');
+  try {
+    let commit = null;
+    try {
+      commit = parseSkillCommit(JSON.parse(await getText(SKILL_COMMITS_URL)));
+    } catch {
+      commit = null;
+    }
+    if (saved && commit && saved.commit === commit) {
+      console.log('fetch-game-data: skills unchanged, ' + saved.skills.length + ' weapon attack skills');
+      return;
+    }
+    const texts = [];
+    for (const file of SKILL_FILES) texts.push(await getText(skillFileUrl(file)));
+    const data = trimSkills(texts, commit);
+    const refused = skillsGuardReason(saved ? saved.skills.length : null, data.skills.length);
+    if (refused) {
+      console.error('fetch-game-data: the new skills were not used (' + refused + '); the saved skills were kept');
+      return;
+    }
+    writeFileSync(skillPath, JSON.stringify(data));
+    console.log('fetch-game-data: saved ' + data.skills.length + ' weapon attack skills');
+  } catch (err) {
+    console.error('fetch-game-data: skills: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved skills were left as they were)');
+  }
 }
 
 // P08a: the passive tree from GGG's official export, trimmed to data\game\tree.json. A failure here never touches the item bases.
@@ -119,6 +152,7 @@ const fetchedAt = new Date().toISOString();
 const stamp = { patch: dataPatch, source: 'RePoE PoE2 export', fetchedAt };
 writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, items: bases }));
 const treeNodes = await updateTree();
+await updateSkills();
 const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);
