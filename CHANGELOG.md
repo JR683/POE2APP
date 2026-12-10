@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-09
+
+### Added
+- The character import now keeps what the coming DPS engine needs: the skill groups (active gem, level, supports, weapon sets, main skill), the main hand weapon's lines, and the offence numbers Path of Building worked out for the main skill (zeros included). Text and numbers only, never the code. Import your build again to pick them up. Nothing on screen changes yet.
+
 ## [0.20.1] - 2026-12-09
 
 ### Added

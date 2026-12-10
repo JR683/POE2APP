@@ -1,0 +1,109 @@
+// O1a: what the character import keeps for the coming DPS engine: the skill groups, the main skill's weapon lines and the
+// offence numbers Path of Building worked out for its main skill. Text and numbers only, never the code. Nothing is shown yet.
+import { activeWeaponSet } from '../defence/mods';
+
+export interface OffenceSkill {
+  name: string; level: number; supports: string[]; enabled: boolean; set1: boolean; set2: boolean; slot: string | null; source: string | null;
+}
+export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
+export interface Offence { main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number> }
+
+// PoB2 PlayerStat names for the main skill (they are 0 when Path of Building did not work the main skill out).
+export const OFFENCE_STATS = [
+  'TotalDPS', 'CombinedDPS', 'FullDPS', 'AverageHit', 'AverageDamage', 'Speed', 'PreEffectiveCritChance', 'CritChance', 'CritMultiplier', 'HitChance',
+  'TotalDot', 'TotalDotDPS', 'IgniteDPS', 'BleedDPS', 'PoisonDPS', 'Cooldown',
+];
+const MAX_GROUPS = 40;
+const MAX_SUPPORTS = 12;
+const MAX_LINES = 40;
+
+const unescapeXml = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
+const attr = (s: string, name: string): string | undefined => {
+  const v = new RegExp(`\\b${name}="([^"]*)"`).exec(s)?.[1];
+  return v === undefined ? undefined : unescapeXml(v);
+};
+const isSupport = (gem: string) => /Support/.test(attr(gem, 'skillId') ?? '') || /\/SupportGem/.test(attr(gem, 'gemId') ?? '');
+
+function findGroups(xml: string): OffenceSkill[] {
+  const skills = /<Skills\b([^>]*)>([\s\S]*?)<\/Skills>/.exec(xml);
+  let text = skills ? skills[2] : '';
+  const sets = [...text.matchAll(/<SkillSet\b([^>]*)>([\s\S]*?)<\/SkillSet>/g)];
+  const set = sets.find((m) => attr(m[1], 'id') === attr(skills?.[1] ?? '', 'activeSkillSet')) ?? sets[0];
+  if (set) text = set[2];
+  const out: OffenceSkill[] = [];
+  for (const g of text.matchAll(/<Skill\b([^>]*)>([\s\S]*?)<\/Skill>/g)) {
+    const gems = [...g[2].matchAll(/<Gem\b([^>]*)>/g)].map((m) => m[1]);
+    const active = gems.find((x) => !isSupport(x) && attr(x, 'nameSpec'));
+    out.push({
+      name: (active ? attr(active, 'nameSpec') : '')!.slice(0, 60), level: Number(active ? attr(active, 'level') : 0) || 0,
+      supports: gems.filter((x) => isSupport(x) && attr(x, 'enabled') !== 'false').map((x) => (attr(x, 'nameSpec') ?? '').slice(0, 60)).filter(Boolean).slice(0, MAX_SUPPORTS),
+      enabled: attr(g[1], 'enabled') !== 'false', set1: attr(g[1], 'set1') !== 'false', set2: attr(g[1], 'set2') !== 'false',
+      slot: (attr(g[1], 'slot') ?? '').slice(0, 40) || null, source: (attr(g[1], 'source') ?? '').slice(0, 80) || null,
+    });
+    if (out.length >= MAX_GROUPS) break;
+  }
+  return out;
+}
+
+// The main hand weapon of the weapon set that the main skill uses (the same rule as the defence mods), lines as text.
+function findWeapon(xml: string): { weaponSet: 1 | 2; weapon: OffenceWeapon | null } {
+  const items = /<Items\b([^>]*)>([\s\S]*?)<\/Items>/.exec(xml);
+  const sets = items ? [...items[2].matchAll(/<ItemSet\b([^>]*)>([\s\S]*?)<\/ItemSet>/g)] : [];
+  const set = items ? sets.find((m) => attr(m[1], 'id') === attr(items[1], 'activeItemSet')) ?? sets[0] : undefined;
+  const weaponSet = activeWeaponSet(xml, !!set && attr(set[1], 'useSecondWeaponSet') === 'true');
+  if (!items || !set) return { weaponSet, weapon: null };
+  const slot = weaponSet === 2 ? 'Weapon 1 Swap' : 'Weapon 1';
+  const id = [...set[2].matchAll(/<Slot\b([^>]*?)\/?>/g)].find((m) => attr(m[1], 'name') === slot)?.[1];
+  const itemId = id ? attr(id, 'itemId') : undefined;
+  const item = itemId && itemId !== '0' ? [...items[2].matchAll(/<Item\b([^>]*)>([\s\S]*?)<\/Item>/g)].find((m) => attr(m[1], 'id') === itemId) : undefined;
+  if (!item) return { weaponSet, weapon: null };
+  const rows = unescapeXml(item[2].replace(/<[^>]*>/g, '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const variant = rows.find((l) => l.startsWith('Selected Variant:'))?.split(':')[1]?.trim();
+  const rarity = (rows[0] ?? '').replace(/^Rarity:\s*/, '').toUpperCase();
+  const named = rarity === 'UNIQUE' || rarity === 'RARE';
+  const from = rows.findIndex((l) => l.startsWith('Implicits:')) + 1;
+  const lines: string[] = [];
+  for (const row of from > 0 ? rows.slice(from) : []) {
+    const tags = row.match(/^(\{[^}]*\})*/)?.[0] ?? '';
+    const v = /\{variant:([\d,]+)\}/.exec(tags);
+    if (v && !(variant && v[1].split(',').includes(variant))) continue;
+    const line = row.slice(tags.length).trim();
+    if (line && line !== 'Corrupted' && lines.length < MAX_LINES) lines.push(line.slice(0, 140));
+  }
+  const quality = Number(rows.find((l) => l.startsWith('Quality:'))?.split(':')[1]) || 0;
+  return { weaponSet, weapon: { slot, name: (rows[1] ?? '').slice(0, 60), base: (rows[named ? 2 : 1] ?? '').slice(0, 60), rarity: rarity.slice(0, 12), quality, lines } };
+}
+
+export function findOffence(xml: string): Offence {
+  const build = /<Build\b([^>]*)>/.exec(xml);
+  const stats: Record<string, number> = {};
+  for (const m of xml.matchAll(/<PlayerStat\b([^>]*)>/g)) {
+    const stat = attr(m[1], 'stat') ?? '';
+    const v = Number(attr(m[1], 'value'));
+    if (OFFENCE_STATS.includes(stat) && Number.isFinite(v) && !(stat in stats)) stats[stat] = v;
+  }
+  return { main: Number(build ? attr(build[1], 'mainSocketGroup') : 1) || 1, ...findWeapon(xml), groups: findGroups(xml), stats };
+}
+
+// A saved character's offence data, cleaned: known fields only, short text, finite numbers. Missing means saved before 0.21.0.
+export function cleanOffence(raw: unknown): Offence | undefined {
+  const o = raw as Partial<Offence> | null;
+  if (!o || typeof o !== 'object' || !Array.isArray(o.groups)) return undefined;
+  const text = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '');
+  const opt = (v: unknown, n: number): string | null => text(v, n) || null;
+  const stats: Record<string, number> = {};
+  for (const k of OFFENCE_STATS) if (Number.isFinite(o.stats?.[k])) stats[k] = Number(o.stats?.[k]);
+  const w = o.weapon;
+  return {
+    main: Number.isInteger(o.main) && Number(o.main) > 0 ? Number(o.main) : 1, weaponSet: o.weaponSet === 2 ? 2 : 1,
+    groups: o.groups.slice(0, MAX_GROUPS).filter((g): g is OffenceSkill => !!g && typeof g === 'object').map((g) => ({
+      name: text(g.name, 60), level: Number.isFinite(g.level) ? Number(g.level) : 0,
+      supports: Array.isArray(g.supports) ? g.supports.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 60)) : [],
+      enabled: g.enabled !== false, set1: g.set1 !== false, set2: g.set2 !== false, slot: opt(g.slot, 40), source: opt(g.source, 80),
+    })),
+    weapon: w && typeof w === 'object' && Array.isArray(w.lines)
+      ? { slot: text(w.slot, 20), name: text(w.name, 60), base: text(w.base, 60), rarity: text(w.rarity, 12), quality: Number.isFinite(w.quality) ? Number(w.quality) : 0, lines: w.lines.filter((l) => typeof l === 'string').slice(0, MAX_LINES).map((l) => text(l, 140)) }
+      : null,
+    stats,
+  };
+}

@@ -1,6 +1,8 @@
 // Reads a Path of Building 2 share code that the user pastes. Nothing is fetched: the code is unpacked in the browser.
 import { cleanModLines, gearModLines } from './defence/mods';
 import type { ModLine } from './defence/mods';
+import { cleanOffence, findOffence } from './offence/skills';
+import type { Offence } from './offence/skills';
 export interface Character {
   schema: 1;
   source: string;
@@ -13,6 +15,7 @@ export interface Character {
   targetVersion?: string | null;
   defence?: Record<string, number>; // PoB's own defence numbers (DEFENCE_STATS), read by the defence engine
   config?: Record<string, boolean | number>; // PoB Configuration tab: true/false and number options of the active set
+  offence?: Offence; // O1a: skill groups, main weapon lines and offence stats (text and numbers only, never the code)
   defenceMods?: ModLine[]; // D5: Armour applies to and damage taken as lines of the worn items (text only, never the code)
   stats: Record<string, number>;
 }
@@ -184,6 +187,7 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
     defence,
     config: findConfig(xml),
     defenceMods: gearModLines(xml),
+    offence: findOffence(xml),
     stats,
   };
 }
@@ -257,6 +261,7 @@ export function loadCharacter(store: Store | null = browserStore()): Character |
       defence: Object.fromEntries(DEFENCE_STATS.filter((k) => Number.isFinite(raw.defence?.[k])).map((k) => [k, Number(raw.defence?.[k])])),
       config: cleanConfig(raw.config),
       defenceMods: cleanModLines(raw.defenceMods),
+      offence: cleanOffence(raw.offence),
     };
   } catch {
     return null;
