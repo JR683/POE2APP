@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-09
+
+### Added
+- The character import now keeps the item lines that change how a hit lands: "X% of Armour also applies to ..." and "X% of ... Damage taken as ...", from the worn items, the weapon set Path of Building calculates with, and jewels in allocated sockets (text only, never the code). Import your build again to pick them up. Nothing on screen changes yet.
+
 ## [0.18.2] - 2026-12-09
 
 ### Added

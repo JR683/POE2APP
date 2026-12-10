@@ -1,4 +1,6 @@
 // Reads a Path of Building 2 share code that the user pastes. Nothing is fetched: the code is unpacked in the browser.
+import { cleanModLines, gearModLines } from './defence/mods';
+import type { ModLine } from './defence/mods';
 export interface Character {
   schema: 1;
   source: string;
@@ -11,6 +13,7 @@ export interface Character {
   targetVersion?: string | null;
   defence?: Record<string, number>; // PoB's own defence numbers (DEFENCE_STATS), read by the defence engine
   config?: Record<string, boolean | number>; // PoB Configuration tab: true/false and number options of the active set
+  defenceMods?: ModLine[]; // D5: Armour applies to and damage taken as lines of the worn items (text only, never the code)
   stats: Record<string, number>;
 }
 
@@ -180,6 +183,7 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
     targetVersion: version(a.targetVersion),
     defence,
     config: findConfig(xml),
+    defenceMods: gearModLines(xml),
     stats,
   };
 }
@@ -252,6 +256,7 @@ export function loadCharacter(store: Store | null = browserStore()): Character |
       treeVersion: version(raw.treeVersion), targetVersion: version(raw.targetVersion),
       defence: Object.fromEntries(DEFENCE_STATS.filter((k) => Number.isFinite(raw.defence?.[k])).map((k) => [k, Number(raw.defence?.[k])])),
       config: cleanConfig(raw.config),
+      defenceMods: cleanModLines(raw.defenceMods),
     };
   } catch {
     return null;

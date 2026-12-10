@@ -38,3 +38,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.18.0 | 2026-12-09 | Building blocks for the coming Defence tab (no new screens yet): number and p... | npm run build | PASS: build ok, js 309 kB, 1 new test file passes | Harness |
 | 0.18.1 | 2026-12-09 | Cards for the coming Defence tab (no new screens yet): biggest hit you surviv... | npm run build | PASS: build ok, js 309 kB, 1 new test file passes | Harness |
 | 0.18.2 | 2026-12-09 | Defence tab on the Character page (next to Stats & import): pick the rules (1... | npm run build | PASS: build ok, js 352 kB, 1 new test file passes | Harness |
+| 0.19.0 | 2026-12-09 | The character import now keeps the item lines that change how a hit lands: "X... | npm run build | PASS: build ok, js 355 kB, 1 new test file passes | Harness |
