@@ -40,8 +40,8 @@ jobs:
         shell: bash
         run: |
           BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
-          mkdir -p data/prices data/game
-          for f in prices/index.json prices/etags.json game/index.json game/bases.json game/tree.json; do
+          mkdir -p data/prices data/game data/game/tree
+          for f in prices/index.json prices/etags.json game/index.json game/bases.json game/tree.json game/tree/art.json game/tree/icons.webp game/tree/icons-off.webp game/tree/frames.webp game/tree/circle.webp; do
             curl -fsSL --retry 2 --max-time 60 "$BASE/$f" -o "data/$f" || rm -f "data/$f"
           done
           if [ -f data/prices/index.json ]; then
@@ -64,6 +64,11 @@ jobs:
         env:
           POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
       - run: node scripts/fetch-game-data.mjs
+        working-directory: app
+        continue-on-error: true
+        env:
+          POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+      - run: node scripts/fetch-tree-art.mjs
         working-directory: app
         continue-on-error: true
         env:

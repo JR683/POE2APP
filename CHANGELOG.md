@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.7] - 2026-12-10
+
+### Added
+- Passive tree art, not on screen yet: a new build step (app/scripts/fetch-tree-art.mjs, also run by the hourly deploy after the game data step) downloads GGG's official passive tree sprite sheets and builds data/game/tree/icons.webp, icons-off.webp, frames.webp and circle.webp (about 690 kB in all) plus art.json. The files are not committed to git and are served only from our own site. The step skips the download when the tree export has not changed, keeps the last good files if anything fails, and checks each file's size. The centre of the tree will use the existing art background, so there is no new centre art. The "Passive tree art (c) Grinding Gear Games" credit and the not-affiliated notice stay. sharp (an image library) is added as a build-time dev dependency only; nothing new runs inside the app. New app/src/treeArtLib.ts and treeArtLib.test.ts. The Passive tree page itself comes in the next P08 steps.
+
 ## [0.21.6] - 2026-12-10
 
 ### Added
