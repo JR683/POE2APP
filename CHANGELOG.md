@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.23] - 2026-12-10
+
+### Added
+- Behind the scenes for the coming Versus your build card: the app can now work out a pasted armour piece, belt, ring or amulet against the item you wear in that slot. It adds the difference in resistances, life, mana and energy shield (and damage taken as lines) to your imported defence numbers and runs the defence engine before and after: resistances and over-cap, the biggest hit you survive for each damage type with the weakest marked, the lines you lose and gain, and a plain verdict (Better, Mixed, Worse, Can't tell, with a reason). Percent bonuses, the item's base armour, evasion and energy shield, your passive tree and the rest of your gear are not counted, and the card will say so. It needs the worn items saved by the 0.21.22 import. Nothing is shown on screen yet and nothing new is fetched. New: app\src\itemVsDefence.ts, app\src\itemVsDefence.test.ts. Edits: AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.22] - 2026-12-10
 
 ### Added

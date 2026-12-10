@@ -1,0 +1,148 @@
+// P10g: a pasted armour piece, belt, ring or amulet against the item you wear in that slot: its resistance, life, mana and energy shield lines
+// are applied to the imported defence numbers and run through the defence engine before and after. Pure; nothing is fetched or guessed.
+import { findRule } from './defence/pack';
+import { isDefenceModLine } from './defence/mods';
+import type { ModLine } from './defence/mods';
+import { DAMAGE_TYPES, RES_TYPES } from './defence/types';
+import type { Confidence, DmgType, MechanicsPack, ResType } from './defence/types';
+import { buildDefenceView, defaultInput } from './defence/view';
+import type { DefenceView } from './defence/view';
+import type { ItemBase } from './gameDataLib';
+import type { GearItem, GearKind, GearLine } from './gear';
+import type { ParsedItem } from './itemParser';
+import { sumChanges, sumLines } from './itemStats';
+import type { ItemSums, SumChange } from './itemStats';
+import type { VsTone, VsVerdict } from './itemVsBuild';
+
+export type DefKind = 'ok' | 'no-character' | 'no-defence' | 'no-gear' | 'unknown-base' | 'not-supported' | 'no-rules';
+export const DEF_SAME_BELOW = 5; // percent: a biggest-hit change smaller than this counts as the same
+export interface DefLine { state: 'lose' | 'gain' | 'same' | 'change'; line: string; was: string | null; kind: GearKind; note: string | null }
+export interface DefOption {
+  slot: string; worn: { name: string; base: string; rarity: string } | null; changed: boolean;
+  resists: { type: ResType; now: number; next: number; overNow: number; overNext: number; max: number }[];
+  maxHits: { type: DmgType; now: number; next: number; change: number | null; weakestNow: boolean; weakestNext: boolean }[];
+  pools: { life: [number, number]; energyShield: [number, number]; mana: [number, number] };
+  stats: SumChange[]; lines: DefLine[]; bases: { label: string; now: number | null; next: number | null }[]; verdict: VsVerdict; confidence: Confidence;
+}
+export interface DefenceCompare { kind: DefKind; reason: string | null; item: { name: string; base: string; itemClass: string } | null; options: DefOption[]; pick: number; verdict: VsVerdict; notCounted: string[] }
+export interface DefenceCharacter { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[]; gear?: GearItem[] }
+export interface DefenceCompareInput { character: DefenceCharacter | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null }
+
+export const DEF_NOT_COUNTED = [
+  'Your passive tree and skill supports', 'The rest of your gear and the enemy', 'Percent bonuses on life, mana, energy shield, armour and evasion (flat lines are added as they read)',
+  'Base armour, evasion, energy shield and ward of the item (shown only)', 'Flat armour and evasion lines, stun threshold, movement speed, attributes (shown only)', 'Bonded runes (they need the matching second item)',
+];
+const LABELS: Record<VsTone, string> = { better: 'Better for your build', mixed: 'Mixed', worse: 'Worse for your build', unknown: "Can't tell" };
+const PROPS: [string, string, 'armour' | 'evasion' | 'energyShield' | 'ward'][] = [['Armour', 'Armour', 'armour'], ['Evasion', 'Evasion Rating', 'evasion'], ['Energy Shield', 'Energy Shield', 'energyShield'], ['Runic Ward', 'Runic Ward', 'ward']];
+const CLASSES = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring'];
+const no = (kind: DefKind, reason: string): DefenceCompare => ({ kind, reason, item: null, options: [], pick: 0, verdict: { tone: 'unknown', label: LABELS.unknown, headline: "Can't tell", text: reason }, notCounted: DEF_NOT_COUNTED });
+const norm = (l: string): string => l.replace(/\(augmented\)/gi, '').replace(/\s+/g, ' ').trim();
+const key = (l: string): string => norm(l).replace(/-?\d+(?:\.\d+)?/g, '#').toLowerCase();
+const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const pct = (a: number, b: number): number | null => (a > 0 ? Math.floor((b / a - 1) * 1000 + 0.5) / 10 : null);
+const cap = (s: string): string => s[0].toUpperCase() + s.slice(1);
+const n0 = (v: number): string => Math.round(v).toLocaleString('en-US');
+
+function diffLines(now: GearLine[], next: GearLine[]): DefLine[] {
+  const note = (l: string): string | null => (/^Bonded:/i.test(l) ? 'needs the matching second item' : sumLines([l]).counted.length || isDefenceModLine(l) ? null : 'not worked out');
+  const keep = (g: GearLine): GearLine => ({ ...g, text: norm(g.text) });
+  const ok = (g: GearLine): boolean => !!g.text && !/^(Corrupted|Mirrored|Unidentified)$/i.test(g.text);
+  const left = next.map(keep).filter(ok);
+  const out: DefLine[] = [];
+  for (const g of now.map(keep).filter(ok)) {
+    const i = left.findIndex((x) => key(x.text) === key(g.text));
+    if (i < 0) { out.push({ state: 'lose', line: g.text, was: null, kind: g.kind, note: note(g.text) }); continue; }
+    const x = left.splice(i, 1)[0];
+    out.push({ state: x.text === g.text ? 'same' : 'change', line: x.text, was: x.text === g.text ? null : g.text, kind: x.kind, note: note(x.text) });
+  }
+  out.push(...left.map((x): DefLine => ({ state: 'gain', line: x.text, was: null, kind: x.kind, note: note(x.text) })));
+  const order = { lose: 0, gain: 1, change: 2, same: 3 };
+  return out.map((v, i) => ({ v, i })).sort((p, q) => order[p.v.state] - order[q.v.state] || p.i - q.i).map((p) => p.v);
+}
+
+// The defence numbers with the item's flat life, mana and energy shield and its resistances added. Over the cap stays over the cap.
+function applied(def: Record<string, number>, d: ItemSums, capDefault: number): Record<string, number> {
+  const out: Record<string, number> = { ...def, Life: (def.Life ?? 0) + d.life, Mana: (def.Mana ?? 0) + d.mana, EnergyShield: (def.EnergyShield ?? 0) + d.energyShield };
+  for (const t of RES_TYPES) {
+    const k = cap(t);
+    const shown = fin(def[`${k}Resist`]) ? def[`${k}Resist`] : 0;
+    const over = fin(def[`${k}ResistOverCap`]) ? def[`${k}ResistOverCap`] : 0;
+    const max = over > 0 ? shown : Math.max(capDefault, shown);
+    out[`${k}Resist`] = Math.min(shown + over + d[t], max);
+    out[`${k}ResistOverCap`] = Math.max(0, shown + over + d[t] - max);
+  }
+  return out;
+}
+
+function verdict(hits: DefOption['maxHits'], changed: boolean, pools: DefOption['pools']): VsVerdict {
+  if (!changed) return { tone: 'unknown', label: LABELS.unknown, headline: "Can't tell", text: "None of this item's lines change your defence numbers in a way the app works out, so there is nothing to compare." };
+  const drops = hits.filter((h) => h.change !== null && h.change <= -DEF_SAME_BELOW);
+  const rises = hits.filter((h) => h.change !== null && h.change >= DEF_SAME_BELOW);
+  const weak = (k: 'now' | 'next'): DefOption['maxHits'][number] => hits.reduce((x, y) => (y[k] < x[k] ? y : x));
+  const [wn, wx] = [weak('now'), weak('next')];
+  const w = pct(wn.now, wx.next);
+  const tone: VsTone = w !== null && w <= -DEF_SAME_BELOW ? 'worse' : drops.length && rises.length ? 'mixed' : drops.length ? 'worse' : rises.length ? 'better' : 'mixed';
+  const headline = tone === 'worse' ? (rises.length ? 'Your weakest spot gets weaker' : 'Less safe') : tone === 'better' ? 'Safer' : drops.length && rises.length ? 'Safer in places, weaker in others' : 'About the same';
+  const list = (r: DefOption['maxHits']): string => r.map((h) => `${cap(h.type)} ${Math.abs(Math.round(h.change as number))}%`).join(', ');
+  const parts: string[] = [];
+  if (drops.length) parts.push(`Biggest hit you survive drops: ${list(drops)}.`);
+  if (rises.length) parts.push(`Biggest hit you survive rises: ${list(rises)}.`);
+  if (!drops.length && !rises.length) parts.push('The biggest hit you survive moves by less than 5% for every damage type.');
+  parts.push(`Weakest damage type: ${cap(wn.type)} ${n0(wn.now)} before, ${cap(wx.type)} ${n0(wx.next)} after.`);
+  for (const [name, p] of [['Life', pools.life], ['Energy Shield', pools.energyShield], ['Mana', pools.mana]] as const) {
+    if (Math.round(p[1] - p[0]) !== 0) parts.push(`${name} goes ${p[1] > p[0] ? 'up' : 'down'} by ${Math.abs(Math.round(p[1] - p[0]))}.`);
+  }
+  return { tone, label: LABELS[tone], headline, text: parts.join(' ') };
+}
+
+export function compareDefence(i: DefenceCompareInput): DefenceCompare {
+  const c = i.character;
+  const item = i.item;
+  if (!c) return no('no-character', 'No character is imported yet. Import a Path of Building 2 code to compare.');
+  const def = c.defence;
+  if (!def || !fin(def.Life) || def.Life <= 0) return no('no-defence', 'This character was saved without defence numbers. Import the Path of Building 2 code again.');
+  const base = item.baseType ? i.bases.find((b) => b.name === item.baseType) : undefined;
+  if (!base) return no('unknown-base', `The game data has no base called ${item.baseType ?? 'for this item'}, so the app cannot tell which slot it goes in.`);
+  if (!CLASSES.includes(base.itemClass)) return no('not-supported', `${base.itemClass} items are not compared with your defence yet. Armour pieces, belts, rings and amulets are.`);
+  if (!c.gear) return no('no-gear', 'This character was saved before the worn items were kept. Import the Path of Building 2 code again.');
+  const pack = i.pack;
+  const capDefault = pack ? findRule(pack, 'res.cap_default')?.params.maxPct : undefined;
+  if (!pack || !fin(capDefault)) return no('no-rules', 'The rule pack with the defence rules could not be loaded.');
+  const name = item.name || base.name;
+  const worn = c.gear.filter((g) => (base.itemClass === 'Ring' ? /^Ring \d+$/.test(g.slot) : g.slot === base.itemClass));
+  const nextLines: GearLine[] = item.mods.map((m) => ({ text: m.text, kind: m.kind }));
+  const b = sumLines(nextLines.map((l) => l.text)).sums;
+  const input = defaultInput(c, pack);
+  const run = (d: Record<string, number>, mods: ModLine[] | undefined): DefenceView | null => {
+    const r = buildDefenceView({ level: c.level, defence: d, config: c.config, defenceMods: mods }, pack, input);
+    return r.ok ? r.view : null;
+  };
+  const before = run(def, c.defenceMods);
+  const options: DefOption[] = [];
+  for (const w of worn.length ? worn : [null]) {
+    const slot = w ? w.slot : base.itemClass === 'Ring' ? 'Ring 1' : base.itemClass;
+    const a = sumLines((w ? w.lines : []).map((l) => l.text)).sums;
+    const d = Object.fromEntries((Object.keys(a) as (keyof ItemSums)[]).map((k) => [k, b[k] - a[k]])) as unknown as ItemSums;
+    const mods = c.defenceMods && [...c.defenceMods.filter((m) => !(w && m.slot === slot && m.item === w.name)), ...nextLines.filter((l) => isDefenceModLine(l.text)).map((l) => ({ slot, item: name, line: l.text }))];
+    const after = run(applied(def, d, capDefault), mods);
+    if (!before || !after) return no('no-defence', 'The defence engine could not work out your numbers with this item. Import the Path of Building 2 code again.');
+    const stats = sumChanges(a, b);
+    const changed = stats.some((s) => ['life', 'mana', 'energyShield', 'fire', 'cold', 'lightning', 'chaos'].includes(s.key)) || JSON.stringify(c.defenceMods) !== JSON.stringify(mods);
+    const hit = (v: DefenceView, t: DmgType): number => v.maxHits.find((h) => h.type === t)!.hit;
+    const maxHits = DAMAGE_TYPES.map((t) => ({ type: t, now: hit(before, t), next: hit(after, t), change: pct(hit(before, t), hit(after, t)), weakestNow: before.weakest === t, weakestNext: after.weakest === t }));
+    const pools: DefOption['pools'] = { life: [before.pools.life, after.pools.life], energyShield: [before.pools.energyShield, after.pools.energyShield], mana: [before.pools.mana, after.pools.mana] };
+    const prop = (label: string): number | null => {
+      const v = Number(item.properties.find((x) => x.name === label)?.value.replace(/\(.*$/, '').replace(/,/g, '').trim());
+      return Number.isFinite(v) ? v : null;
+    };
+    options.push({
+      slot, worn: w && { name: w.name, base: w.base, rarity: w.rarity }, changed, maxHits, pools, stats, lines: diffLines(w ? w.lines : [], nextLines), verdict: verdict(maxHits, changed, pools), confidence: after.confidence,
+      resists: RES_TYPES.map((t, n) => ({ type: t, now: before.resists[n].shown, next: after.resists[n].shown, overNow: before.resists[n].over, overNext: after.resists[n].over, max: after.resists[n].max })),
+      bases: PROPS.map(([label, game, f]) => ({ label, now: w && fin(w[f]) ? w[f] : null, next: prop(game) })).filter((r) => r.now !== null || r.next !== null),
+    });
+  }
+  const rank = { better: 3, mixed: 2, worse: 1, unknown: 0 };
+  const score = (o: DefOption): number => o.maxHits.reduce((s, h) => s + (h.change ?? 0), 0);
+  const pick = options.reduce((best, o, n) => (rank[o.verdict.tone] - rank[options[best].verdict.tone] || score(o) - score(options[best])) > 0 ? n : best, 0);
+  return { kind: 'ok', reason: null, item: { name, base: base.name, itemClass: base.itemClass }, options, pick, verdict: options[pick].verdict, notCounted: DEF_NOT_COUNTED };
+}
