@@ -4,6 +4,10 @@ import { loadGameIndex, patchStatus } from './gameDataLib';
 import type { GameIndex, ItemBase } from './gameDataLib';
 import ItemAdvice from './ItemAdvice';
 import { parseItem } from './itemParser';
+import ItemVsCard from './ItemVsCard';
+import { useDefencePacks } from './DefenceView';
+import { loadDefence } from './defenceUi';
+import type { Character } from './pobImport';
 import type { ItemMod, ParsedItem } from './itemParser';
 
 const KIND_LABEL: Record<ItemMod['kind'], string> = { implicit: 'Implicit', explicit: 'Explicit', enchant: 'Enchant', rune: 'Rune', crafted: 'Crafted', fractured: 'Fractured', desecrated: 'Desecrated' };
@@ -69,7 +73,8 @@ export function ItemDetails({ item }: { item: ParsedItem }) {
   );
 }
 
-export default function ItemView() {
+export default function ItemView({ character = null }: { character?: Character | null }) {
+  const set = useDefencePacks();
   const [text, setText] = useState('');
   const [item, setItem] = useState<ParsedItem | null>(null);
   const [error, setError] = useState('');
@@ -117,6 +122,7 @@ export default function ItemView() {
         ) : null}
         {item && !item.advanced && item.mods.length ? <p className="item-hint">Tiers are missing. Copy with Ctrl+Alt+C to see them.</p> : null}
       </section>
+      {item ? <ItemVsCard item={item} bases={bases} character={character} set={set} packId={loadDefence().packId} /> : null}
       {item ? (
         <section className="card item-result">
           <ItemDetails item={item} />

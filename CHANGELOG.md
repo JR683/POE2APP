@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.24] - 2026-12-10
+
+### Added
+- Versus your build card in the Item Analyzer for weapons. Paste a weapon and read it: a card under the result compares it with the weapon your main skill uses (from your imported character) by the Offence tab's weapon rules. It shows a plain verdict (Better, Mixed, Worse or Can't tell, with a reason), five tiles (Total DPS, Physical DPS, Elemental DPS, attacks a second and critical hit chance, each with the old value and the change), the skills and lines you would lose and gain (your main skill is marked, lines the app cannot work out say so), Show the maths, and what is not counted (passive tree, other gear, supports, the enemy). Without an imported character it asks you to import one. Armour and jewellery follow in the next update. Nothing new is fetched. New: app\src\itemVsView.ts, app\src\ItemVsCard.tsx, app\src\itemVsView.test.ts. Edits: app\src\ItemView.tsx, app\src\AppShell.tsx, app\src\styles.css, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.23] - 2026-12-10
 
 ### Added

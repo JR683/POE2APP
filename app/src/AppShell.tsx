@@ -46,7 +46,7 @@ export default function App() {
           {active === 'dashboard' ? (
             <Dashboard onNavigate={setActive} character={character} />
           ) : active === 'item' ? (
-            <ItemView />
+            <ItemView character={character} />
           ) : active === 'character' ? (
             <CharacterView character={character} onImport={importCharacter} onClear={forgetCharacter} />
           ) : active === 'tree' ? (
