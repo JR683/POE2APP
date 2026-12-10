@@ -5,6 +5,8 @@ import { cleanOffence, findOffence } from './offence/skills';
 import type { Offence } from './offence/skills';
 import { cleanCharacterTree, findCharacterTree } from './treeDataLib';
 import type { CharacterTree } from './treeDataLib';
+import { cleanGear, findGear } from './gear';
+import type { GearItem } from './gear';
 export interface Character {
   schema: 1;
   source: string;
@@ -19,6 +21,7 @@ export interface Character {
   config?: Record<string, boolean | number>; // PoB Configuration tab: true/false and number options of the active set
   offence?: Offence; // O1a: skill groups, main weapon lines and offence stats (text and numbers only, never the code)
   tree?: CharacterTree; // P08a: allocated passive nodes from the build's active Spec (node ids only, never the code)
+  gear?: GearItem[]; // P10f: the worn items (slot, base, Armour, mod lines; text and numbers only, never the code); missing when imported before 0.21.22
   defenceMods?: ModLine[]; // D5: Armour applies to and damage taken as lines of the worn items (text only, never the code)
   stats: Record<string, number>;
 }
@@ -192,6 +195,7 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
     config: findConfig(xml),
     defenceMods: gearModLines(xml),
     offence: findOffence(xml),
+    gear: findGear(xml),
     stats,
   };
 }
@@ -272,6 +276,7 @@ export function loadCharacter(store: Store | null = browserStore()): Character |
       defenceMods: cleanModLines(raw.defenceMods),
       offence: cleanOffence(raw.offence),
       tree: cleanCharacterTree(raw.tree),
+      gear: cleanGear(raw.gear),
     };
   } catch {
     return null;

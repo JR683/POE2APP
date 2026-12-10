@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.22] - 2026-12-10
+
+### Added
+- Character import: the app now also saves the items your build wears, for the coming Versus your build card. For each item in the build's active item set (both weapon sets, flasks, charms and jewels in allocated sockets) it keeps the slot, name, base, rarity, quality, item level, Armour, Evasion, Energy Shield and Runic Ward as Path of Building 2 worked them out, the socketed rune names and the item's lines (implicit, explicit, rune and so on). Text and numbers only, never the code, and nothing is shown on screen yet. A character imported before this version has no saved items: import it again once. New: app\src\gear.ts, app\src\gear.test.ts. Edits: pobImport.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.21] - 2026-12-10
 
 ### Added

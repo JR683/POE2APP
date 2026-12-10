@@ -64,3 +64,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.19 | 2026-12-10 | Game data: the update now also saves the skills that items grant (such as Har... | npm run build | PASS: build ok, js 422 kB, 1 new test file passes | Harness |
 | 0.21.20 | 2026-12-10 | Offence tab: a Skills from items card. It lists each enabled skill your build... | npm run build | PASS: build ok, js 427 kB, 1 new test file passes | Harness |
 | 0.21.21 | 2026-12-10 | Behind the scenes for the coming Versus your build card: the app can now work... | npm run build | PASS: build ok, js 428 kB, 1 new test file passes | Harness |
+| 0.21.22 | 2026-12-10 | Character import: the app now also saves the items your build wears, for the ... | npm run build | PASS: build ok, js 432 kB, 1 new test file passes | Harness |
