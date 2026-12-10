@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.29] - 2026-12-10
+
+### Added
+- Versus your build card: weapon-set picker and dual wield (approved mockups). A pasted weapon can now be compared with the weapon in either weapon set: chips under the card name both sets, the set your main skill uses is picked first and marked "(your main skill)", and picking the other set swaps the whole card to that weapon and its skills (the choice is kept for that paste only). The other set comes from the worn items saved at import, so characters imported before 0.21.22 only show the main skill's set until imported again. When the picked set holds a one-handed weapon in each hand and the paste is one-handed, a second row of chips picks the hand (the better hand is picked first and marked "(best)"), and the tiles show Both hands DPS (the plain average of the two hands, as attacks alternate), This hand, Other hand and Attacks a second. The rule pack has no dual-wield attack speed rule, so none is added (said in Show the maths). Nothing new is fetched. New: app\src\vsWeapons.ts, vsWeapons.test.ts. Edits: app\src\ItemVsCard.tsx, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.28] - 2026-12-10
 
 ### Fixed

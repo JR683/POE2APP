@@ -6,7 +6,8 @@ import type { PackSet } from './defence/packLoader';
 import type { ItemBase } from './gameDataLib';
 import type { ParsedItem } from './itemParser';
 import DefenceVsCard, { RememberVs } from './DefenceVsCard';
-import { compareWeapon, mainUsesWeapon } from './itemVsBuild';
+import { mainUsesWeapon } from './itemVsBuild';
+import { weaponView } from './vsWeapons';
 import { loadSkills } from './offence/skillMaths';
 import type { SkillData } from './skillDataLib';
 import { VERDICT_CLASS, isWeaponItem, sumText, weaponRows, weaponTiles } from './itemVsView';
@@ -43,25 +44,57 @@ function Shell({ children }: { children: ReactNode }) {
 
 export default function ItemVsCard({ item, bases, character, set, packId = null }: Props) {
   const skills = useSkillData(!!character);
+  const [picked, setPicked] = useState<{ item: ParsedItem; set: number | null; hand: number | null } | null>(null);
   if (!isWeaponItem(item, bases)) return <DefenceVsCard item={item} bases={bases} character={character} set={set} packId={packId} />;
   if (!character) return <Shell><p className="muted">Import your character on the Stats &amp; import tab to compare this weapon with yours.</p></Shell>;
   if (!set) return <Shell><p className="muted">Loading the rule packs...</p></Shell>;
-  const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null, weaponSkill: mainUsesWeapon(character.offence, skills), skillData: skills });
-  const v = c.verdict;
+  const input = { offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null, weaponSkill: mainUsesWeapon(character.offence, skills), skillData: skills };
+  const mine = picked && picked.item === item ? picked : null;
+  const view = weaponView(input, character.gear, mine ? mine.set : null, mine ? mine.hand : null);
+  const first = mine ? weaponView(input, character.gear, null, null).verdict : view.verdict;
+  const c = view.c;
+  const dual = view.dual;
+  const v = view.verdict;
   const chip = <span className={`verdict ${VERDICT_CLASS[v.tone]}`}>{v.headline}</span>;
-  const w = character.offence ? character.offence.weapon : null;
-  if (c.kind !== 'ok' || !w) return <Shell><p className="iv-verdict">{chip} {v.text}</p></Shell>;
+  const w = view.worn;
+  const sets = view.sets.length > 1 ? (
+    <>
+      <p className="def-sub">Compare with the weapon in:</p>
+      <p className="iv-pick">
+        {view.sets.map((s, i) => (
+          <button key={s.set} type="button" className={i === view.pick ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === view.pick} onClick={() => setPicked({ item, set: i, hand: null })}>
+            {`Weapon set ${s.set}: ${s.main.name}${s.mainSkill ? ' (your main skill)' : ''}`}
+          </button>
+        ))}
+      </p>
+    </>
+  ) : null;
+  const hands = dual && view.set && view.set.off ? (
+    <>
+      <p className="def-sub">{`You hold two weapons in weapon set ${view.set.set}. Pick the hand this weapon would go in.`}</p>
+      <p className="iv-pick">
+        {[view.set.main, view.set.off].map((x, i) => (
+          <button key={i} type="button" className={i === dual.pick ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === dual.pick} onClick={() => setPicked({ item, set: view.pick, hand: i })}>
+            {`${i === 0 ? 'Main' : 'Off'} hand: ${x.name}${i === dual.best ? ' (best)' : ''}`}
+          </button>
+        ))}
+      </p>
+    </>
+  ) : null;
+  if (c.kind !== 'ok' || !w) return <Shell>{sets}<p className="iv-verdict">{chip} {v.text}</p></Shell>;
   const rows = weaponRows(c);
   const sums = sumText(c);
   return (
     <Shell>
+      {sets}
+      {hands}
       <p className="def-sub">
-        If this weapon replaces your weapon in weapon set {character.offence?.weaponSet ?? 1}: <b>{w.name}</b> ({w.base}, quality {w.quality}%).
+        If this weapon replaces your weapon in weapon set {view.set ? view.set.set : character.offence?.weaponSet ?? 1}: <b>{w.name}</b> ({w.base}, quality {w.quality}%).
       </p>
       <p className="iv-verdict">{chip} {v.text}</p>
-      <RememberVs item={item} verdict={v} />
+      <RememberVs item={item} verdict={first} />
       <div className="tiles iv-tiles">
-        {weaponTiles(c).map((t) => (
+        {(dual ? dual.tiles : weaponTiles(c)).map((t) => (
           <div className="tile" key={t.label}>
             <div className="k">{t.label}</div>
             <div className="big">{t.value}</div>
@@ -84,9 +117,10 @@ export default function ItemVsCard({ item, bases, character, set, packId = null 
       {c.handNote ? <p className="def-sub">{c.handNote}</p> : null}
       <details className="maths">
         <summary>Show the maths</summary>
-        <div className="maths-body"><pre className="plan-json">{[...c.maths, "Same rules as the Offence tab's weapon card, so the two numbers can be compared."].join('\n')}</pre></div>
+        <div className="maths-body"><pre className="plan-json">{[...(dual ? dual.maths : []), ...c.maths, "Same rules as the Offence tab's weapon card, so the two numbers can be compared."].join('\n')}</pre></div>
       </details>
       <p className="def-hint">{HINT}</p>
+      {view.sets.length > 1 ? <p className="def-hint">The set your main skill uses is picked first and marked. Picking the other set swaps the whole card to that weapon and its skills; the choice is kept per paste only.</p> : null}
     </Shell>
   );
 }

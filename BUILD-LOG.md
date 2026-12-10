@@ -71,3 +71,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.26 | 2026-12-10 | Versus your build card fixes. A pasted weapon's damage, speed and crit now co... | npm run build | PASS: build ok, js 464 kB, 1 new test file passes | Harness |
 | 0.21.27 | 2026-12-10 | Hidden base damage on weapons. Some weapon bases deal part of their base dama... | npm run build | PASS: build ok, js 465 kB, 1 new test file passes | Harness |
 | 0.21.28 | 2026-12-10 | Versus your build card leftovers. Maximum resistance lines (one type, all ele... | npm run build | PASS: build ok, js 468 kB, 1 new test file passes | Harness |
+| 0.21.29 | 2026-12-10 | Versus your build card: weapon-set picker and dual wield (approved mockups). ... | npm run build | PASS: build ok, js 473 kB, 1 new test file passes | Harness |
