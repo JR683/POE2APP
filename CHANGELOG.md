@@ -6,6 +6,15 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.16] - 2026-12-10
+
+### Added
+- Build Planner: Import .build. Pick a .build file (read in your browser, nothing is uploaded) and it becomes your plan. Passive ids this tree does not know are kept and listed, and level stages, weapon sets and gear hints are named as not kept. Show the file lists the first lines of the real file. The page says when the tree has moved on since the plan was made, and warns if this browser will not save the plan.
+- Dashboard: the Your Builds card shows your saved plan and opens the Build Planner.
+
+### Fixed
+- The Passive Tree Optimizer card no longer says it arrives with the passive tree viewer, which is already here.
+
 ## [0.21.15] - 2026-12-10
 
 ### Added

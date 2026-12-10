@@ -1,7 +1,7 @@
 // P09b: keeping the plan in this browser and the small pure pieces behind the Build Planner page. One saved plan (v1). No codes, no links.
 import type { Store } from './pobImport';
-import { NOTE_MAX, buildFileName, cleanNote } from './buildFileLib';
-import type { Plan, PlanPassive } from './buildFileLib';
+import { NOTE_MAX, buildFileName, buildFileText, cleanNote } from './buildFileLib';
+import type { ImportResult, Plan, PlanPassive } from './buildFileLib';
 
 export const PLAN_KEY = 'poe2app.plan';
 const MAX_PASSIVES = 400;
@@ -83,3 +83,19 @@ export function planCounts(plan: Plan): PlanCounts {
 }
 
 export const planFileName = (plan: Plan): string => buildFileName(plan.name);
+
+// The first lines of the real file, for "Show the file" (Export writes the whole file).
+export function filePreview(plan: Plan, lines = 36): string {
+  const all = buildFileText(plan).trimEnd().split('\n');
+  return all.length <= lines ? all.join('\n') : `${all.slice(0, lines).join('\n')}\n  ... ${all.length - lines} more lines`;
+}
+
+// One plain sentence about what an import read, kept as it was, and left out.
+export function importMessage(r: ImportResult): string {
+  const p = r.plan;
+  if (!p) return r.problem ?? 'That file could not be read.';
+  const u = r.unknownPassives;
+  return [`Read ${p.name}: ${p.passives.length} passives and ${p.skills.length} skills.`,
+    u.length ? `${u.length} passive ids are not on this tree and are kept as they are (${u.slice(0, 3).join(', ')}${u.length > 3 ? ', ...' : ''}).` : '',
+    r.ignored.length ? `Not kept: ${r.ignored.join(', ')}.` : ''].filter(Boolean).join(' ');
+}

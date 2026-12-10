@@ -6,6 +6,9 @@ import { statValue } from './pobImport';
 import type { Character } from './pobImport';
 import BuildBanner from './BuildBanner';
 import { DefenceCard } from './DefenceView';
+import YourBuildsCard from './YourBuildsCard';
+import { loadPlan } from './planStore';
+import type { Plan } from './buildFileLib';
 
 function Card({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
   return (
@@ -23,7 +26,8 @@ function Soon({ text }: { text: string }) {
 }
 
 // Dashboard in the layout of Jerry's mockup. Cards that are not built yet are placeholders.
-export default function Dashboard({ onNavigate, character = null }: { onNavigate: (id: string) => void; character?: Character | null }) {
+export default function Dashboard({ onNavigate, character = null, plan: given }: { onNavigate: (id: string) => void; character?: Character | null; plan?: Plan | null }) {
+  const plan = given === undefined ? loadPlan() : given;
   return (
     <div className="dash">
       <BuildBanner character={character} />
@@ -95,7 +99,7 @@ export default function Dashboard({ onNavigate, character = null }: { onNavigate
             <Soon text="Stats come from your imported or planned build, never from reading the game." />
           </Card>
           <Card title="Your Builds">
-            <Soon text="Your saved builds appear here." />
+            <YourBuildsCard plan={plan} onNavigate={onNavigate} />
           </Card>
         </div>
 
@@ -132,7 +136,7 @@ export default function Dashboard({ onNavigate, character = null }: { onNavigate
             </p>
           </Card>
           <Card title="Passive Tree Optimizer">
-            <Soon text="Arrives with the passive tree viewer (milestone M2)." />
+            <Soon text="Suggests passives to take or swap. Arrives with the advisor (milestone M3)." />
           </Card>
           <Card title="Support Gem Analysis">
             <Soon text="Later." />

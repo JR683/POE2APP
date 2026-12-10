@@ -435,3 +435,7 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .plan .plan-off td { opacity: 0.6; }
 .plan .plan-steps { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
 @media (max-width: 720px) { .plan .tiles.plan-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan .plan-list { columns: 1; } .plan .kvr { grid-template-columns: minmax(0, 1fr); gap: 0; } .plan .kvr dt { font-size: 0.78rem; margin-top: 8px; } .plan .kvr dd { text-align: left; overflow-wrap: anywhere; } }
+.plan .plan-file { position: relative; display: inline-block; cursor: pointer; }
+.plan .plan-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.plan .plan-file:focus-within { outline: 2px solid var(--gold); }
+.plan .plan-json { margin: 0; font-size: 0.78rem; white-space: pre-wrap; word-break: break-all; }
