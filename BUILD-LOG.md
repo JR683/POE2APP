@@ -41,3 +41,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.19.0 | 2026-12-09 | The character import now keeps the item lines that change how a hit lands: "X... | npm run build | PASS: build ok, js 355 kB, 1 new test file passes | Harness |
 | 0.19.1 | 2026-12-09 | The Defence tab and the Dashboard Defence check now use the item lines from D... | npm run build | PASS: build ok, js 358 kB, 1 new test file passes | Harness |
 | 0.20.0 | 2026-12-09 | Recovery over time in the defence engine, not on screen yet: Life regeneratio... | npm run build | PASS: build ok, js 361 kB, 1 new test file passes | Harness |
+| 0.20.1 | 2026-12-09 | Recovery card on the Defence tab, above "Not worked out yet": Life regenerati... | npm run build | PASS: build ok, js 367 kB, 1 new test file passes | Harness |

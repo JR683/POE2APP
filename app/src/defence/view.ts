@@ -6,6 +6,8 @@ import type { AccuracyInfo, RuleNote } from './accuracy';
 import type { Ailment } from './ailments';
 import { hitReport } from './avoidance';
 import { findRule } from './pack';
+import { buildRecovery } from './recoveryView';
+import type { RecoveryView } from './recoveryView';
 import { armourReduction, takeHit } from './pipeline';
 import { maxHit } from './pools';
 import { profileFromPob } from './profile';
@@ -34,7 +36,7 @@ export function defaultInput(character: CharacterLike, pack: MechanicsPack): Vie
 export interface TraceRow { stage: number; layer: string; change: string; why: string | null; applies: boolean; rules: RuleNote[] }
 export interface MaxHitRow { type: DmgType; hit: number; deflectedHit: number; pob: number | null; diffPct: number | null; confidence: Confidence; maxAssumed: boolean; weakest: boolean }
 export interface ResistRow { type: ResType; shown: number; max: number; over: number; maxAssumed: boolean; penetration: number | null }
-export interface AilmentRow { ailment: Ailment; label: string; from: DmgType; size: number; perSecond: number; durationSec: number; total: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; confidence: Confidence; notes: string[]; rules: RuleNote[] }
+export interface AilmentRow { ailment: Ailment; label: string; from: DmgType; size: number; perSecond: number; durationSec: number; total: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; confidence: Confidence; notes: string[]; rules: RuleNote[]; net: number; regenPerSec: number; regenCut: number; regenSec: number }
 
 export interface DefenceView {
   packId: string; patch: string; input: ViewInput; confidence: Confidence;
@@ -44,7 +46,7 @@ export interface DefenceView {
   armour: { armour: number; k: number | null; reductionPct: number; pobTotal: number | null; pobEnemyHit: number | null; pobArmourPct: number | null; extraPdr: number; extraOrigin: string | null; derived: boolean; capPct: number | null; curve: Array<{ size: number; reductionPct: number }>; rules: RuleNote[] };
   avoid: { evadePct: number; deflectPct: number; blockPct: number; landsPct: number; evasion: number; deflectionRating: number; worst: number; expected: number; notes: string[]; rules: RuleNote[] };
   example: { type: DmgType; size: number; taken: number; expected: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; margin: number };
-  ailments: AilmentRow[]; trace: TraceRow[]; notCalculated: string[]; assumptions: string[];
+  ailments: AilmentRow[]; trace: TraceRow[]; recovery: RecoveryView | null; notCalculated: string[]; assumptions: string[];
   mods: { read: boolean; armour: string[]; shift: string[]; note: string; rules: RuleNote[] };
 }
 export type DefenceViewResult = { ok: true; view: DefenceView } | { ok: false; reason: string };
@@ -53,7 +55,7 @@ const LAYER: Record<string, string> = { 'taken as': 'Damage taken as', 'damage r
 const NOT_CALCULATED = [
   'Armour applies to and damage taken as mods on the passive tree (items and socketed jewels are read; the app has no passive tree data yet)',
   // Damage taken as is now read from item mods (mods.ts, D5).
-  'Life and Energy Shield recovery over time (nothing regenerates in these numbers)',
+  'Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup from the passive tree (not in the Path of Building export)',
 ];
 
 function row(s: TraceStep, pack: MechanicsPack): TraceRow {
@@ -70,6 +72,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
   const mods = classifyMods(character.defenceMods, pack);
   profile.armourAppliesTo = mods.armourAppliesTo;
   profile.shift = mods.shift;
+  profile.recovery = { ...(profile.recovery ?? { lifeRegen: 0, wardRegen: 0 }), recoup: mods.recoup }; // D6b: Recoup from item lines
   const said = (m: ModLine) => `${m.item} (${m.slot}): ${m.line}`;
   const items = new Set(mods.found.map((m) => m.item)).size;
   const modNote = character.defenceMods === undefined ? 'Saved before version 0.19.0, so item mods are not read. Import the build again.' : items ? `Armour and damage taken as mods read from ${items} equipped item${items > 1 ? 's' : ''}. The passive tree is not read yet.` : 'No Armour applies to or damage taken as mods on the equipped items. The passive tree is not read yet.';
@@ -103,13 +106,14 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
   const ailments: AilmentRow[] = [];
   for (const [ailment, label, from] of [['bleed', 'Bleed', 'physical'], ['poison', 'Poison', 'physical'], ['ignite', 'Ignite', 'fire']] as const) {
     try {
-      const a = ailmentDamage(profile, ailment, { [from]: size }, pack);
-      ailments.push({ ailment, label, from, size, perSecond: a.perSecond, durationSec: a.durationSec, total: a.total, lifeLeft: a.pools.lifeLeft, esLeft: a.pools.esLeft, wardLeft: a.pools.wardLeft, survived: a.pools.survived, confidence: a.confidence, notes: a.notes, rules: notes(pack, a.ruleIds) });
+      const a = ailmentDamage(profile, ailment, { [from]: size }, pack, { recover: true });
+      ailments.push({ ailment, label, from, size, perSecond: a.perSecond, durationSec: a.durationSec, total: a.total, lifeLeft: a.pools.lifeLeft, esLeft: a.pools.esLeft, wardLeft: a.pools.wardLeft, survived: a.pools.survived, confidence: a.confidence, notes: a.notes, rules: notes(pack, a.ruleIds), net: a.net, regenPerSec: a.regen.perSec, regenCut: a.regen.cut, regenSec: a.regen.windowSec });
     } catch {
       // A pack without this ailment's rules simply has no row for it.
     }
   }
   const av = rep.avoid;
+  const rec = buildRecovery(profile, pack, { taken: w.hit.taken, total: w.hit.total, esLeft: w.pools.esLeft }, ailments.find((a) => a.ailment === 'bleed')?.perSecond ?? null);
   const roll = (stage: number, layer: string, pct: number, ruleId: string, on: string, off: string): TraceRow => ({ stage, layer, change: `${pct.toFixed(1)}%`, why: pct > 0 ? on : off, applies: pct > 0, rules: notes(pack, [ruleId]) });
   const trace: TraceRow[] = [
     ...(w.hit.trace.some((s) => s.layer === 'taken as') ? [] : [{ stage: 3, layer: 'Damage taken as', change: 'no change', why: 'No damage taken as mod for this hit type on the equipped items', applies: false, rules: notes(pack, ['order.stages']) }]),
@@ -118,6 +122,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
     roll(6, 'Deflect', av.deflectPct, 'deflect.chance', 'A roll, so it counts in the expected number, not the worst case', 'No Deflection rating, so this layer does not apply'),
     roll(8, 'Block', av.blockPct, 'block.cap', 'A roll too. A blocked hit does nothing', 'No block chance on this build'),
     ...w.pools.trace.map((s) => row(s, pack)),
+    ...(rec.row ? [rec.row] : []),
   ].sort((a, b) => a.stage - b.stage);
   return {
     ok: true,
@@ -133,7 +138,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
       },
       avoid: { evadePct: av.evadePct, deflectPct: av.deflectPct, blockPct: av.blockPct, landsPct: av.multiplier * 100, evasion: profile.evasion, deflectionRating: profile.deflectionRating, worst: w.hit.total, expected: rep.expectedTotal, notes: av.notes, rules: notes(pack, av.ruleIds) },
       example: { type, size, taken: w.hit.total, expected: rep.expectedTotal, lifeLeft: w.pools.lifeLeft, esLeft: w.pools.esLeft, wardLeft: w.pools.wardLeft, survived: w.pools.survived, margin: w.pools.margin },
-      ailments, trace, notCalculated: NOT_CALCULATED, assumptions: [...new Set([...profile.assumptions, ...w.hit.assumptions])],
+      ailments, trace, recovery: rec.view, notCalculated: NOT_CALCULATED, assumptions: [...new Set([...profile.assumptions, ...w.hit.assumptions])],
     },
   };
 }

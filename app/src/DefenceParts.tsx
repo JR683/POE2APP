@@ -193,9 +193,9 @@ export function AilmentCard({ v }: { v: DefenceView }) {
             {v.ailments.map((a) => (
               <tr key={a.ailment}>
                 <td><b>{a.label}</b><br /><small className="muted">from a {num(a.size)} {a.from} hit</small></td>
-                <td className="r" data-l="Each second">{num(a.perSecond)}/s</td>
+                <td className="r" data-l="Each second"><span>{num(a.perSecond)}/s{a.regenCut > 0 ? <><br /><small className="muted">− {num(a.regenCut / a.durationSec, 1)} regen = {num(a.net / a.durationSec)}/s</small></> : a.regenPerSec > 0 ? <><br /><small className="muted">Shield takes it, no regen</small></> : null}</span></td>
                 <td className="r" data-l="Lasts">{num(a.durationSec, a.durationSec % 1 ? 1 : 0)} s</td>
-                <td className="r def-big" data-l="Total">{num(a.total)}</td>
+                <td className="r def-big" data-l="Total"><span>{num(a.net)}{a.regenCut > 0 ? <><br /><small className="muted">was {num(a.total)}</small></> : null}</span></td>
                 <td className="r" data-l="Left after"><span>Life {num(a.lifeLeft)}<br /><small className="muted">Shield {num(a.esLeft)}</small></span></td>
                 <td><Badge c={a.confidence} /></td>
               </tr>
@@ -203,7 +203,7 @@ export function AilmentCard({ v }: { v: DefenceView }) {
           </tbody>
         </table>
       </div>
-      <Hint>Bleed and Poison skip Energy Shield. Moving does not make Bleed worse on you. Poison and Ignite rates come only from Path of Building, so they stay unverified. Starts from full pools, nothing regenerates.</Hint>
+      <Hint>Bleed and Poison skip Energy Shield. Moving does not make Bleed worse on you. Poison and Ignite rates come only from Path of Building, so they stay unverified. Starts from full pools. Life regeneration is taken off the damage each second. Energy Shield does not recharge while an Ignite keeps hitting it.</Hint>
     </Card>
   );
 }

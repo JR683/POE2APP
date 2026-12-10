@@ -6,6 +6,7 @@ import type { LoadedPack, PackSet } from './defence/packLoader';
 import { DAMAGE_TYPES } from './defence/types';
 import { buildDefenceView, defaultInput } from './defence/view';
 import type { CharacterLike, ViewInput } from './defence/view';
+import { RecoveryCard } from './DefenceRecovery';
 import { AilmentCard, ArmourCard, AvoidCard, Badge, Derived, Legend, MaxHitCard, MaxHitTiles, NotCalculatedCard, PoolsCard, ResistCard, TraceCard } from './DefenceParts';
 import { TYPE_LABEL, levelOptions, loadDefence, num, parseAccuracy, saveDefence, sliderMax } from './defenceUi';
 import type { DefenceSettings } from './defenceUi';
@@ -103,7 +104,7 @@ export function DefenceBody({ character, set, settings, onChange }: BodyProps) {
       <Legend />
       <div className="def-grid def-a1"><MaxHitCard v={v} /><PoolsCard v={v} /></div>
       <div className="def-grid def-3"><ArmourCard v={v} /><ResistCard v={v} /><AvoidCard v={v} /></div>
-      <div className="def-grid def-a1"><AilmentCard v={v} /><NotCalculatedCard v={v} /></div>
+      <div className="def-grid def-a1"><AilmentCard v={v} /><div className="def-col"><RecoveryCard v={v} /><NotCalculatedCard v={v} /></div></div>
       <TraceCard v={v} />
     </div>
   );

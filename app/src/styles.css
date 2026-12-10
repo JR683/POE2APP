@@ -277,10 +277,19 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .def .def-grid > * { min-width: 0; }
 .def .def-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .def .def-a1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.def .kvr { grid-template-columns: auto minmax(0, 1fr); }
+.def .kvr dt { white-space: nowrap; }
+.def .def-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.def .sum2 { grid-template-columns: repeat(2, 1fr); }
+.def .sum1 { grid-template-columns: 1fr; }
 .def .def-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .def .def-t { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .def .def-t th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 6px; border-bottom: 1px solid var(--line); }
 .def .def-t td small { white-space: nowrap; }
+.def .ail td { padding: 6px 4px; }
+.def .ail td.r { white-space: nowrap; }
+.def .ail td:nth-child(-n+2) small { white-space: normal; }
+.def .ail .cf { white-space: nowrap; }
 .def .def-t td { padding: 6px; border-bottom: 1px solid #1a2240; vertical-align: middle; }
 .def .def-t .r { text-align: right; font-variant-numeric: tabular-nums; }
 .def .def-t tr.weak td { background: rgba(224,98,107,0.08); }

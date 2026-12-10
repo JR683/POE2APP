@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-09
+
+### Added
+- Recovery card on the Defence tab, above "Not worked out yet": Life regeneration, Energy Shield recharge (base rate; recharge speed mods are not read), Runic Ward regeneration, Recoup (only when an item has the line), three tiles and a maths fold-out. Its badge says Community-tested. The trace shows a Recoup row for a hit. Import your build again to see Recoup.
+
+### Changed
+- Bleed, Poison and Ignite now show the figure after Life regeneration, with the whole-duration figure in small text; Ignite says the shield takes it first. The columns are narrower so the How sure badge is not cut off, and "Not worked out yet" now lists only what is still not read.
+
 ## [0.20.0] - 2026-12-09
 
 ### Added
