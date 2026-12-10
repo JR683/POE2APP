@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.3] - 2026-12-10
+
+### Added
+- Offence numbers ready for the Offence tab, which comes next: Path of Building's main-skill numbers with a maths check, the weapon's own DPS worked out from its lines and base, and plain reasons instead of 0 where a number cannot be worked out. The Dashboard's Damage row now says "Not worked out" where Path of Building exported 0 DPS (for example Harbinger of Madness) instead of showing 0.
+
 ## [0.21.2] - 2026-12-10
 
 ### Added

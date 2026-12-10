@@ -207,7 +207,12 @@ export function statValue(c: Character | null, label: string): string {
     return k ? num(s[k]) : '--';
   };
   switch (label) {
-    case 'Damage (DPS)': return pick('TotalDPS', 'CombinedDPS', 'FullDPS');
+    case 'Damage (DPS)': {
+      // Path of Building exports 0 when it did not work the main skill out: that is not a DPS number.
+      const keys = ['TotalDPS', 'CombinedDPS', 'FullDPS'];
+      const best = keys.find((k) => s[k] > 0);
+      return best ? num(s[best]) : keys.some((k) => k in s) ? 'Not worked out' : '--';
+    }
     case 'Life': return pick('Life');
     case 'Energy Shield': return pick('EnergyShield');
     case 'Mana': return pick('Mana');

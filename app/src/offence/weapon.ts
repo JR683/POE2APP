@@ -11,11 +11,13 @@ export const WEAPON_DMG = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as 
 export type WeaponDmg = (typeof WEAPON_DMG)[number];
 export interface WeaponRange { min: number; max: number; dps: number }
 export interface UsedLine { rule: string; line: string }
+// The numbers the maths used, so the working can be shown (O3).
+export interface WeaponSums { physInc: number; speedInc: number; critFlat: number; critInc: number; quality: number; addMin: Record<WeaponDmg, number>; addMax: Record<WeaponDmg, number> }
 export interface WeaponStats {
   damage: Partial<Record<WeaponDmg, WeaponRange>>;
   attackRate: number; critChance: number;
   physicalDps: number; elementalDps: number; chaosDps: number; totalDps: number;
-  used: UsedLine[]; notCounted: string[]; ruleIds: string[]; confidence: Confidence;
+  used: UsedLine[]; notCounted: string[]; ruleIds: string[]; confidence: Confidence; sums: WeaponSums;
 }
 
 const NUM = '(\\d+(?:\\.\\d+)?)';
@@ -84,7 +86,7 @@ export function weaponStats(w: WeaponInput, base: WeaponBase, pack: MechanicsPac
   return {
     damage, attackRate, critChance: round((base.critPct + critFlat) * (1 + critInc / 100), num(crit.params.roundDigits, 2)),
     physicalDps: dps('physical'), elementalDps: dps('fire') + dps('cold') + dps('lightning'), chaosDps: dps('chaos'),
-    totalDps: WEAPON_DMG.reduce((s, t) => s + dps(t), 0), used, notCounted, ruleIds,
+    totalDps: WEAPON_DMG.reduce((s, t) => s + dps(t), 0), used, notCounted, ruleIds, sums: { physInc, speedInc, critFlat, critInc, quality, addMin, addMax },
     confidence: rollup(ruleIds.map((id) => r[IDS.indexOf(id)]!.confidence)),
   };
 }
