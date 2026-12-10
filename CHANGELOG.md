@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.31] - 2026-12-10
+
+### Added
+- Versus your build card for shields, bucklers, foci and quivers (approved mockups). Pasting one in the Item Analyzer now shows the off hand compare from 0.21.30: "If this shield replaces Nightfall (Runemastered Glacial Fortress) in your off hand, weapon set 2", tiles for block chance, the life, energy shield or mana that moves most, and the skills from that slot (or the resistance that moves most), plus the bow's damage a second for a quiver on a bow build, then the usual resistance and biggest hit tables and the lines lost and gained. A focus says it shares the off hand with a shield; a quiver without a bow says it cannot tell. New: app\src\vsOffhandCard.ts, vsOffhandCard.test.ts. Edits: app\src\DefenceVsCard.tsx, versusCard.test.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.30] - 2026-12-10
 
 ### Added

@@ -14,7 +14,7 @@ import type { Character } from './pobImport';
 
 const one = loadPack(JSON.parse(raw10));
 const set: PackSet = { packs: [{ id: one.id, file: `${one.id}.json`, label: '1.0', isDefault: true, patch: one.patch, pack: one }], errors: [] };
-const cls: [string, string][] = [['Runeforged Tasalian Greaves', 'Boots'], ['Gold Ring', 'Ring'], ['Tower Shield', 'Shield']];
+const cls: [string, string][] = [['Runeforged Tasalian Greaves', 'Boots'], ['Gold Ring', 'Ring'], ['Tower Shield', 'Shield'], ['Iron Flask', 'Life Flask']];
 const bases = trimBases(Object.fromEntries(cls.map(([name, c]) => [name, { domain: 'item', release_state: 'released', name, item_class: c, properties: {} }])));
 const text = (c: string, base: string, mods: string[]) => `Item Class: ${c}\nRarity: Rare\nDread Track\n${base}\n--------\nItem Level: 82\n--------\n${mods.join('\n')}\n`;
 const lines = (l: string[], rune = 0) => l.map((t, i) => ({ text: t, kind: i < rune ? 'rune' : 'explicit' }));
@@ -62,7 +62,7 @@ describe('Versus your build for armour and jewellery, and the Dashboard chip (P1
   });
 
   it('shows nothing for other items and a plain message without a character, packs or worn items', () => {
-    expect(card({ item: parseItem(text('Shields', 'Tower Shield', ['+10 to Armour']), bases) })).toBe('');
+    expect(card({ item: parseItem(text('Flasks', 'Iron Flask', ['+10 to Armour']), bases) })).toBe('');
     expect(card({ character: null })).toContain('Import your character');
     expect(card({ set: null })).toContain('Loading the rule packs');
     expect(card({ character: { ...character, gear: undefined } })).toContain('verdict-cannot');

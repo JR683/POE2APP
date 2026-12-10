@@ -73,3 +73,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.28 | 2026-12-10 | Versus your build card leftovers. Maximum resistance lines (one type, all ele... | npm run build | PASS: build ok, js 468 kB, 1 new test file passes | Harness |
 | 0.21.29 | 2026-12-10 | Versus your build card: weapon-set picker and dual wield (approved mockups). ... | npm run build | PASS: build ok, js 473 kB, 1 new test file passes | Harness |
 | 0.21.30 | 2026-12-10 | Off hand compare for the Versus your build card (logic only; the card comes i... | npm run build | PASS: build ok, js 479 kB, 1 new test file passes | Harness |
+| 0.21.31 | 2026-12-10 | Versus your build card for shields, bucklers, foci and quivers (approved mock... | npm run build | PASS: build ok, js 482 kB, 1 new test file passes | Harness |

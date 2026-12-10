@@ -9,10 +9,13 @@ import type { ParsedItem } from './itemParser';
 import type { VsVerdict } from './itemVsBuild';
 import { DEF_SAME_BELOW, compareDefence } from './itemVsDefence';
 import { VERDICT_CLASS, defenceRows, delta, num, ringPick, saveLastVs } from './itemVsView';
+import { OFFHAND } from './vsOffhand';
+import { offhandTiles } from './vsOffhandCard';
 import type { Character } from './pobImport';
 
 interface Props { item: ParsedItem; bases: ItemBase[]; character: Character | null; set: PackSet | null; packId?: string | null }
-const SLOTS = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring'];
+const SLOTS = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring', ...OFFHAND];
+const OFF_HINT = "New for the off hand: block chance from the shield's base block and its block lines (block is a roll, so it does not change the biggest hit you survive), the skills the item grants, and for a bow build the quiver's added damage to attacks on your bow. Not counted: block bonuses from your passive tree, the rest of your gear, percent armour bonuses.";
 const cap = (s: string): string => s[0].toUpperCase() + s.slice(1);
 const CHIP = { lose: ['iv-bad', 'Lose'], gain: ['iv-good', 'Gain'], change: ['', 'Changes'], same: ['', 'Same'] } as const;
 
@@ -49,7 +52,7 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
     <Shell>
       <RememberVs item={item} verdict={r.verdict} />
       <p className="def-sub">
-        {o.worn ? <>If this item replaces <b>{o.worn.name}</b> ({o.worn.base}) in the {o.slot} slot.</> : <>Your {o.slot} slot is empty, so this item is added to what you have.</>}
+        {o.offhand ? <>{o.worn ? <>If this {base.itemClass.toLowerCase()} replaces <b>{o.worn.name}</b> ({o.worn.base}) in your {o.offhand.place}.</> : <>Your {o.offhand.place} is empty, so this {base.itemClass.toLowerCase()} is added to what you have.</>}{o.offhand.note ? ` ${o.offhand.note}` : ''}</> : o.worn ? <>If this item replaces <b>{o.worn.name}</b> ({o.worn.base}) in the {o.slot} slot.</> : <>Your {o.slot} slot is empty, so this item is added to what you have.</>}
       </p>
       {r.options.length > 1 ? (
         <p className="iv-pick">
@@ -65,6 +68,17 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
         <p className="def-sub iv-bases">
           Base defences of the item, not in the numbers below: {o.bases.map((b) => `${b.label} ${b.now === null ? 'none' : num(b.now)} ${'\u2192'} ${b.next === null ? 'none' : num(b.next)}`).join(', ')}
         </p>
+      ) : null}
+      {o.offhand ? (
+        <div className="tiles iv-tiles">
+          {offhandTiles(o).map((t) => (
+            <div className="tile" key={t.label}>
+              <div className="k">{t.label}</div>
+              <div className="big">{t.value}</div>
+              <small>was {t.was} {t.delta ? <small className={t.up ? 'iv-up' : 'iv-down'}>{t.delta}</small> : null}</small>
+            </div>
+          ))}
+        </div>
       ) : null}
       <div className="def-grid def-a1">
         <div>
@@ -105,6 +119,7 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
           </li>
         ))}
       </ul>
+{o.offhand ? <p className="def-hint">{OFF_HINT}</p> : null}
       <p className="def-hint">
         Worked out with the defence engine on your imported numbers.{shown ? ` Base values, shown only: ${shown}.` : ''} Not counted: {r.notCounted.join('; ')}.
       </p>
