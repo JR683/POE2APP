@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "packs": [
+    {"id": "poe2-1.0.0", "file": "poe2-1.0.0.json", "label": "1.0 (current)", "default": true},
+    {"id": "poe2-0.5-ea", "file": "poe2-0.5-ea.json", "label": "0.5 early access"}
+  ]
+}

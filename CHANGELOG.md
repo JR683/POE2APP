@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-09
+
+### Added
+- Defence rule packs can now be loaded by the app (no new screens yet): the app reads data/mechanics/index.json and the packs it lists, fresh from the network each time, the way the item data is read.
+- Monster accuracy by monster level, taken from Path of Building 2's own table (levels 1 to 100) and marked as derived from Path of Building. A typed accuracy still wins over the level.
+
 ## [0.16.1] - 2026-12-09
 
 ### Added
