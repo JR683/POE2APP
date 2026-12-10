@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-09
+
+### Added
+- Defence avoidance and damage over time (no new screens yet): chance to Evade and Deflect against a monster's accuracy, Block, and the worst case next to the expected damage. Bleeding, Poison and Ignite after a hit, with their rate and duration from the rule pack (Bleeding on you lasts 5 seconds and is not increased by moving; aggravated Bleeding does double). Poison and Ignite rates are marked unverified until a second source confirms them.
+
 ## [0.16.0] - 2026-12-09
 
 ### Added

@@ -32,3 +32,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.14.3 | 2026-12-09 | Defence rule pack for 0.5 Early Access (data/mechanics/poe2-0.5-ea.json): the... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |
 | 0.15.0 | 2026-12-09 | Defence hit core (no new screens yet): the engine works out how much of a hit... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |
 | 0.16.0 | 2026-12-09 | Defence pools and maximum hit (no new screens yet): damage goes to Energy Shi... | npm run build | PASS: build ok, js 307 kB, 1 new test file passes | Harness |
+| 0.16.1 | 2026-12-09 | Defence avoidance and damage over time (no new screens yet): chance to Evade ... | npm run build | PASS: build ok, js 308 kB, 1 new test file passes | Harness |
