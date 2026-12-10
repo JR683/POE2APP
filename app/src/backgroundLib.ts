@@ -1,10 +1,10 @@
 import { NAV } from './navItems';
 
-export const ART_COUNT = 12;
+export const ART_COUNT = 14;
 export const ART_CREDIT = 'Artwork © Grinding Gear Games';
-// 11 and 1 are spares: they only show in timer or shuffle mode, or when picked.
-export const PANEL_ART: Record<string, number> = { dashboard: 2, item: 10, builds: 5, tree: 7, skills: 9, market: 4, character: 8, loot: 6, recs: 12, settings: 3 };
-export const ART_ORDER = [2, 11, 1, 10, 5, 7, 9, 4, 8, 6, 12, 3];
+// 6, 8, 13 and 14 are spares: they only show in timer or shuffle mode, or when picked.
+export const PANEL_ART: Record<string, number> = { dashboard: 5, item: 12, builds: 1, tree: 7, skills: 2, market: 3, character: 10, loot: 4, recs: 9, settings: 11 };
+export const ART_ORDER = [5, 6, 8, 13, 14, 12, 1, 7, 2, 3, 10, 4, 9, 11];
 export const INTERVALS = [30, 60, 300];
 
 export type Strength = 'subtle' | 'normal' | 'bold';
@@ -17,7 +17,7 @@ export interface BackgroundSettings {
   shuffle: boolean;
   fixed: number;
 }
-export const DEFAULT_BACKGROUND: BackgroundSettings = { on: true, strength: 'normal', mode: 'panel', seconds: 60, shuffle: false, fixed: 2 };
+export const DEFAULT_BACKGROUND: BackgroundSettings = { on: true, strength: 'normal', mode: 'panel', seconds: 60, shuffle: false, fixed: 5 };
 
 const KEY = 'poe2app.background';
 export interface Store {
@@ -84,7 +84,7 @@ export function nextArt(current: number, shuffle: boolean, rand: () => number = 
 export function artForPanel(s: BackgroundSettings, panel: string, shown: number, rand: () => number = Math.random): number {
   if (s.mode === 'fixed') return s.fixed;
   if (s.mode === 'timer') return shown;
-  return s.shuffle ? nextArt(shown, true, rand) : (PANEL_ART[panel] ?? 2);
+  return s.shuffle ? nextArt(shown, true, rand) : (PANEL_ART[panel] ?? 5);
 }
 export function upcomingArt(s: BackgroundSettings, panel: string, shown: number): number | null {
   if (!s.on || s.shuffle || s.mode === 'fixed') return null;

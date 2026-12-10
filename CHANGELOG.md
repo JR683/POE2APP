@@ -6,6 +6,13 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.5] - 2026-12-10
+
+### Changed
+- Art backgrounds: the twelve pictures are replaced by fourteen new Path of Exile 2 artworks. Each one is shown whole and centred, never cropped and never zoomed in or scaled up; a dark, blurred copy of the same picture fills the bars around it on screens with a different shape. The dark layer that keeps text easy to read (WCAG AA) is unchanged.
+- Each sidebar panel has a new picture, the Dashboard has the red palace in the desert, and four pictures are spares that only show in timer or shuffle mode, or when picked. The Settings thumbnails show the whole picture too.
+- If you had saved one fixed picture in Settings, picture numbers 1 to 12 now show the new artwork under the same number.
+
 ## [0.21.4] - 2026-12-10
 
 ### Added

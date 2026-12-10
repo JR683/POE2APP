@@ -35,6 +35,9 @@ export default function ArtBackground({ art, on, upcoming }: { art: number; on: 
       {[0, 1].map((i) => (
         <div key={i} className={front === i ? 'art-layer on' : 'art-layer'} style={{ backgroundImage: `url(${artUrl(layers[i])})` }} />
       ))}
+      {[0, 1].map((i) => (
+        <img key={i} className={front === i ? 'art-pic on' : 'art-pic'} src={artUrl(layers[i])} alt="" />
+      ))}
       <div className="art-scrim" />
     </div>
   );
