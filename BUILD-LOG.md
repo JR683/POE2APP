@@ -28,3 +28,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.13.2 | 2026-12-09 | Build Health card on the Dashboard: each label (Damage, Survivability, Clear ... | npm run build | PASS: build ok, js 303 kB, 1 new test file passes | Harness |
 | 0.14.0 | 2026-12-09 | Defence engine groundwork (no new screens yet): the app can now check a mecha... | npm run build | PASS: build ok, js 303 kB, 1 new test file passes | Harness |
 | 0.14.1 | 2026-12-09 | Character import keeps the defence numbers Path of Building 2 calculated (Lif... | npm run build | PASS: build ok, js 305 kB, 1 new test file passes | Harness |
+| 0.14.2 | 2026-12-09 | Defence rule pack for patch 1.0.0 (data/mechanics/poe2-1.0.0.json): every def... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |

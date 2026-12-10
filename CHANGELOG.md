@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-09
+
+### Added
+- Defence rule pack for patch 1.0.0 (data/mechanics/poe2-1.0.0.json): every defence rule the engine will use, each with its sources and confidence. Where 1.0 changed a number that Path of Building 2 has not caught up with yet (Bleed 30% per second and 8 s on monsters, Poison 4 s, Ignite 5 s, Exposure -30%, Armour Break 15 s, Impale limit 20, Withered), the pack uses the 1.0 number and notes the old one.
+
 ## [0.14.1] - 2026-12-09
 
 ### Added

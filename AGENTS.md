@@ -13,7 +13,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 
 ## Folder layout
 - app/            the Vite project (src/, scripts/).
-- data/           saved JSON: data/prices (hourly poe.ninja copies, not in git), data/game (item bases, later tree, mods and gems). data/ is the app's public folder: data/prices/x.json is read as prices/x.json. Only app/scripts/fetch-data.mjs calls poe.ninja; the app never does.
+- data/           saved JSON: data/prices (hourly poe.ninja copies, not in git), data/game (item bases, later tree, mods and gems), data/mechanics (defence rule packs, one per patch). data/ is the app's public folder: data/prices/x.json is read as prices/x.json. Only app/scripts/fetch-data.mjs calls poe.ninja; the app never does.
 - .harness/skills, .harness/rules/maps   Harness skills and maps.
 - AGENTS.md, PLAN.md, README.md, CHANGELOG.md, BUILD-LOG.md, update.cmd, .gitignore   project files in the root.
 
@@ -69,4 +69,4 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] P15 Tauri wrapper (optional, Jerry must approve)
 
 ## Current state
-Version 0.14.1. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds: pictures in data/art, settings key poe2app.background), STYLE-1 (PoE2 look in CSS, fonts in data/fonts), POLISH-1 (Build Health labels on one line), D0a and D0b (defence engine in app/src/defence, no UI; PoB defence stats; test builds in app/src/defence/__fixtures__), GH-2, GH-3a, GH-3b, P28 and P29 done: item price and keep or sell hints, last item on the dashboard; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done; Jerry does the one-time git setup, then GH-2 and GH-3 (Get latest prices button). PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.
+Version 0.14.2. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds: pictures in data/art, settings key poe2app.background), STYLE-1 (PoE2 look in CSS, fonts in data/fonts), POLISH-1 (Build Health labels on one line), D0a and D0b (defence engine in app/src/defence, no UI; PoB defence stats; test builds in app/src/defence/__fixtures__), GH-2, GH-3a, GH-3b, P28 and P29 done: item price and keep or sell hints, last item on the dashboard; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done; Jerry does the one-time git setup, then GH-2 and GH-3 (Get latest prices button). PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.
