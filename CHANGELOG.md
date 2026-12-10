@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.21] - 2026-12-10
+
+### Added
+- Behind the scenes for the coming Versus your build card: the app can now work out a pasted weapon against the weapon in your imported build. It uses the Offence tab's weapon rules, so the numbers can be compared, and gives damage a second, attacks a second, critical hit chance, the skills and lines you would lose or gain, a two-handed or one-handed note and a plain verdict (Better, Mixed, Worse, Can't tell, with a reason when something is missing). A skill that only comes with your weapon, such as Harbinger of Madness, is named as lost and never given a DPS. Nothing is shown on screen yet and nothing new is fetched. New: app\src\itemStats.ts, app\src\itemVsBuild.ts, app\src\itemVsBuild.test.ts. Edits: AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.20] - 2026-12-10
 
 ### Added
