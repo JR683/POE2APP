@@ -6,7 +6,7 @@ import { explainLeaguePick, thinFields } from '../src/pricesLib.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { ICON_DIR, iconRefs, iconsAllowed, mergeIconIndex, parseIconIndex } from '../src/iconsLib.ts';
+import { ICON_DIR, iconRefs, iconsAllowed, mergeIconIndex, parseIconIndex, repoeRefs, repoeUrl } from '../src/iconsLib.ts';
 import { EXCHANGE_TYPES, ITEM_TYPES, exchangeUrl, fileNameFor, isDue, itemUrl, leaguesUrl, normalizeExchange, normalizeItems, parseLeagues, parsePriceIndex, pickLeague } from '../src/pricesLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +14,7 @@ const dataDir = join(appDir, '..', 'data', 'prices');
 const args = process.argv.slice(2);
 const DELAY_MS = 1500;
 const ICON_DELAY_MS = 150;
-const ICON_MAX = 1000; // new icons per run at most
+const ICON_MAX = 1500; // new icons per run at most (IC2: room for the RePoE base, family and unique pictures)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const readText = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 
@@ -132,13 +132,37 @@ for (const job of makeJobs(league)) {
 // IC1: only with --icons, and never on a CI machine (GITHUB_ACTIONS or CI set), each new icon is downloaded once from GGG's picture server
 // (the address poe.ninja gives), saved as WebP and added to the index. Icons already saved are skipped and names are never removed.
 // An icon that fails is only a warning: it never stops the price update.
+// IC2: the icon jobs: poe.ninja's pictures, then RePoE base, family and missing unique pictures. A RePoE failure is only a warning.
+async function iconJobs() {
+  const jobs = [...refs].map(([name, url]) => [name, url, 'files']);
+  try {
+    const have = new Set([...refs.keys(), ...Object.keys(parseIconIndex(readText(iconIndexPath)).files)]);
+    const json = async (file) => {
+      const res = await fetch(repoeUrl(file), { headers: { 'User-Agent': userAgent, Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`${file} answered HTTP ${res.status}`);
+      return res.json();
+    };
+    const art = repoeRefs(await json('base_items.min.json'), await json('uniques.min.json'), have);
+    for (const r of art.uniques) jobs.push([r.name, r.url, 'files']);
+    for (const r of art.bases) jobs.push([r.name, r.url, 'bases']);
+    for (const r of art.classes) jobs.push([r.name, r.url, 'classes']);
+    console.log(`fetch-data: RePoE pictures: ${art.bases.length} bases, ${art.classes.length} classes, ${art.uniques.length} new uniques`);
+  } catch (err) {
+    console.error(`fetch-data: RePoE pictures skipped (${err instanceof Error ? err.message : String(err)})`);
+  }
+  return jobs;
+}
+
 async function saveIcons() {
   mkdirSync(iconDir, { recursive: true });
   const add = {};
+  const addBases = {};
+  const addClasses = {};
+  const jobs = await iconJobs();
   let saved = 0;
   let failed = 0;
   let sharp = null;
-  for (const [name, url] of refs) {
+  for (const [name, url, map] of jobs) {
     const file = createHash('sha1').update(url).digest('hex').slice(0, 16) + '.webp';
     if (!existsSync(join(iconDir, file))) {
       if (saved + failed >= ICON_MAX) continue;
@@ -156,9 +180,10 @@ async function saveIcons() {
         continue;
       }
     }
-    add[name] = file;
+    (map === 'bases' ? addBases : map === 'classes' ? addClasses : add)[name] = file;
   }
-  const next = mergeIconIndex(parseIconIndex(readText(iconIndexPath)), add);
+  const next = mergeIconIndex(parseIconIndex(readText(iconIndexPath)), add, addBases, addClasses);
+  console.log('fetch-data: icon index: ' + Object.keys(next.bases ?? {}).length + ' base pictures, ' + Object.keys(next.classes ?? {}).length + ' family pictures');
   writeFileSync(iconIndexPath, JSON.stringify(next) + '\n');
   console.log(`fetch-data: icons: ${saved} new, ${Object.keys(next.files).length} known, ${failed} failed`);
 }

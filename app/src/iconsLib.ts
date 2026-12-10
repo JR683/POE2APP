@@ -3,8 +3,10 @@
 // data/icons/items with an index.json of name to file. The app only ever loads ./icons/items/... from its own site.
 export const ICON_HOST = 'https://web.poecdn.com/';
 export const ICON_DIR = 'icons/items';
+// IC2: RePoE's PoE2 export (the same one fetch-game-data.mjs reads): base, family and unique pictures, downloaded only with --icons on Jerry's PC.
+export const REPOE_HOST = 'https://repoe-fork.github.io/poe2/';
 export interface IconRef { name: string; url: string }
-export interface IconIndex { schema: 1; files: Record<string, string> }
+export interface IconIndex { schema: 1; files: Record<string, string>; bases?: Record<string, string>; classes?: Record<string, string> }
 type Obj = Record<string, unknown>;
 
 const obj = (x: unknown): Obj => (x !== null && typeof x === 'object' && !Array.isArray(x) ? (x as Obj) : {});
@@ -12,6 +14,9 @@ const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 const str = (x: unknown): string => (typeof x === 'string' ? x : '');
 export const isIconFile = (f: string): boolean => /^[0-9a-f]{16}\.webp$/.test(f);
 const okName = (k: string): boolean => k !== '' && k !== '__proto__' && k.length <= 80;
+// IC2: a name to file map with only good names and icon file names, sorted; the bases and classes maps are kept only when they have entries.
+const keep = (x: unknown): Record<string, string> => Object.fromEntries(Object.entries(obj(x)).filter(([k, v]) => okName(k) && typeof v === 'string' && isIconFile(v)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) as Record<string, string>;
+const withMaps = (i: IconIndex, bases: Record<string, string>, classes: Record<string, string>): IconIndex => ({ ...i, ...(Object.keys(bases).length ? { bases } : {}), ...(Object.keys(classes).length ? { classes } : {}) });
 
 // The full address of an icon from poe.ninja's image or icon field, or '' when it is not one of GGG's generated item pictures.
 export function iconUrl(s: string): string {
@@ -39,22 +44,88 @@ export function parseIconIndex(text: string): IconIndex {
     raw = null;
   }
   const files: Record<string, string> = {};
-  for (const [k, v] of Object.entries(obj(obj(raw).files))) if (okName(k) && typeof v === 'string' && isIconFile(v)) files[k] = v;
-  return { schema: 1, files };
+  Object.assign(files, keep(obj(raw).files));
+  return withMaps({ schema: 1, files }, keep(obj(raw).bases), keep(obj(raw).classes));
 }
 
 // Add-only: every name already known stays; a name gets a new file only when a new icon was saved for it.
-export function mergeIconIndex(old: IconIndex, add: Record<string, string>): IconIndex {
+export function mergeIconIndex(old: IconIndex, add: Record<string, string>, addBases: Record<string, string> = {}, addClasses: Record<string, string> = {}): IconIndex {
   const files: Record<string, string> = { ...old.files };
   for (const [k, v] of Object.entries(add)) if (okName(k) && isIconFile(v)) files[k] = v;
   const names = Object.keys(files).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  return { schema: 1, files: Object.fromEntries(names.map((k) => [k, files[k]])) };
+  return withMaps({ schema: 1, files: Object.fromEntries(names.map((k) => [k, files[k]])) }, keep({ ...old.bases, ...addBases }), keep({ ...old.classes, ...addClasses }));
 }
 
 // The app's address for an item's icon, or null (the app then draws its own placeholder).
 export function iconSrc(index: IconIndex | null, name: string): string | null {
   const f = index && Object.prototype.hasOwnProperty.call(index.files, name) ? index.files[name] : '';
   return f && isIconFile(f) ? `./${ICON_DIR}/${f}` : null;
+}
+
+// IC2: a unique shows its own picture, else the gold Q box with its type (never base art); others: own, base, family picture, then the letter.
+export interface IconItem { name: string; base?: string; unique?: boolean; itemClass?: string }
+export type IconPick = { kind: 'img'; src: string } | { kind: 'unique'; type: string } | { kind: 'letter'; letter: string };
+const pic = (m: Record<string, string> | undefined, k: string | undefined): string => (m && k && Object.prototype.hasOwnProperty.call(m, k) && isIconFile(m[k]) ? `./${ICON_DIR}/${m[k]}` : '');
+export function iconFor(index: IconIndex | null, item: IconItem): IconPick {
+  const src = pic(index?.files, item.name) || (item.unique ? '' : pic(index?.bases, item.base) || pic(index?.bases, item.name) || pic(index?.classes, item.itemClass));
+  if (src) return { kind: 'img', src };
+  if (item.unique) return { kind: 'unique', type: item.itemClass ? `Unique ${item.itemClass}` : 'Unique' };
+  return { kind: 'letter', letter: (item.name.trim().charAt(0) || '?').toUpperCase() };
+}
+
+// IC2: a RePoE picture address from a dds path or a full address; '' unless it is a RePoE Art .webp.
+export const repoeUrl = (file: string): string => REPOE_HOST + file;
+export function repoeArtUrl(s: string): string {
+  const p = (s.endsWith('.dds') ? s.slice(0, -4) + '.webp' : s).split(' ').join('%20');
+  const u = p.startsWith('Art/') ? REPOE_HOST + p : p;
+  const rest = u.startsWith(REPOE_HOST + 'Art/') ? u.slice(REPOE_HOST.length) : '';
+  return rest.endsWith('.webp') && !rest.includes('..') && /^[A-Za-z0-9_./%-]+$/.test(rest) ? u : '';
+}
+
+// IC2: from RePoE: each base name's picture (released first), one family picture per item class (lowest drop, released, Basetypes first,
+// no Demigod id) and each unique's picture when its name is not in have.
+export function repoeRefs(baseItems: unknown, uniques: unknown, have: Set<string> = new Set()): { bases: IconRef[]; classes: IconRef[]; uniques: IconRef[] } {
+  const bases = new Map<string, string>();
+  const fam = new Map<string, { drop: number; bt: boolean; name: string; url: string }>();
+  const rows = Object.entries(obj(baseItems));
+  for (const pass of ['released', 'unique_only']) {
+    for (const [id, v] of rows) {
+      const o = obj(v);
+      const name = str(o.name).trim();
+      const cls = str(o.item_class);
+      const url = repoeArtUrl(str(obj(o.visual_identity).dds_file));
+      if (o.domain !== 'item' || o.release_state !== pass || !okName(name) || name.startsWith('[') || !okName(cls) || cls === 'HiddenItem' || !url) continue;
+      if (!bases.has(name)) bases.set(name, url);
+      if (pass !== 'released' || id.includes('Demigod')) continue;
+      const c = { drop: typeof o.drop_level === 'number' ? o.drop_level : 999, bt: url.includes('/Basetypes/'), name, url };
+      const b = fam.get(cls);
+      if (!b || c.drop < b.drop || (c.drop === b.drop && (c.bt !== b.bt ? c.bt : c.name < b.name))) fam.set(cls, c);
+    }
+  }
+  const uq = new Map<string, string>();
+  for (const v of Object.values(obj(uniques))) {
+    const o = obj(v);
+    const name = str(o.name).trim();
+    const url = repoeArtUrl(str(obj(o.visual_identity).dds_file));
+    if (okName(name) && url && !have.has(name) && !uq.has(name)) uq.set(name, url);
+  }
+  const list = (m: Map<string, string>): IconRef[] => [...m].map(([name, url]) => ({ name, url }));
+  return { bases: list(bases), classes: [...fam].map(([name, c]) => ({ name, url: c.url })), uniques: list(uq) };
+}
+
+// IC2: base name to item class from bases.json (first wins), and the class of the first known name.
+export function baseClassMap(bases: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const b of arr(bases).map(obj)) {
+    const n = str(b.name);
+    const c = str(b.itemClass);
+    if (okName(n) && c && !Object.prototype.hasOwnProperty.call(out, n)) out[n] = c;
+  }
+  return out;
+}
+export function classOf(map: Record<string, string>, ...names: string[]): string {
+  for (const n of names) if (n && Object.prototype.hasOwnProperty.call(map, n)) return map[n];
+  return '';
 }
 
 // IC1 (personal use): icons are downloaded and shipped only on Jerry's own PC. On a CI machine (GITHUB_ACTIONS or CI set) they stay off,

@@ -78,3 +78,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.33 | 2026-12-10 | Build Planner gear notes in the .build file (logic; the card look follows in ... | npm run build | PASS: build ok, js 487 kB, 1 new test file passes | Harness |
 | 0.21.34 | 2026-12-10 | Build Planner, Gear notes in the file card: item blocks (approved mockup P12-... | npm run build | PASS: build ok, js 488 kB, 1 new test file passes | Harness |
 | 0.21.35 | 2026-12-10 | Item icons, saved once, for Jerry's own PC only (approved mockup P12-markets-... | npm run build | PASS: build ok, js 491 kB, 1 new test file passes | Harness |
+| 0.21.36 | 2026-12-10 | Base, family and unique item pictures, for Jerry's own PC only (approved mock... | npm run build | PASS: build ok, js 494 kB, 1 new test file passes | Harness |

@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.36] - 2026-12-10
+
+### Added
+- Base, family and unique item pictures, for Jerry's own PC only (approved mockup, variant C). With --icons, never on CI, fetch-data.mjs also reads RePoE's base_items.min.json and uniques.min.json and saves once each, as WebP, every base's picture, one family picture per item class (lowest-drop released base, no Demigod ids) and the pictures of uniques poe.ninja lacks; a RePoE failure is only a warning. The add-only index gains optional bases and classes maps (old indexes stay valid); at most 1500 new icons a run. A unique shows its own picture, else a gold Q box with its type beside it, never base art; other items show their own, base, then family picture, then the letter. The public site still ships no icons, so there uniques show the Q box. New: app/src/iconFallback.test.ts. Edits: app/src/iconsLib.ts, ItemIcon.tsx, GearNotes.tsx, styles.css, app/scripts/fetch-data.mjs, AGENTS.md, CHANGELOG.md.
+
 ## [0.21.35] - 2026-12-10
 
 ### Added

@@ -4,14 +4,15 @@ import { NOTE_MAX, withAlsoUses } from './buildFileLib';
 import type { Plan } from './buildFileLib';
 import { gearRows, withSlotNote } from './gearRows';
 import type { GearBlock } from './gearBlocks';
-import ItemIcon, { useIconIndex } from './ItemIcon';
+import ItemIcon, { useBaseClasses, useIconIndex } from './ItemIcon';
+import { classOf } from './iconsLib';
 import type { IconIndex } from './iconsLib';
 
 // GN1: one item as a block: its name and base, its own short lines, then each skill it grants, indented, with that skill's supports as chips on the row below.
-export function GearItemBlock({ b, icons = null }: { b: GearBlock; icons?: IconIndex | null }) {
+export function GearItemBlock({ b, icons = null, classes = {} }: { b: GearBlock; icons?: IconIndex | null; classes?: Record<string, string> }) {
   return (
     <div className="gn-item">
-      <div className="gn-head"><ItemIcon name={b.name} index={icons} size="md" /><b>{b.name}</b>{b.base && b.base !== b.name ? <span className="gn-base">{b.base}</span> : null}{b.unique ? <span className="chip gn-rar">Unique</span> : null}</div>
+      <div className="gn-head"><ItemIcon name={b.name} base={b.base} unique={b.unique} itemClass={classOf(classes, b.base, b.name)} index={icons} size="md" /><b>{b.name}</b>{b.base && b.base !== b.name ? <span className="gn-base">{b.base}</span> : null}{b.unique ? <span className="chip gn-rar">Unique</span> : null}</div>
       {b.lines.map((l, i) => <p className="gn-line" key={i}>{l}</p>)}
       {b.skills.map((s, i) => (
         <div className="gn-skill" key={i}>
@@ -26,6 +27,7 @@ export function GearItemBlock({ b, icons = null }: { b: GearBlock; icons?: IconI
 export default function GearNotes({ plan, onChange, initialEdit = '' }: { plan: Plan; onChange: (next: Plan) => void; initialEdit?: string }) {
   const [edit, setEdit] = useState(initialEdit);
   const icons = useIconIndex();
+  const classes = useBaseClasses();
   const oldPlan = plan.left.some((l) => l.from !== 'the game' && !l.slot);
   return (
     <>
@@ -39,7 +41,7 @@ export default function GearNotes({ plan, onChange, initialEdit = '' }: { plan: 
               <tr key={r.id}>
                 <td><b>{r.label}</b><small className="muted"> {r.id}</small><small className="plan-sup">{r.sub}</small></td>
                 <td>
-                  {r.blocks.map((b, i) => <GearItemBlock key={i} b={b} icons={icons} />)}
+                  {r.blocks.map((b, i) => <GearItemBlock key={i} b={b} icons={icons} classes={classes} />)}
                   {edit === r.id ? (
                     <span className="plan-edit">
                       <input aria-label={`Note for ${r.label}`} value={r.mine} maxLength={NOTE_MAX} autoFocus onChange={(e) => onChange(withSlotNote(plan, r.id, e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') setEdit(''); }} />

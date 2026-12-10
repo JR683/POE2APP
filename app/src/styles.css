@@ -476,6 +476,11 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .item-ico-md { width: 30px; height: 44px; }
 .item-ico-none { display: inline-flex; align-items: center; justify-content: center; border: 1px dashed var(--muted); border-radius: 4px; color: var(--muted); font-family: 'Cinzel', serif; font-size: 0.8rem; }
 .item-ico-md.item-ico-none { height: 30px; }
+/* IC2: gold Q box for a unique with no picture, type chip beside it (mockup variant C). */
+.item-ico-uq { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.item-ico-unique { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid var(--gold); border-radius: 4px; color: var(--gold-hi); background: radial-gradient(ellipse at 50% 35%, rgba(201,165,90,0.26), rgba(16,12,6,0.9) 75%); box-shadow: inset 0 0 6px rgba(201,165,90,0.35); font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.95rem; }
+.item-ico-sm.item-ico-unique { font-size: 0.8rem; }
+.chip.item-ico-type { font-size: 0.68rem; line-height: 1.5; padding: 0 6px; border-color: #7a4a1c; color: #e0a060; white-space: nowrap; }
 .mk-name { display: inline-flex; align-items: center; gap: 10px; }
 .mk-name small { display: block; }
 @media (max-width: 720px) { .plan .gn-skill { margin-left: 10px; } .plan .gn-sups { margin-left: 8px; } }
