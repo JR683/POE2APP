@@ -25,3 +25,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.12.0 | 2026-12-09 | Item Analyzer: a unique that the patch notes list as reworked (48 for patch 1... | npm run build | PASS: build ok, js 295 kB, 3 new test files pass | Harness |
 | 0.13.0 | 2026-12-09 | Art backgrounds: twelve Path of Exile 2 artworks sit behind the app under a d... | npm run build | PASS: build ok, js 302 kB, 1 new test file passes | Harness |
 | 0.13.1 | 2026-12-09 | The PoE2 look, in CSS only (nothing is copied from the game): cards are dark ... | npm run build | PASS: build ok, js 303 kB, 1 new test file passes | Harness |
+| 0.13.2 | 2026-12-09 | Build Health card on the Dashboard: each label (Damage, Survivability, Clear ... | npm run build | PASS: build ok, js 303 kB, 1 new test file passes | Harness |

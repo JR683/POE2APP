@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-09
+
+### Fixed
+- Build Health card on the Dashboard: each label (Damage, Survivability, Clear Speed, Bossing) stays on one line, and its value stays on the same row at the right, also when the card is narrow.
+
 ## [0.13.1] - 2026-12-09
 
 ### Added

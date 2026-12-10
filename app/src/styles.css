@@ -251,3 +251,8 @@ footer { border-top-color: var(--line); color: var(--muted); }
 @media (max-width: 720px) { .set-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1000px) { .dash-hero, .dash-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 720px) { .shell { flex-direction: column; } .sidebar { width: auto; border-right: 0; border-bottom: 1px solid var(--line); } .sidebar nav { flex-direction: row; flex-wrap: wrap; } .dash-hero, .dash-grid { grid-template-columns: 1fr; } }
+/* POLISH-1 Build Health: each label stays on one line, its value stays on the same row at the right */
+.health { gap: 8px; }
+.health .ratings li { display: grid; grid-template-columns: max-content auto; justify-content: space-between; align-items: baseline; column-gap: 8px; }
+.health .ratings li > span { white-space: nowrap; }
+.health .ratings li > span:last-child { text-align: right; }
