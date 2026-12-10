@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-09
+
+### Added
+- Defence engine groundwork (no new screens yet): the app can now check a mechanics pack, a data file that holds the game's defence rules for one patch. Every rule says which patches it covers, where it comes from, and whether it is confirmed, community-tested or unverified. A result is only as sure as the least sure rule it used.
+
 ## [0.13.2] - 2026-12-09
 
 ### Fixed
