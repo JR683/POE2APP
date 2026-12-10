@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-09
+
+### Added
+- Recovery over time in the defence engine, not on screen yet: Life regeneration from Path of Building, Energy Shield recharge (12.5% a second after 4 s; more loss restarts the delay) and Recoup as Life from item lines such as "20% of Damage taken Recouped as Life" (8 s, hits only). Bleed, Poison and Ignite can take Life regeneration off; the Defence tab switches that on in the next step. Import your build again to keep the Recoup line. New rules recovery.life_regen and recoup.default in both packs, from Path of Building 2 at commit 0ed218c (PoEDB is a reference only).
+
+### Fixed
+- Bleed, Poison and Ignite now scale every damage type to the whole duration, so with damage taken as the Ignite Energy Shield left is right (rolow: 1,033 now 1,042).
+
 ## [0.19.1] - 2026-12-09
 
 ### Changed

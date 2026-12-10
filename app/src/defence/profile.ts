@@ -1,6 +1,7 @@
 // Builds a DefenceProfile from the numbers Path of Building 2 calculated (Character.defence, see DEFENCE_STATS).
 import { rule } from './pack';
 import { armourReduction } from './pipeline';
+import { recoveryFromPob } from './recovery';
 import { RES_TYPES } from './types';
 import type { DefenceProfile, MechanicsPack, ResType } from './types';
 
@@ -31,7 +32,7 @@ export function profileFromPob(defence: Record<string, number>, pack: MechanicsP
   const profile: DefenceProfile = {
     life: stat('Life', 'life'), energyShield: stat('EnergyShield', 'energyShield'), mana: stat('Mana', 'mana'), ward: stat('Ward', 'ward'),
     armour: stat('Armour', 'armour'), evasion: stat('Evasion', 'evasion'), deflectionRating: stat('DeflectionRating', 'deflectionRating'),
-    blockPct: stat('EffectiveBlockChance', 'blockPct'), evadePct: stat('EvadeChance', 'evadePct'), deflectPct: stat('DeflectChance', 'deflectPct'), resist, pdr: 0, armourAppliesTo: {}, shift: [], damageTakenInc: 0, damageTakenMore: [],
+    blockPct: stat('EffectiveBlockChance', 'blockPct'), evadePct: stat('EvadeChance', 'evadePct'), deflectPct: stat('DeflectChance', 'deflectPct'), resist, pdr: 0, armourAppliesTo: {}, shift: [], damageTakenInc: 0, damageTakenMore: [], recovery: recoveryFromPob(defence, origin),
     provenance: 'pob', origin, assumptions,
   };
   // PoB shows one total (Armour plus extra PDR) against its own enemy hit. Extra PDR = that total minus Armour alone, never below 0.

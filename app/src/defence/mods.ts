@@ -2,26 +2,31 @@
 // equipped items and socketed jewels of an imported build, and turns them into the hit core's armourAppliesTo and shift.
 // The passive tree is not read: the app has no passive tree data yet. Which slots count follows Path of Building 2.
 import { findRule } from './pack';
-import { RES_TYPES } from './types';
+import { DAMAGE_TYPES, RES_TYPES } from './types';
 import type { DmgType, MechanicsPack, ResType } from './types';
 
 export interface ModLine { slot: string; item: string; line: string }
 export interface ModShift { from: DmgType; to: DmgType; pct: number }
 export interface ModEffect extends ModLine { armour: Partial<Record<ResType, number>>; shift: ModShift[] }
-export interface ModSummary { armourAppliesTo: Partial<Record<ResType, number>>; shift: ModShift[]; found: ModEffect[]; skipped: ModLine[]; ruleIds: string[] }
+export interface ModSummary {
+  armourAppliesTo: Partial<Record<ResType, number>>; shift: ModShift[]; found: ModEffect[]; skipped: ModLine[]; ruleIds: string[];
+  recoup: Partial<Record<DmgType, number>>; recoupFound: ModLine[]; // D6a
+}
 
 const N = '(\\d+(?:\\.\\d+)?)';
 const ARMOUR = new RegExp(`^(?:\\+?${N}% of )?Armour also applies to (Elemental|Fire|Cold|Lightning|Chaos) Damage(?: taken from Hits)?$`, 'i');
 const TAKEN = new RegExp(`^${N}% of (Physical|Fire|Cold|Lightning|Chaos|Elemental) Damage (?:from Hits )?taken as (Physical|Fire|Cold|Lightning|Chaos) Damage$`, 'i');
 const RANDOM = new RegExp(`^${N}% of Physical Damage from Hits taken as Damage of a Random Element$`, 'i');
+// Recoup: only the Life wording is read
+const RECOUP = new RegExp(`^${N}% of (?:(Physical|Fire|Cold|Lightning|Chaos|Elemental) )?Damage taken Recouped as Life$`, 'i');
 const MAX_LINES = 40;
 
-export const isDefenceModLine = (line: string): boolean => ARMOUR.test(line) || TAKEN.test(line) || RANDOM.test(line);
+export const isDefenceModLine = (line: string): boolean => ARMOUR.test(line) || TAKEN.test(line) || RANDOM.test(line) || RECOUP.test(line);
 const low = (s: string) => s.toLowerCase();
 const list = (v: unknown): string[] => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
 
 export function classifyMods(lines: ModLine[] | undefined, pack: MechanicsPack): ModSummary {
-  const out: ModSummary = { armourAppliesTo: {}, shift: [], found: [], skipped: [], ruleIds: [] };
+  const out: ModSummary = { armourAppliesTo: {}, shift: [], found: [], skipped: [], ruleIds: [], recoup: {}, recoupFound: [] };
   const r = findRule(pack, 'mods.gear');
   if (!r || !lines?.length) return out;
   out.ruleIds.push('mods.gear');
@@ -32,6 +37,7 @@ export function classifyMods(lines: ModLine[] | undefined, pack: MechanicsPack):
   for (const m of lines.slice(0, MAX_LINES)) {
     const eff: ModEffect = { ...m, armour: {}, shift: [] };
     let a: RegExpExecArray | null;
+    let recouped = false;
     if (skip.some((s) => m.slot.startsWith(s))) a = null;
     else if ((a = ARMOUR.exec(m.line))) {
       const pct = a[1] === undefined ? 100 : Number(a[1]);
@@ -39,9 +45,14 @@ export function classifyMods(lines: ModLine[] | undefined, pack: MechanicsPack):
     } else if ((a = TAKEN.exec(m.line))) {
       const to = low(a[3]) as DmgType;
       for (const from of low(a[2]) === 'elemental' ? ele : [low(a[2]) as DmgType]) if (from !== to) eff.shift.push({ from, to, pct: Number(a[1]) });
+    } else if ((a = RECOUP.exec(m.line))) {
+      recouped = true;
+      for (const t of a[2] === undefined ? DAMAGE_TYPES : low(a[2]) === 'elemental' ? ele : [low(a[2]) as DmgType]) out.recoup[t] = (out.recoup[t] ?? 0) + Number(a[1]);
+      out.recoupFound.push(m);
     } else if ((a = RANDOM.exec(m.line)) && split) {
       for (const to of ele) eff.shift.push({ from: 'physical', to, pct: Number(a[1]) / split });
     }
+    if (recouped) continue;
     if (!Object.keys(eff.armour).length && !eff.shift.length) {
       out.skipped.push(m);
       continue;

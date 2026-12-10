@@ -43,6 +43,9 @@ export const DAMAGE_TYPES: readonly DmgType[] = ['physical', 'fire', 'cold', 'li
 export type ResType = Exclude<DmgType, 'physical'>;
 export const RES_TYPES: readonly ResType[] = ['fire', 'cold', 'lightning', 'chaos'];
 
+// recoup: % of the damage taken of that type that comes back as Life
+export interface RecoverySpec { lifeRegen: number; wardRegen: number; recoup: Partial<Record<DmgType, number>> }
+
 // A character's defences as plain numbers (design section 3.4). origin says where each number came from.
 export interface DefenceProfile {
   life: number;
@@ -59,6 +62,7 @@ export interface DefenceProfile {
   pdr: number; // extra physical damage reduction %, on top of Armour
   armourAppliesTo: Partial<Record<ResType, number>>; // % of Armour that also counts against this type
   shift: Array<{ from: DmgType; to: DmgType; pct: number }>; // damage taken as
+  recovery?: RecoverySpec; // D6a (absent: nothing recovers)
   damageTakenInc: number; // sum of increased (+) and reduced (-) damage taken %
   damageTakenMore: number[]; // each more (+) or less (-) damage taken %
   provenance: 'pob' | 'manual';
