@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import CharacterView from './CharacterView';
 import Dashboard from './Dashboard';
 import ItemView from './ItemView';
@@ -11,11 +11,14 @@ import DataSettings from './DataSettings';
 import ArtBackground from './ArtBackground';
 import BackgroundSettings from './BackgroundSettings';
 import { ART_CREDIT } from './backgroundLib';
+import { TREE_ART_CREDIT } from './treeArtLib';
 import { useBackground } from './useBackground';
 import { DEFAULT_NAV, NAV } from './navItems';
 import { clearCharacter, loadCharacter, saveCharacter } from './pobImport';
 import type { Character } from './pobImport';
 import { APP_VERSION, GGG_NOTICE } from './version';
+
+const TreeView = lazy(() => import('./tree/TreeView'));
 
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
@@ -45,6 +48,10 @@ export default function App() {
             <ItemView />
           ) : active === 'character' ? (
             <CharacterView character={character} onImport={importCharacter} onClear={forgetCharacter} />
+          ) : active === 'tree' ? (
+            <Suspense fallback={<section className="card"><p className="soon">Loading the passive tree{'\u2026'}</p></section>}>
+              <TreeView character={character} />
+            </Suspense>
           ) : active === 'market' ? (
             <MarketView />
           ) : active === 'settings' ? (
@@ -64,6 +71,7 @@ export default function App() {
           <span>Version {APP_VERSION}</span>
           <span>{GGG_NOTICE}</span>
           {bg.settings.on ? <span>{ART_CREDIT}</span> : null}
+          {active === 'tree' ? <span>{TREE_ART_CREDIT}</span> : null}
         </footer>
       </div>
     </div>

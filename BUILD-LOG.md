@@ -52,3 +52,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.7 | 2026-12-10 | Passive tree art, not on screen yet: a new build step (app/scripts/fetch-tree... | npm run build | PASS: build ok, js 392 kB, 1 new test file passes | Harness |
 | 0.21.8 | 2026-12-10 | Passive tree engine, not on screen yet: new app/src/tree/treeLib.ts holds the... | npm run build | PASS: build ok, js 393 kB, 1 new test file passes | Harness |
 | 0.21.9 | 2026-12-10 | Passive tree drawing, not on screen yet: new app/src/tree/treeDraw.ts draws t... | npm run build | PASS: build ok, js 394 kB, 1 new test file passes | Harness |
+| 0.21.10 | 2026-12-10 | Passive tree page: Passive Tree in the sidebar now shows your imported charac... | npm run build | PASS: build ok, js 397 kB, 1 new test file passes | Harness |

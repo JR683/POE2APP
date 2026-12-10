@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.10] - 2026-12-10
+
+### Added
+- Passive tree page: Passive Tree in the sidebar now shows your imported character's passive tree on a full map, opening on "My tree". Search node names and stats (2 letters or more; matches get a cyan ring and Enter jumps to the first), zoom in and out, and jump to My tree, Whole tree or Zoom to my path. Hover or tap a node to read it (a card at the bottom on phones); jewel sockets say used or empty. Your ascendancy sits in the centre circle over the bg-05 picture. A warning shows when the build was made for another tree version, with a list of nodes not on this tree. The page loads only when opened, and the footer shows "Passive tree art (c) Grinding Gear Games" there.
+
 ## [0.21.9] - 2026-12-10
 
 ### Added
