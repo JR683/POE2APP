@@ -81,6 +81,8 @@ export function MaxHitCard({ v }: { v: DefenceView }) {
       <Hint>
         Every avoidance roll fails and nothing recovers. Includes Energy Shield, Life and Runic Ward, and Path of Building&apos;s default enemy penetration. Maximum resistance is assumed where Path of Building did not export it. <span className="chipbtn weak">Weakest: {TYPE_LABEL[v.weakest]}</span>
       </Hint>
+      {v.mods.shift.map((m) => <p key={m} className="def-hint">{m}</p>)}
+      <p className="def-hint">{v.mods.note}</p>
     </Card>
   );
 }
@@ -114,6 +116,7 @@ export function ArmourCard({ v }: { v: DefenceView }) {
         <dt>Highest total allowed</dt><dd>{pct(a.capPct, 0)}</dd>
       </dl>
       {a.derived ? <p className="def-line"><Derived /></p> : null}
+      {v.mods.armour.map((m) => <p key={m} className="def-hint">{m}</p>)}
       <Maths>
         <p>Armour takes <code>Armour ÷ (Armour + {a.k ?? '?'} × hit)</code> off a hit: <code>{num(a.armour)} ÷ ({num(a.armour)} + {a.k ?? '?'} × {num(size)}) = {pct(a.reductionPct, 2)}</code> less.</p>
         {a.derived ? <p>Path of Building shows {pct(a.pobTotal, 0)} against its own {num(a.pobEnemyHit)} hit. Armour alone gives {pct(a.pobArmourPct, 2)} there, so the extra is {pct(a.extraPdr, 2)} (never below 0).</p> : null}

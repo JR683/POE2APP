@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-09
+
+### Changed
+- The Defence tab and the Dashboard Defence check now use the item lines from D5a: Armour also counts against the damage types they name, and damage taken as moves part of a hit to another type. The Armour and max hit cards list what was read. Passive tree mods are not read yet; a build saved before 0.19.0 needs importing again.
+
 ## [0.19.0] - 2026-12-09
 
 ### Added

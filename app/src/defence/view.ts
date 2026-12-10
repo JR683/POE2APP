@@ -9,11 +9,13 @@ import { findRule } from './pack';
 import { armourReduction, takeHit } from './pipeline';
 import { maxHit } from './pools';
 import { profileFromPob } from './profile';
+import { classifyMods } from './mods';
+import type { ModLine } from './mods';
 import { DAMAGE_TYPES, RES_TYPES } from './types';
 import type { Confidence, DmgType, MechanicsPack, ResType, TraceStep } from './types';
 
 export interface ViewInput { type: DmgType; size: number; accuracy: number | null; level: number | null }
-export interface CharacterLike { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number> }
+export interface CharacterLike { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[] }
 
 const CURVE_SIZES = [100, 200, 400, 700, 1000, 2000, 4000, 7000, 10000, 20000];
 
@@ -43,13 +45,14 @@ export interface DefenceView {
   avoid: { evadePct: number; deflectPct: number; blockPct: number; landsPct: number; evasion: number; deflectionRating: number; worst: number; expected: number; notes: string[]; rules: RuleNote[] };
   example: { type: DmgType; size: number; taken: number; expected: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; margin: number };
   ailments: AilmentRow[]; trace: TraceRow[]; notCalculated: string[]; assumptions: string[];
+  mods: { read: boolean; armour: string[]; shift: string[]; note: string; rules: RuleNote[] };
 }
 export type DefenceViewResult = { ok: true; view: DefenceView } | { ok: false; reason: string };
 
 const LAYER: Record<string, string> = { 'taken as': 'Damage taken as', 'damage reduction': 'Armour', 'extra PDR': 'Extra physical reduction', armour: 'Armour', resistance: 'Resistance', 'damage taken': 'Damage taken modifiers', 'energy shield': 'Energy Shield', 'runic ward': 'Runic Ward', life: 'Life' };
 const NOT_CALCULATED = [
-  'Armour that also applies to Elemental or Chaos damage (Path of Building counts it; this engine does not read it yet)',
-  'Damage taken as another type',
+  'Armour applies to and damage taken as mods on the passive tree (items and socketed jewels are read; the app has no passive tree data yet)',
+  // Damage taken as is now read from item mods (mods.ts, D5).
   'Life and Energy Shield recovery over time (nothing regenerates in these numbers)',
 ];
 
@@ -63,6 +66,13 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
   if (!d || !fin(d.Life) || d.Life <= 0) return { ok: false, reason: 'This character was saved without defence numbers. Import the Path of Building 2 code again.' };
   const config = character.config ?? {};
   const profile = profileFromPob(d, pack, config);
+  // D5: Armour applies to and damage taken as, from the worn items and socketed jewels.
+  const mods = classifyMods(character.defenceMods, pack);
+  profile.armourAppliesTo = mods.armourAppliesTo;
+  profile.shift = mods.shift;
+  const said = (m: ModLine) => `${m.item} (${m.slot}): ${m.line}`;
+  const items = new Set(mods.found.map((m) => m.item)).size;
+  const modNote = character.defenceMods === undefined ? 'Saved before version 0.19.0, so item mods are not read. Import the build again.' : items ? `Armour and damage taken as mods read from ${items} equipped item${items > 1 ? 's' : ''}. The passive tree is not read yet.` : 'No Armour applies to or damage taken as mods on the equipped items. The passive tree is not read yet.';
   const type = DAMAGE_TYPES.includes(input.type) ? input.type : 'physical';
   const size = fin(input.size) && input.size >= 1 ? input.size : defaultInput(character, pack).size;
   const accuracy = resolveAccuracy(pack, fin(input.accuracy) && input.accuracy >= 0 ? input.accuracy : null, input.level);
@@ -102,7 +112,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
   const av = rep.avoid;
   const roll = (stage: number, layer: string, pct: number, ruleId: string, on: string, off: string): TraceRow => ({ stage, layer, change: `${pct.toFixed(1)}%`, why: pct > 0 ? on : off, applies: pct > 0, rules: notes(pack, [ruleId]) });
   const trace: TraceRow[] = [
-    ...(w.hit.trace.some((s) => s.layer === 'taken as') ? [] : [{ stage: 3, layer: 'Damage taken as', change: 'no change', why: 'No conversion is read from this build', applies: false, rules: notes(pack, ['order.stages']) }]),
+    ...(w.hit.trace.some((s) => s.layer === 'taken as') ? [] : [{ stage: 3, layer: 'Damage taken as', change: 'no change', why: 'No damage taken as mod for this hit type on the equipped items', applies: false, rules: notes(pack, ['order.stages']) }]),
     ...w.hit.trace.map((s) => row(s, pack)),
     roll(2, 'Evade', av.evadePct, 'evade.formula', 'A roll, so it counts in the expected number, not the worst case', 'No chance to evade this hit'),
     roll(6, 'Deflect', av.deflectPct, 'deflect.chance', 'A roll, so it counts in the expected number, not the worst case', 'No Deflection rating, so this layer does not apply'),
@@ -114,6 +124,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
     view: {
       packId: pack.id, patch: pack.patch, input: { type, size, accuracy: accuracy.source === 'typed' ? accuracy.used : null, level: input.level }, confidence: rep.confidence, accuracy,
       pools: { life: profile.life, energyShield: profile.energyShield, ward: profile.ward, mana: profile.mana, total: profile.life + profile.energyShield + profile.ward, rules: notes(pack, ['es.chaos_double', 'ward.runic']) },
+      mods: { read: character.defenceMods !== undefined, armour: mods.found.filter((m) => Object.keys(m.armour).length).map(said), shift: mods.found.filter((m) => m.shift.length).map(said), note: modNote, rules: notes(pack, mods.ruleIds) },
       maxHits, weakest, resists,
       armour: {
         armour: profile.armour, k: fin(k) ? k : null, reductionPct: armourReduction(profile.armour, size, pack) * 100, pobTotal: fin(pobTotal) ? pobTotal : null, pobEnemyHit: fin(pobHit) ? pobHit : null,

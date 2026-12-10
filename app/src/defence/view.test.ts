@@ -84,7 +84,7 @@ describe('defence view of the test builds', () => {
     const fire = view(rolow, { type: 'fire', size: 1500, level: 82 });
     expect(fire.trace.find((t) => t.layer === 'Resistance')).toMatchObject({ applies: true });
     expect(fire.example.taken).toBeCloseTo(495, 6);
-    expect(v.notCalculated).toHaveLength(3);
+    expect(v.notCalculated).toHaveLength(2);
   });
   it('is repeatable, grows with the hit, falls back safely and refuses a build with no defence numbers', () => {
     expect(JSON.stringify(view(rolow, { level: 82 }))).toBe(JSON.stringify(view(rolow, { level: 82 })));
