@@ -9,6 +9,7 @@ import { gearRows, withSlotNote } from './gearRows';
 import { cleanPlan, loadPlan, planCounts, savePlan } from './planStore';
 import type { Store } from './pobImport';
 import type { TreeData } from './treeDataLib';
+const NL = String.fromCharCode(10); // GN1a: a newline without a backslash in the source
 
 const base: Plan = {
   schema: 1, name: 'Titan', description: 'Titan (Warrior), level 80.', ascendancy: 'Warrior1', patch: '0.5.5', missing: 0, passives: [], skills: [],
@@ -35,10 +36,10 @@ describe('P10b your own notes on slots', () => {
   it('puts your note on its own last line after what the items grant, and makes an entry for a slot with only your note', () => {
     const s = slotNotes(mine());
     expect(s.map((x) => x.inventory_id)).toEqual(['Weapon2', 'Helm1', 'Boots1']);
-    expect(s[0].additional_text.startsWith("<silver>{Sadist's Mercy} grants Harbinger of Madness, supported by Freeze, Heft.\n")).toBe(true);
-    expect(s[0].additional_text.endsWith('<silver>{Nightfall} grants Raise Shield.\nSwap to this for bosses.')).toBe(true);
+    expect(s[0].additional_text.startsWith(["<silver>{Sadist's Mercy}", '<gold>{Harbinger of Madness}', '<grey>{Supports: Freeze, Heft}', '', ''].join(NL))).toBe(true);
+    expect(s[0].additional_text.endsWith(['<silver>{Nightfall}', '<gold>{Raise Shield}', 'Swap to this for bosses.'].join(NL))).toBe(true);
     expect(s[0]).not.toHaveProperty('unique_name');
-    expect(s[1]).toEqual({ inventory_id: 'Helm1', unique_name: 'Crown of Embers', additional_text: '<silver>{Crown of Embers} grants Fire Wall.\nNeed fire res.' });
+    expect(s[1]).toEqual({ inventory_id: 'Helm1', unique_name: 'Crown of Embers', additional_text: ['<silver>{Crown of Embers}', '<gold>{Fire Wall}', 'Need fire res.'].join(NL) });
     expect(s[2]).toEqual({ inventory_id: 'Boots1', additional_text: 'Movement speed.' });
     expect(makeBuildFile(mine()).inventory_slots).toEqual(s);
   });
@@ -66,9 +67,9 @@ describe('P10b your own notes on slots', () => {
     expect(rows.map((r) => r.id)).toEqual(['Weapon1', 'Weapon2', 'Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2']);
     expect(rows[0]).toEqual({ id: 'Weapon1', label: 'Weapon set 1', lines: [], sub: 'no item skill', mine: '' });
     expect(rows[1].sub).toBe("Sadist's Mercy and Nightfall, one entry; no unique name because two items feed it");
-    expect(rows[1].lines).toEqual(["Sadist's Mercy grants Harbinger of Madness, supported by Freeze, Heft.", 'Nightfall grants Raise Shield.']);
+    expect(rows[1].lines).toEqual(["Sadist's Mercy", 'Harbinger of Madness', 'Supports: Freeze, Heft', '', 'Nightfall', 'Raise Shield']);
     expect(rows[1].mine).toBe('Swap to this for bosses.');
-    expect(rows[2]).toMatchObject({ label: 'Helmet', sub: 'unique name in the file: Crown of Embers', lines: ['Crown of Embers grants Fire Wall.'] });
+    expect(rows[2]).toMatchObject({ label: 'Helmet', sub: 'unique name in the file: Crown of Embers', lines: ['Crown of Embers', 'Fire Wall'] });
     const f = gearRows({ ...base, left: [...base.left, { name: 'Spark', from: 'Odd Flask', slot: 'Flask 1', rarity: 'MAGIC', supports: [] }] });
     expect(f.map((r) => r.id).slice(-2)).toEqual(['Ring2', 'Flask1']);
     expect(f[10].sub).toBe('Odd Flask');
@@ -76,7 +77,7 @@ describe('P10b your own notes on slots', () => {
   it('shows the card: plain text notes, your notes, the description, an editor when asked, and a hint for a plan made before slots', () => {
     const card = html(renderToStaticMarkup(createElement(GearNotes, { plan: mine(), onChange: () => undefined })));
     expect(card).toContain('Gear notes in the file');
-    expect(card).toContain("Sadist's Mercy grants Harbinger of Madness, supported by Freeze, Heft.");
+    expect(card).toContain('Supports: Freeze, Heft');
     expect(card).toContain('Your note: Need fire res.');
     expect(card).toContain('+ note for this slot');
     expect(renderToStaticMarkup(createElement(GearNotes, { plan: base, onChange: () => undefined }))).toContain('+ add to this note');

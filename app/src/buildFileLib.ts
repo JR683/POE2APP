@@ -3,13 +3,17 @@
 // gem ids, names and notes, never a Path of Building code or link.
 import type { Character } from './pobImport';
 import type { TreeData } from './treeDataLib';
+import type { GearItem } from './gear';
+import { SLOT_TAGS, fitBlocks, noteLines, wornLines } from './gearBlocks';
+import type { GearBlock } from './gearBlocks';
 
 export const BUILD_AUTHOR = 'POE2APP';
 export const NOTE_MAX = 300;
 export interface PlanPassive { id: string; node: number; name: string; kind: string; auto: string; note: string }
 export interface PlanSupport { id: string; name: string; note?: string }
 export interface PlanSkill { id: string; name: string; level: number; supports: PlanSupport[]; note: string }
-export interface PlanLeft { name: string; from: string; slot?: string | null; rarity?: string | null; supports?: string[] } // slot is the Path of Building 2 slot name
+export interface PlanLeft { name: string; from: string; slot?: string | null; rarity?: string | null; supports?: string[]; base?: string | null } // slot is the Path of Building 2 slot name
+export interface PlanWorn { id: string; name: string; base: string; rarity: string; lines: string[] } // GN1: a worn item on a slot that is not a weapon
 export interface BuildSlot { inventory_id: string; unique_name?: string; additional_text: string }
 export interface Plan {
   schema: 1; name: string; description: string; ascendancy: string; patch: string | null;
@@ -17,6 +21,7 @@ export interface Plan {
   left: PlanLeft[]; // skills the game gives you (items, default attack): not gems, so not in the file
   missing: number; // allocated nodes that this tree does not know
   gear?: Record<string, string>; // your own notes on inventory slots: GGG inventory id to text
+  worn?: PlanWorn[]; // GN1: the worn items at import (missing in plans made before 0.21.33 or from a .build file)
 }
 export interface PlanResult { plan: Plan | null; problem: string | null; warnings: string[] }
 
@@ -26,6 +31,7 @@ const join = (a: string, b: string): string => cleanNote([a, b].map((s) => s.tri
 const NOT_FILE_KINDS = ['c', 'A']; // class start and ascendancy start are free, not picks
 
 const noPlan = (problem: string): PlanResult => ({ plan: null, problem, warnings: [] });
+const baseOf = (source: string): string => (source.startsWith('Item:') ? source.split(':').slice(2).join(':').split(',').slice(1).join(',').trim().slice(0, 60) : '');
 const itemOf = (source: string): string => (source.startsWith('Item:') ? source.split(':').slice(2).join(':').split(',')[0].trim() || 'an item' : 'the game');
 
 // The plan for a character: every allocated passive (with the attribute choice as a note) and every gem skill with its supports.
@@ -51,7 +57,10 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
   const left: Plan['left'] = [];
   for (const g of c.offence?.groups ?? []) {
     if (!g.name || !g.enabled) continue;
-    if (g.source) left.push({ name: g.name, from: itemOf(g.source), slot: g.slot ?? null, rarity: g.sourceRarity ?? null, supports: [...g.supports] });
+    if (g.source) {
+      const base = baseOf(g.source);
+      left.push({ name: g.name, from: itemOf(g.source), slot: g.slot ?? null, rarity: g.sourceRarity ?? null, supports: [...g.supports], ...(base ? { base } : {}) });
+    }
     else if (g.gemId && !skills.some((s) => s.id === g.gemId)) {
       const ids = g.supportIds ?? [];
       skills.push({ id: g.gemId, name: g.name, level: g.level, note: '', supports: g.supports.map((name, i) => ({ id: ids[i] ?? '', name })).filter((s) => s.id) });
@@ -60,12 +69,13 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
   const warnings: string[] = [];
   if (missing > 0) warnings.push(`${missing} allocated passives are not on this tree and are left out of the file.`);
   if (!skills.length && (c.offence?.groups ?? []).some((g) => !g.source)) warnings.push('This character was imported before skill ids were kept, so the file has no skills. Import it again on the Character page.');
+  const worn = wornOf(c.gear);
   const asc = c.ascendancy || '';
   return {
     plan: {
       schema: 1, name: `${asc || c.className} build, level ${c.level}`, ascendancy: ct.ascendancy, patch: tree.patch === 'unknown' ? null : tree.patch,
       description: `${asc ? `${asc} (${c.className})` : c.className}, level ${c.level}. Planned in ${BUILD_AUTHOR} from a Path of Building 2 import.`,
-      passives, skills, left, missing,
+      passives, skills, left, missing, ...(worn.length ? { worn } : {}),
     },
     problem: null, warnings,
   };
@@ -123,8 +133,46 @@ export function withAlsoUses(plan: Plan): string {
   return text(shown).slice(0, DESCRIPTION_MAX);
 }
 
-// One note per inventory id for the skills that items grant (never the default attack): one line each, the item named with GGG's <silver>{...} markup.
-export function itemSlotNotes(plan: Plan): BuildSlot[] {
+// GN1: the item blocks of each inventory id. An item that grants skills (never the default attack) with each skill and its supports;
+// then, on a slot no such item uses, the worn item from the import with its name, base and two short lines.
+export function slotBlocks(plan: Plan): [string, GearBlock[]][] {
+  const by = new Map<string, GearBlock[]>();
+  for (const x of plan.left) {
+    const id = fromGame(x) ? null : slotIdOf(x.slot);
+    if (!id) continue;
+    const list = by.get(id) ?? [];
+    let b = list.find((y) => y.name === x.from);
+    if (!b) {
+      b = { name: x.from, base: x.base ?? '', unique: /^unique$/i.test(x.rarity ?? ''), skills: [], lines: [] };
+      list.push(b);
+    }
+    b.skills.push({ name: x.name, supports: (x.supports ?? []).filter(Boolean) });
+    by.set(id, list);
+  }
+  for (const w of plan.worn ?? []) if (!by.has(w.id)) by.set(w.id, [{ name: w.name, base: w.base, unique: /^unique$/i.test(w.rarity), skills: [], lines: w.lines }]);
+  return [...by];
+}
+export const WORN_IDS = ['Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2'];
+// GN1: the worn items of the eight slots that are not weapons, one per slot: a snapshot of the import, not advice.
+export function wornOf(gear: GearItem[] | undefined): PlanWorn[] {
+  const out: PlanWorn[] = [];
+  for (const g of gear ?? []) {
+    const id = slotIdOf(g.slot);
+    if (!id || !WORN_IDS.includes(id) || !g.name || out.some((w) => w.id === id)) continue;
+    out.push({ id, name: g.name, base: g.base, rarity: g.rarity, lines: wornLines(g) });
+  }
+  return out;
+}
+// GN1: one note per inventory id, in the block layout (gearBlocks.ts). unique_name only when exactly one unique item feeds the entry.
+export function itemSlotNotes(p: Plan): BuildSlot[] {
+  return slotBlocks(p).map(([id, all]) => {
+    const lines = noteLines(fitBlocks(all, SLOT_NOTE_MAX)).map((l) => (SLOT_TAGS ? l : plainNote(l)));
+    const unique = all.length === 1 && all[0].unique;
+    return { inventory_id: id, ...(unique ? { unique_name: all[0].name } : {}), additional_text: lines.join('\n') };
+  });
+}
+// Before GN1 (0.21.32 and older): one line per granted skill. Not written to the file any more; the tests compare lengths with it.
+export function legacySlotNotes(plan: Plan): BuildSlot[] {
   const by = new Map<string, PlanLeft[]>();
   for (const l of plan.left) {
     const id = fromGame(l) ? null : slotIdOf(l.slot);

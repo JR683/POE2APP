@@ -1,5 +1,5 @@
 // P10b: the rows of the "Gear notes in the file" card (pure, so it is tested without a screen) and the change that sets your own note on a slot.
-import { GEAR_ORDER, NOTE_MAX, SLOT_LABELS, cleanNote, itemSlotNotes, plainNote } from './buildFileLib';
+import { GEAR_ORDER, NOTE_MAX, SLOT_LABELS, cleanNote, itemSlotNotes, plainNote, slotBlocks } from './buildFileLib';
 import type { Plan } from './buildFileLib';
 
 export interface GearRow { id: string; label: string; lines: string[]; sub: string; mine: string }
@@ -14,7 +14,7 @@ export function gearRows(plan: Plan): GearRow[] {
   return ids.map((id) => {
     const s = auto.get(id);
     const raw = s ? s.additional_text.split('\n') : [];
-    const items = [...new Set(raw.map((l) => /^<silver>\{(.+?)\} grants /.exec(l)?.[1] ?? '').filter(Boolean))];
+    const items = (new Map(slotBlocks(plan)).get(id) ?? []).map((b) => b.name);
     let sub = 'no item skill';
     if (s) sub = s.unique_name ? `unique name in the file: ${s.unique_name}` : items.length > 1 ? `${items.join(' and ')}, one entry; no unique name because ${COUNT[items.length] ?? items.length} items feed it` : items[0] ?? '';
     return { id, label: SLOT_LABELS[id] ?? id, lines: raw.map(plainNote), sub, mine: plan.gear?.[id] ?? '' };

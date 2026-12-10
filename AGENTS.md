@@ -9,7 +9,7 @@ A Path of Exile 2 companion for Jerry: market prices (poe.ninja data), paste-an-
 - Skills (.harness/skills, use_skill or /name): release-cut, poe-rules-check.
 
 ## Stack
-Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no plugin). No server. Hosted on GitHub Pages (hourly Action). Tauri wrapper later, only with Jerry's OK.
+Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no plugin). No server. Hosted on GitHub Pages (hourly Action). It stays a web app: no Tauri wrapper.
 
 ## Folder layout
 - app/            the Vite project (src/, scripts/).
@@ -73,7 +73,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] P12 Price history
 - [ ] P13 Client.txt panel (optional)
 - [ ] P14 Batch check and 1.0 candidate
-- [ ] P15 Tauri wrapper (optional, Jerry must approve)
+- [x] P15 Tauri wrapper: DROPPED (the app stays a web app)
 
 ## Current state
-Version 0.21.32. VS cards (vsJewels.ts sockets; vsWeapons.ts set/hand pick; vsOffhand.ts, vsOffhandCard.ts off hand); VS fixes (max res, skill levels, ring pick, itemKey; header-first weapon numbers; hidden splits: bases.json splits from RePoE mods), P09, P10 (Build Planner: buildFileLib.ts, planStore.ts, BuildPlanner.tsx, GearNotes.tsx, gearRows.ts, YourBuildsCard.tsx), O5a and O5b (skillDataLib.ts, data/game/skills.json; offence/skillMaths.ts, altView.ts, itemSkillsView.ts; vs build: itemVs*.ts, gear.ts, ItemVsCard.tsx, DefenceVsCard.tsx), P08c to P08e (tree page: app/src/tree), P08a (data/game/tree.json), P08b (tree art: fetch-tree-art.mjs, treeArtLib.ts, tree/*.webp via sharp), P01 to P07, LAUNCH-1 to LAUNCH-2b, BG-1 and BG-2 (data/art), STYLE-1, POLISH-1, D0 to D6 (defence: app/src/defence, packs 1.0.0 and 0.5-ea; DefenceView.tsx, key poe2app.defence), O1a to O4 (app/src/offence, OffenceView.tsx), GH-1 to GH-3b, P28 and P29 done (items, import, game data, prices, release, deploy.yml, update.cmd).
+Version 0.21.33. GN1 gear notes (gearBlocks.ts, worn items); VS cards (vsJewels.ts sockets; vsWeapons.ts set/hand pick; vsOffhand.ts, vsOffhandCard.ts off hand); VS fixes (max res, skill levels, ring pick, itemKey; header-first weapon numbers; hidden splits: bases.json splits from RePoE mods), P09, P10 (Build Planner: buildFileLib.ts, planStore.ts, BuildPlanner.tsx, GearNotes.tsx, gearRows.ts, YourBuildsCard.tsx), O5a and O5b (skillDataLib.ts, data/game/skills.json; offence/skillMaths.ts, altView.ts, itemSkillsView.ts; vs build: itemVs*.ts, gear.ts, ItemVsCard.tsx, DefenceVsCard.tsx), P08 (tree: app/src/tree, data/game/tree.json, fetch-tree-art.mjs), D0 to D6 (app/src/defence, packs 1.0.0 and 0.5-ea), O1a to O4 (app/src/offence), P01 to P07, P28, P29 and the LAUNCH, BG, STYLE, POLISH and GH steps done.

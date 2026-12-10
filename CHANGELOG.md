@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.33] - 2026-12-10
+
+### Changed
+- Build Planner gear notes in the .build file (logic; the card look follows in 0.21.34): each slot's note is now item blocks, one line each: the item in silver with its base in grey, each skill it grants in gold, its supports in grey under it, a blank line between items (GGG's documented colour tags; SLOT_TAGS in gearBlocks.ts switches to plain lines if the game ever shows the tags as text). The eight slots that are not weapons (helmet, body armour, gloves, boots, amulet, belt, both rings) now get the item you wore at import: name, base and two short lines, its defences, then life and resistances (a snapshot, not advice); a worn unique gets its unique name in the file. The plan now holds each item's base and the worn items. AGENTS.md trimmed; P15 Tauri wrapper dropped (the app stays a web app). New: app\src\gearBlocks.ts, gearBlocks.test.ts. Edits: app\src\buildFileLib.ts, gearRows.ts, buildSlots.test.ts, buildFile.test.ts, gearNotes.test.ts, AGENTS.md, CHANGELOG.md.
+
 ## [0.21.32] - 2026-12-10
 
 ### Added

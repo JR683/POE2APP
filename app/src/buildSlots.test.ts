@@ -27,7 +27,7 @@ const character = (): Character => ({
   tree: { version: null, classId: 6, ascendancy: 'Warrior1', nodes: [3, 2, 1], str: [], dex: [], int: [], sockets: [] },
 } as unknown as Character);
 const plan = (): Plan => planFromCharacter(character(), tree).plan!;
-const SM = "<silver>{Sadist's Mercy} grants Harbinger of Madness, supported by Freeze, Execute II, Heft, Brutality III.";
+const SM = "<silver>{Sadist's Mercy} <grey>{(Flanged Mace)}\n<gold>{Harbinger of Madness}\n<grey>{Supports: Freeze, Execute II, Heft, Brutality III}";
 
 describe('P10a rarity, "Also uses:" and notes on the slots that grant skills', () => {
   it('reads the rarity of the item that grants a skill, and leaves it empty for gems and the default attack', () => {
@@ -35,7 +35,7 @@ describe('P10a rarity, "Also uses:" and notes on the slots that grant skills', (
     expect(g.map((x) => [x.name, x.sourceRarity])).toEqual([['Harbinger of Madness', 'UNIQUE'], ['Soaring Midnight', 'UNIQUE'], ['Raise Shield', 'UNIQUE'], ['Fire Wall', 'UNIQUE'], ['Ice Nova', 'RARE'], ['Spark', 'RARE'], ['Mace Strike', null], ['Forge Hammer', null]]);
   });
   it('keeps slot, rarity and supports on each skill the game gives you', () => {
-    expect(plan().left[0]).toEqual({ name: 'Harbinger of Madness', from: "Sadist's Mercy", slot: 'Weapon 1 Swap', rarity: 'UNIQUE', supports: ['Freeze', 'Execute II', 'Heft', 'Brutality III'] });
+    expect(plan().left[0]).toEqual({ name: 'Harbinger of Madness', from: "Sadist's Mercy", slot: 'Weapon 1 Swap', rarity: 'UNIQUE', supports: ['Freeze', 'Execute II', 'Heft', 'Brutality III'], base: 'Flanged Mace' });
     expect(plan().left[6]).toMatchObject({ name: 'Mace Strike', from: 'the game', slot: null, rarity: null });
   });
   it('maps PoB slots to inventory ids: both weapon hands to Weapon1, both swap hands to Weapon2', () => {
@@ -45,26 +45,26 @@ describe('P10a rarity, "Also uses:" and notes on the slots that grant skills', (
   it('writes one entry per inventory id, one line per granted skill, supports after the skill, nothing for default attacks', () => {
     const s = slotNotes(plan());
     expect(s.map((x) => x.inventory_id)).toEqual(['Weapon2', 'Helm1', 'Ring1']);
-    expect(s[0].additional_text).toBe(`${SM}\n<silver>{Nightfall} grants Soaring Midnight.\n<silver>{Nightfall} grants Raise Shield.`);
-    expect(s[2].additional_text).toBe('<silver>{Glass Band} grants Ice Nova, supported by Chill.');
+    expect(s[0].additional_text).toBe(`${SM}\n\n<silver>{Nightfall} <grey>{(Tower Shield)}\n<gold>{Soaring Midnight}\n<gold>{Raise Shield}`);
+    expect(s[2].additional_text).toBe('<silver>{Glass Band} <grey>{(Sapphire Ring)}\n<gold>{Ice Nova}\n<grey>{Supports: Chill}');
     expect(JSON.stringify(s)).not.toContain('Mace Strike');
     expect(JSON.stringify(s)).not.toContain('Odd Ring');
   });
   it('sets unique_name only when exactly one unique item feeds the entry', () => {
     const s = slotNotes(plan());
     expect(s[0]).not.toHaveProperty('unique_name');
-    expect(s[1]).toEqual({ inventory_id: 'Helm1', unique_name: 'Crown of Embers', additional_text: '<silver>{Crown of Embers} grants Fire Wall.' });
+    expect(s[1]).toEqual({ inventory_id: 'Helm1', unique_name: 'Crown of Embers', additional_text: '<silver>{Crown of Embers} <grey>{(Iron Circlet)}\n<gold>{Fire Wall}' });
     expect(s[2]).not.toHaveProperty('unique_name');
     const one: PlanLeft[] = [{ name: 'A', from: 'Nightfall', slot: 'Weapon 1', rarity: 'UNIQUE', supports: [] }, { name: 'B', from: 'Nightfall', slot: 'Weapon 2', rarity: 'unique', supports: [] }];
     const m = slotNotes({ ...plan(), left: one });
-    expect(m).toEqual([{ inventory_id: 'Weapon1', unique_name: 'Nightfall', additional_text: '<silver>{Nightfall} grants A.\n<silver>{Nightfall} grants B.' }]);
+    expect(m).toEqual([{ inventory_id: 'Weapon1', unique_name: 'Nightfall', additional_text: '<silver>{Nightfall}\n<gold>{A}\n<gold>{B}' }]);
     expect(slotNotes({ ...plan(), left: [...one, { name: 'C', from: 'Other', slot: 'Weapon 2', rarity: 'UNIQUE', supports: [] }] })[0]).not.toHaveProperty('unique_name');
   });
   it('keeps each note short: whole lines are dropped, never cut in half', () => {
     const many: PlanLeft[] = Array.from({ length: 30 }, (_, i) => ({ name: `Skill number ${i}`, from: 'Long Item Name', slot: 'Ring 1', rarity: 'RARE', supports: ['Support one', 'Support two'] }));
     const t = slotNotes({ ...plan(), left: many })[0].additional_text;
     expect(t.length).toBeLessThanOrEqual(1000);
-    expect(t.split('\n').every((l) => l.endsWith('.'))).toBe(true);
+    expect(t.endsWith('<grey>{Supports: Support one, Support two}')).toBe(true);
   });
   it('adds a short "Also uses:" line to the description: item skills with their item, default attacks as weapon', () => {
     const p = plan();
@@ -93,7 +93,7 @@ describe('P10a rarity, "Also uses:" and notes on the slots that grant skills', (
     expect(makeBuildFile(back).description).toBe(f.description);
   });
   it('shows a note as plain text: GGG markup tags removed, the words kept', () => {
-    expect(plainNote(SM)).toBe("Sadist's Mercy grants Harbinger of Madness, supported by Freeze, Execute II, Heft, Brutality III.");
+    expect(plainNote(SM)).toBe("Sadist's Mercy (Flanged Mace)\nHarbinger of Madness\nSupports: Freeze, Execute II, Heft, Brutality III");
     expect(plainNote('<m>{<red>{Strength} is low}\n<green>{ok}')).toBe('Strength is low\nok');
     expect(plainNote('a < b } c')).toBe('a < b } c');
   });
