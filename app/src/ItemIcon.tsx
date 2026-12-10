@@ -1,0 +1,43 @@
+// IC1: a small item picture from the app's own saved copy (./icons/items/...), or a placeholder the app draws itself. Never another site.
+// The index is asked for only when this build was made with the icons (a define set by vite.config.ts); otherwise there is no request at all.
+import { useEffect, useState } from 'react';
+import { ICON_DIR, iconSrc, parseIconIndex } from './iconsLib';
+import type { IconIndex } from './iconsLib';
+
+declare const __POE2APP_ICONS__: boolean;
+const ICONS_IN_BUILD = typeof __POE2APP_ICONS__ !== 'undefined' && __POE2APP_ICONS__;
+
+let loading: Promise<IconIndex | null> | null = null;
+
+// The index of saved icons, read once per visit from this site. Missing, or a build without icons, gives null.
+export function loadIconIndex(fetchFn: typeof fetch = fetch, enabled: boolean = ICONS_IN_BUILD): Promise<IconIndex | null> {
+  if (!enabled) return Promise.resolve(null);
+  if (!loading) {
+    loading = fetchFn(`./${ICON_DIR}/index.json`)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((t) => (t ? parseIconIndex(t) : null))
+      .catch(() => null);
+  }
+  return loading;
+}
+
+export function useIconIndex(): IconIndex | null {
+  const [index, setIndex] = useState<IconIndex | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadIconIndex().then((i) => {
+      if (live) setIndex(i);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return index;
+}
+
+export default function ItemIcon({ name, index, size = 'sm' }: { name: string; index: IconIndex | null; size?: 'sm' | 'md' }) {
+  const [broken, setBroken] = useState(false);
+  const src = iconSrc(index, name);
+  if (!src || broken) return <span className={`item-ico item-ico-${size} item-ico-none`} aria-hidden="true">{(name.trim().charAt(0) || '?').toUpperCase()}</span>;
+  return <img className={`item-ico item-ico-${size}`} src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />;
+}

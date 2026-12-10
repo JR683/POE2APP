@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.35] - 2026-12-10
+
+### Added
+- Item icons, saved once, for Jerry's own PC only (approved mockup P12-markets-row-icon-desktop.png). With --icons, fetch-data.mjs downloads each new icon once from the address poe.ninja gives for it (GGG's picture server), saves it as a small WebP in data\icons\items with an add-only index of name to file, and skips icons it already has; a failed icon is only a warning; Without --icons, and on any CI machine (GITHUB_ACTIONS or CI set) even with --icons, it downloads no icons. The folder is kept out of git like the prices. The deploy workflow is unchanged: the hourly deploy never fetches or ships icons. A local build copies the saved icons into the build only outside CI; a CI build leaves them out even if the folder exists. The app only loads ./icons/items/... from its own site, and only in a build made with icons; otherwise (and for rares, plain bases and items poe.ninja has no picture for) it draws a lettered placeholder and asks for nothing. Icons show next to each item title on the Build Planner's gear notes card and in the Markets name cell. To see the icons locally, in PowerShell: Set-Location D:\PROJECTS\POE2APP\app; $env:POE2APP_CONTACT = 'https://github.com/JR683/POE2APP'; node scripts\fetch-data.mjs --icons --force; npm.cmd run build; npm.cmd run preview; then open http://localhost:4173/ (or use npm.cmd run dev instead of build and preview, and open http://localhost:5173/). The public site stays without icons. New: app\src\iconsLib.ts, ItemIcon.tsx, iconsLib.test.ts, nodeFs.d.ts. Edits: app\scripts\fetch-data.mjs, app\vite.config.ts, app\vite-plugin-release.ts, .gitignore, app\src\GearNotes.tsx, MarketView.tsx, styles.css, AGENTS.md, CHANGELOG.md.
+
 ## [0.21.34] - 2026-12-10
 
 ### Changed

@@ -3,6 +3,8 @@ import PriceStatus from './PriceStatus';
 import { GROUPS, autoUnit, changeLabel, filterSort, formatAmount, formatCount, groupFor, loadPriceFile, lowSupport, priceIn, sparkPath, unitLabel, unitsOf } from './marketLib';
 import type { SortKey, Unit } from './marketLib';
 import { priceFetch } from './priceSource';
+import ItemIcon, { useIconIndex } from './ItemIcon';
+import type { IconIndex } from './iconsLib';
 import SyncBar, { usePricesVersion } from './PriceSync';
 import { loadPriceIndex } from './pricesLib';
 import type { PriceFile, PriceIndex, PriceLine } from './pricesLib';
@@ -16,9 +18,10 @@ interface TableProps {
   units: Unit[];
   unitId: string;
   names: PriceLine[];
+  icons?: IconIndex | null;
 }
 
-export function MarketTable({ lines, kind, units, unitId, names }: TableProps) {
+export function MarketTable({ lines, kind, units, unitId, names, icons = null }: TableProps) {
   return (
     <div className="table-wrap">
       <table className="market-table">
@@ -38,8 +41,8 @@ export function MarketTable({ lines, kind, units, unitId, names }: TableProps) {
             return (
               <tr key={`${l.id}-${l.variant}`}>
                 <td>
-                  {l.name}
-                  {l.baseType || l.variant ? <small>{[l.baseType, l.variant].filter(Boolean).join(', ')}</small> : null}
+                  <span className="mk-name"><ItemIcon name={l.name} index={icons} /><span>{l.name}
+                  {l.baseType || l.variant ? <small>{[l.baseType, l.variant].filter(Boolean).join(', ')}</small> : null}</span></span>
                 </td>
                 <td className="num">{unit ? `${formatAmount(priceIn(l.value, unit))} ${unitLabel(unit.id, names)}` : formatAmount(l.value)}</td>
                 <td>
@@ -71,6 +74,7 @@ export default function MarketView() {
   const [sort, setSort] = useState<SortKey>('value');
   const [limit, setLimit] = useState(PAGE);
   const version = usePricesVersion();
+  const icons = useIconIndex();
 
   useEffect(() => {
     let alive = true;
@@ -134,7 +138,7 @@ export default function MarketView() {
           </div>
           {loaded.length === 0 ? <p>Loading prices...</p> : null}
           {loaded.length > 0 && rows.length === 0 ? <p>Nothing matches that search.</p> : null}
-          {rows.length > 0 ? <MarketTable lines={rows.slice(0, limit)} kind={kind} units={units} unitId={unitId} names={names} /> : null}
+          {rows.length > 0 ? <MarketTable lines={rows.slice(0, limit)} kind={kind} units={units} unitId={unitId} names={names} icons={icons} /> : null}
           {rows.length > limit ? <button className="tab" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, rows.length - limit)} more</button> : null}
           <p className="note">Prices: <a href="https://poe.ninja" target="_blank" rel="noreferrer">poe.ninja</a> {"(https://poe.ninja)"}. They are estimates. Lists are built from the saved price files, so new items appear after the next hourly update.</p>
         </>

@@ -5,12 +5,16 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { explainLeaguePick, thinFields } from '../src/pricesLib.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { ICON_DIR, iconRefs, iconsAllowed, mergeIconIndex, parseIconIndex } from '../src/iconsLib.ts';
 import { EXCHANGE_TYPES, ITEM_TYPES, exchangeUrl, fileNameFor, isDue, itemUrl, leaguesUrl, normalizeExchange, normalizeItems, parseLeagues, parsePriceIndex, pickLeague } from '../src/pricesLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = join(appDir, '..', 'data', 'prices');
 const args = process.argv.slice(2);
 const DELAY_MS = 1500;
+const ICON_DELAY_MS = 150;
+const ICON_MAX = 1000; // new icons per run at most
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const readText = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 
@@ -41,8 +45,16 @@ const userAgent = `poe2app/${pkg.version} (contact: ${contact})`;
 mkdirSync(dataDir, { recursive: true });
 const indexPath = join(dataDir, 'index.json');
 const etagPath = join(dataDir, 'etags.json');
+// IC1: icons only when Jerry asks for them with --icons, and only on his own PC: off on CI even with --icons.
+const wantIcons = args.includes('--icons') && iconsAllowed(process.env);
+if (args.includes('--icons') && !wantIcons) console.log('fetch-data: --icons is ignored on CI: icons are for the local personal build only');
+const iconDir = join(appDir, '..', 'data', ...ICON_DIR.split('/'));
+const iconIndexPath = join(iconDir, 'index.json');
+// With --icons and no saved icons yet, every list is asked for in full (no ETag) so its icons can be read once.
+const iconsKnown = Object.keys(parseIconIndex(readText(iconIndexPath)).files).length > 0;
+const refs = new Map();
 const previous = parsePriceIndex(readText(indexPath));
-if (!args.includes('--force') && !isDue(previous, Date.now())) {
+if (!wantIcons && !args.includes('--force') && !isDue(previous, Date.now())) {
   console.log('fetch-data: prices are less than 55 minutes old, nothing to do (use --force to override)');
   process.exit(0);
 }
@@ -84,7 +96,7 @@ for (const job of makeJobs(league)) {
   }
   await sleep(DELAY_MS);
   try {
-    const res = await get(job.url, sameLeague && existsSync(path) ? etags[file] : undefined);
+    const res = await get(job.url, sameLeague && existsSync(path) && (!wantIcons || iconsKnown) ? etags[file] : undefined);
     if (res.status === 304 && !(before && before.count > 0 && existsSync(path))) {
       delete etags[file];
       throw new Error('unchanged, but there is no saved copy with prices');
@@ -99,6 +111,7 @@ for (const job of makeJobs(league)) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const meta = { league, type: job.type, fetchedAt };
     const raw = await res.json();
+    if (wantIcons) for (const r of iconRefs(raw)) refs.set(r.name, r.url);
     const data = job.kind === 'exchange' ? normalizeExchange(raw, meta) : normalizeItems(raw, meta);
     if (data.lines.length === 0) throw new Error('poe.ninja returned an empty list');
     writeFileSync(path, JSON.stringify(data));
@@ -113,6 +126,47 @@ for (const job of makeJobs(league)) {
       errors.push(`${file}: kept the previous copy after an error`);
     }
     errors.push(`${file}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+// IC1: only with --icons, and never on a CI machine (GITHUB_ACTIONS or CI set), each new icon is downloaded once from GGG's picture server
+// (the address poe.ninja gives), saved as WebP and added to the index. Icons already saved are skipped and names are never removed.
+// An icon that fails is only a warning: it never stops the price update.
+async function saveIcons() {
+  mkdirSync(iconDir, { recursive: true });
+  const add = {};
+  let saved = 0;
+  let failed = 0;
+  let sharp = null;
+  for (const [name, url] of refs) {
+    const file = createHash('sha1').update(url).digest('hex').slice(0, 16) + '.webp';
+    if (!existsSync(join(iconDir, file))) {
+      if (saved + failed >= ICON_MAX) continue;
+      try {
+        sharp ??= (await import('sharp')).default;
+        await sleep(ICON_DELAY_MS);
+        const res = await fetch(url, { headers: { 'User-Agent': userAgent } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const png = Buffer.from(await res.arrayBuffer());
+        writeFileSync(join(iconDir, file), await sharp(png).resize({ width: 96, height: 96, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer());
+        saved++;
+      } catch (err) {
+        failed++;
+        console.error(`fetch-data: icon for ${name} not saved (${err instanceof Error ? err.message : String(err)})`);
+        continue;
+      }
+    }
+    add[name] = file;
+  }
+  const next = mergeIconIndex(parseIconIndex(readText(iconIndexPath)), add);
+  writeFileSync(iconIndexPath, JSON.stringify(next) + '\n');
+  console.log(`fetch-data: icons: ${saved} new, ${Object.keys(next.files).length} known, ${failed} failed`);
+}
+if (wantIcons) {
+  try {
+    await saveIcons();
+  } catch (err) {
+    console.error(`fetch-data: icons skipped (${err instanceof Error ? err.message : String(err)})`);
   }
 }
 
