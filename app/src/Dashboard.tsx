@@ -5,6 +5,7 @@ import StaleHint, { StaleChip } from './StaleHint';
 import { statValue } from './pobImport';
 import type { Character } from './pobImport';
 import BuildBanner from './BuildBanner';
+import { DefenceCard } from './DefenceView';
 
 function Card({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
   return (
@@ -71,6 +72,7 @@ export default function Dashboard({ onNavigate, character = null }: { onNavigate
         </Card>
       </div>
 
+      <DefenceCard character={character} onNavigate={onNavigate} />
       <div className="dash-grid">
         <div className="dash-col">
           <Card title="Character Overview" className="tall">

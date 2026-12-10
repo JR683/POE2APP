@@ -63,7 +63,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [x] D1 Defence hit core
 - [x] D2 Defence pools, avoidance, damage over time and max hit
 - [x] D3a Defence pack loader, monster accuracy and view model
-- [ ] D3b Defence tab, option A (done: helpers, styles, cards; next: D3b3 tab and Dashboard card)
+- [x] D3b Defence tab and Dashboard Defence check, option A
 - [ ] P08 Passive tree viewer
 - [ ] P09 Build planner and .build export
 - [ ] P10 Item versus build
@@ -74,4 +74,4 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] P15 Tauri wrapper (optional, Jerry must approve)
 
 ## Current state
-Version 0.18.1. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds: pictures in data/art, settings key poe2app.background), STYLE-1 (PoE2 look in CSS, fonts in data/fonts), POLISH-1 (Build Health labels on one line), D0 (defence foundations, no UI: app/src/defence, PoB defence stats, test builds in app/src/defence/__fixtures__, rule packs 1.0.0 and 0.5-ea), D1 (hit core: app/src/defence/pipeline.ts and profile.ts), D2 (pools, max hit, avoidance, damage over time: pools.ts, avoidance.ts, ailments.ts), D3a (pack loader, monster accuracy, view model: packLoader.ts, accuracy.ts, view.ts), D3b (Defence helpers defenceUi.ts, key poe2app.defence; .def styles; cards DefenceParts.tsx), GH-2, GH-3a, GH-3b, P28 and P29 done: item price and keep or sell hints, last item on the dashboard; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done. PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.
+Version 0.18.2. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds: pictures in data/art, settings key poe2app.background), STYLE-1 (PoE2 look in CSS, fonts in data/fonts), POLISH-1 (Build Health labels on one line), D0 (defence foundations, no UI: app/src/defence, PoB defence stats, test builds in app/src/defence/__fixtures__, rule packs 1.0.0 and 0.5-ea), D1 (hit core: app/src/defence/pipeline.ts and profile.ts), D2 (pools, max hit, avoidance, damage over time: pools.ts, avoidance.ts, ailments.ts), D3a (pack loader, monster accuracy, view model: packLoader.ts, accuracy.ts, view.ts), D3b (Defence tab: DefenceView.tsx, DefenceParts.tsx, defenceUi.ts, key poe2app.defence; Dashboard Defence check), GH-2, GH-3a, GH-3b, P28 and P29 done: item price and keep or sell hints, last item on the dashboard; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done. PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.

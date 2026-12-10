@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { STAT_LABELS, importPobCode } from './pobImport';
 import type { Character } from './pobImport';
 import BuildBanner from './BuildBanner';
+import DefenceView from './DefenceView';
+import { loadDefence, saveDefence } from './defenceUi';
+import type { DefenceSettings } from './defenceUi';
 
 interface Props {
   character: Character | null;
@@ -13,6 +16,17 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [tab, setTab] = useState<DefenceSettings['tab']>(() => loadDefence().tab);
+  const pick = (t: DefenceSettings['tab']) => {
+    setTab(t);
+    saveDefence({ ...loadDefence(), tab: t });
+  };
+  const strip = (
+    <div className="subtabs" role="tablist" aria-label="Character pages">
+      <button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'on' : undefined} onClick={() => pick('stats')}>Stats &amp; import</button>
+      <button type="button" role="tab" aria-selected={tab === 'defence'} className={tab === 'defence' ? 'on' : undefined} onClick={() => pick('defence')}>Defence</button>
+    </div>
+  );
 
   async function run() {
     setBusy(true);
@@ -28,9 +42,19 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
     }
   }
 
+  if (tab === 'defence') {
+    return (
+      <div className="dash">
+        <BuildBanner character={character} />
+        {strip}
+        <DefenceView character={character} />
+      </div>
+    );
+  }
   return (
     <div className="dash">
       <BuildBanner character={character} />
+      {strip}
       <section className="card char-import">
         <h3>Import your character</h3>
         <p>

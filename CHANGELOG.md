@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-09
+
+### Added
+- Defence tab on the Character page (next to Stats & import): pick the rules (1.0 or 0.5 early access), the hit type and size, and the monster level (1 to 85, starts at your level; its accuracy comes from Path of Building's table) or type an accuracy to override it. Shows the biggest hit you survive per type next to Path of Building's, pools, Armour, resistances, evade, deflect and block, Bleed, Poison and Ignite, and every layer of one hit, each with how sure it is.
+- Defence check card on the Dashboard: the biggest hit of each type you survive, the weakest marked, and a button to the Defence tab.
+
 ## [0.18.1] - 2026-12-09
 
 ### Added
