@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.2] - 2026-12-10
+
+### Added
+- Weapon bases in the game data, not on screen yet: the game data import now keeps each weapon's base numbers (physical damage range, attack time, critical chance, range) for the DPS engine. The site's copy refreshes by itself every hour; to refresh your own copy, run node scripts\fetch-game-data.mjs in the app folder. A weapon name that two bases share with different numbers is left out, never guessed.
+
 ## [0.21.1] - 2026-12-10
 
 ### Added

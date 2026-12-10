@@ -65,7 +65,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [x] D3a/D3b Defence view model, Defence tab, Dashboard card
 - [x] D5 item mods (passive tree not read)
 - [x] D6 recovery over time
-- [ ] O DPS engine (O1a, O1b done)
+- [ ] O DPS engine (O1a to O2 done)
 - [ ] P08 Passive tree viewer
 - [ ] P09 Build planner and .build export
 - [ ] P10 Item versus build
@@ -76,4 +76,4 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [ ] P15 Tauri wrapper (optional, Jerry must approve)
 
 ## Current state
-Version 0.21.1. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds, data/art), STYLE-1 (PoE2 look), POLISH-1, D0 (defence foundations: app/src/defence, packs 1.0.0 and 0.5-ea), D1 (hit core: app/src/defence/pipeline.ts and profile.ts), D2 (pools, max hit, avoidance, damage over time: pools.ts, avoidance.ts, ailments.ts), D3a (packLoader.ts, accuracy.ts, view.ts), D3b (Defence tab: DefenceView.tsx, defenceUi.ts, key poe2app.defence; Dashboard Defence check), D5 (item mods: mods.ts, Character.defenceMods), D6 (recovery.ts, DefenceRecovery.tsx), O1a (offence/skills.ts: skill groups, weapon lines), O1b (offence/weapon.ts: weapon damage, speed, crit; weapon.* rules), GH-2, GH-3a, GH-3b, P28 and P29 done: item hints; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done. PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.
+Version 0.21.2. P01 to P07, LAUNCH-1, LAUNCH-2a, LAUNCH-2b, BG-1 (art backgrounds, data/art), STYLE-1 (PoE2 look), POLISH-1, D0 (defence foundations: app/src/defence, packs 1.0.0 and 0.5-ea), D1 (hit core: pipeline.ts, profile.ts), D2 (pools.ts, avoidance.ts, ailments.ts), D3a (packLoader.ts, accuracy.ts, view.ts), D3b (Defence tab: DefenceView.tsx, defenceUi.ts, key poe2app.defence; Dashboard Defence check), D5 (item mods: mods.ts, Character.defenceMods), D6 (recovery.ts, DefenceRecovery.tsx), O1a (offence/skills.ts: skill groups, weapon lines), O1b (offence/weapon.ts: weapon damage, speed, crit; weapon.* rules), O2 (offence/bases.ts: weapon bases from game data), GH-2, GH-3a, GH-3b, P28 and P29 done: item hints; item parser and Item Analyzer page; character import; dashboard theme; game data import (item bases); skeleton, update notice, release script, price pipeline, market tables. GH-1 (repo files, hourly deploy.yml, update.cmd) done. PoE2 1.0 and a new league start 2026-12-11; expect data changes after that.

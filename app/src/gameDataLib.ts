@@ -5,6 +5,9 @@ export const CURRENT_PATCH_URL = 'https://data.exiledata.dev/current.json';
 export const baseItemsUrl = (): string => `${REPOE_BASE}base_items.json`;
 export const exportVersionUrl = (): string => `${REPOE_BASE}exported-version.txt`;
 
+// O2: what the DPS engine needs of a weapon base. critPct is in percent (RePoE gives hundredths of a percent), attackTimeMs is one base attack.
+export interface BaseWeapon { physMin: number; physMax: number; attackTimeMs: number; critPct: number; range: number }
+
 export interface ItemBase {
   id: string;
   name: string;
@@ -16,6 +19,7 @@ export interface ItemBase {
   int: number;
   tags: string[];
   uniqueOnly?: boolean; // exists only on unique items
+  weapon?: BaseWeapon; // weapons only (O2); missing in game data saved before 0.21.2
 }
 
 export interface GameIndex {
@@ -35,6 +39,16 @@ const obj = (x: unknown): Obj => (x !== null && typeof x === 'object' && !Array.
 const str = (x: unknown): string => (typeof x === 'string' ? x : '');
 const int = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
+// A weapon's base numbers (RePoE: damage, attack_time in ms, critical_strike_chance in hundredths of a percent), or nothing for other items.
+function weaponOf(p: Obj): { weapon?: BaseWeapon } {
+  const lo = int(p.physical_damage_min);
+  const hi = int(p.physical_damage_max);
+  const ms = int(p.attack_time);
+  const crit = int(p.critical_strike_chance);
+  if (lo === null || hi === null || ms === null || ms <= 0 || crit === null) return {};
+  return { weapon: { physMin: lo, physMax: hi, attackTimeMs: ms, critPct: Math.round(crit) / 100, range: int(p.range) ?? 0 } };
+}
+
 // Keeps released equipment bases: one entry per id, named, no duplicates.
 export function trimBases(raw: unknown): ItemBase[] {
   const out: ItemBase[] = [];
@@ -46,7 +60,7 @@ export function trimBases(raw: unknown): ItemBase[] {
     out.push({
       id, name, itemClass: str(o.item_class), dropLevel: int(o.drop_level), level: int(req.level),
       str: int(req.strength) ?? 0, dex: int(req.dexterity) ?? 0, int: int(req.intelligence) ?? 0,
-      uniqueOnly: o.release_state === 'unique_only',
+      uniqueOnly: o.release_state === 'unique_only', ...weaponOf(obj(o.properties)),
       tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === 'string' && t !== 'default') : [],
     });
   }

@@ -81,7 +81,7 @@ try {
 const fetchedAt = new Date().toISOString();
 const stamp = { patch: dataPatch, source: 'RePoE PoE2 export', fetchedAt };
 writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, items: bases }));
-const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length }, guard: null, errors };
+const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);
 for (const message of errors) console.error('fetch-game-data: ' + message);
