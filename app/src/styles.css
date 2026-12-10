@@ -458,3 +458,17 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .iv-dash { display: block; margin-top: 6px; }
 .def .iv-skills .iv-under { display: block; color: var(--muted); font-size: 0.8rem; white-space: normal; margin-top: 3px; }
 .plan .gear-desc { margin: 4px 0; font-size: 0.9rem; line-height: 1.5; background: rgba(8,12,28,0.6); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; overflow-wrap: anywhere; }
+.plan .gn-item { margin: 0 0 10px; padding: 2px 0 2px 10px; border-left: 2px solid #3b4470; }
+.plan .gn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 3px; }
+.plan .gn-head b { font-family: 'Cinzel', serif; color: var(--gold); font-size: 0.95rem; font-weight: 600; }
+.plan .gn-base { color: var(--muted); font-size: 0.8rem; }
+.plan .gn-rar { color: #e0a060; border-color: #7a4a1c; font-size: 0.7rem; padding: 0 7px; }
+.plan .gn-line { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+.plan .gn-skill { margin: 4px 0 6px 18px; }
+.plan .gn-sname { display: block; font-size: 0.92rem; }
+.plan .gn-sname::before { content: '\25C6'; color: var(--purple-2); font-size: 0.6rem; margin-right: 7px; vertical-align: 2px; }
+.plan .gn-sups { display: flex; flex-wrap: wrap; gap: 4px 5px; margin: 3px 0 0 18px; padding-left: 16px; position: relative; }
+.plan .gn-sups::before { content: '\2514'; position: absolute; left: 0; top: 0; color: #56608f; }
+.plan .gn-sups .chip { font-size: 0.74rem; padding: 0 8px; color: #cfd5ee; background: rgba(60,70,120,0.28); }
+.plan .gn-none { color: var(--muted); font-size: 0.76rem; }
+@media (max-width: 720px) { .plan .gn-skill { margin-left: 10px; } .plan .gn-sups { margin-left: 8px; } }

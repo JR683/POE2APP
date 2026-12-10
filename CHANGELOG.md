@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.34] - 2026-12-10
+
+### Changed
+- Build Planner, Gear notes in the file card: item blocks (approved mockup P12-gear-mixed-desktop.png). Each item that grants a skill shows its name and base as the title, each skill it grants indented under it, and that skill's support gems as chips on the row below, indented further; the eight other slots show the item you wore at import with its two short lines; "+ add to this note" stays. The saved plan now keeps item bases and worn items. What to do once: press "Start again from my character" on the Build Planner page (import the character again first if it is older than 0.21.22), export the .build file, and hover each slot once in game to check the note looks right (GGG's docs show no picture of the hover). New: app\src\gearCard.test.ts. Edits: app\src\gearRows.ts, GearNotes.tsx, planStore.ts, styles.css, gearNotes.test.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.33] - 2026-12-10
 
 ### Changed

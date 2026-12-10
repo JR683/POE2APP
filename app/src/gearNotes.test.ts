@@ -65,11 +65,11 @@ describe('P10b your own notes on slots', () => {
   it('lists the ten usual slots with the item lines as plain text, and a Flask row only when an item grants a skill there', () => {
     const rows = gearRows(mine());
     expect(rows.map((r) => r.id)).toEqual(['Weapon1', 'Weapon2', 'Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2']);
-    expect(rows[0]).toEqual({ id: 'Weapon1', label: 'Weapon set 1', lines: [], sub: 'no item skill', mine: '' });
+    expect(rows[0]).toEqual({ id: 'Weapon1', label: 'Weapon set 1', blocks: [], worn: false, sub: 'no item skill', mine: '' });
     expect(rows[1].sub).toBe("Sadist's Mercy and Nightfall, one entry; no unique name because two items feed it");
-    expect(rows[1].lines).toEqual(["Sadist's Mercy", 'Harbinger of Madness', 'Supports: Freeze, Heft', '', 'Nightfall', 'Raise Shield']);
+    expect(rows[1].blocks.map((b) => [b.name, b.skills.map((x) => [x.name, x.supports])])).toEqual([['Sadist\'s Mercy', [['Harbinger of Madness', ['Freeze', 'Heft']]]], ['Nightfall', [['Raise Shield', []]]]]);
     expect(rows[1].mine).toBe('Swap to this for bosses.');
-    expect(rows[2]).toMatchObject({ label: 'Helmet', sub: 'unique name in the file: Crown of Embers', lines: ['Crown of Embers', 'Fire Wall'] });
+    expect(rows[2]).toMatchObject({ label: 'Helmet', sub: 'unique name in the file: Crown of Embers', worn: false });
     const f = gearRows({ ...base, left: [...base.left, { name: 'Spark', from: 'Odd Flask', slot: 'Flask 1', rarity: 'MAGIC', supports: [] }] });
     expect(f.map((r) => r.id).slice(-2)).toEqual(['Ring2', 'Flask1']);
     expect(f[10].sub).toBe('Odd Flask');
@@ -77,7 +77,8 @@ describe('P10b your own notes on slots', () => {
   it('shows the card: plain text notes, your notes, the description, an editor when asked, and a hint for a plan made before slots', () => {
     const card = html(renderToStaticMarkup(createElement(GearNotes, { plan: mine(), onChange: () => undefined })));
     expect(card).toContain('Gear notes in the file');
-    expect(card).toContain('Supports: Freeze, Heft');
+    expect(card).toContain('<span class="gn-sname">Harbinger of Madness</span>');
+    expect(card).toContain('<span class="chip">Heft</span>');
     expect(card).toContain('Your note: Need fire res.');
     expect(card).toContain('+ note for this slot');
     expect(renderToStaticMarkup(createElement(GearNotes, { plan: base, onChange: () => undefined }))).toContain('+ add to this note');

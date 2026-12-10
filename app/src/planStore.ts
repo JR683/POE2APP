@@ -1,6 +1,7 @@
 // P09b: keeping the plan in this browser and the small pure pieces behind the Build Planner page. One saved plan (v1). No codes, no links.
 import type { Store } from './pobImport';
-import { NOTE_MAX, SLOT_LABELS, buildFileName, buildFileText, cleanNote } from './buildFileLib';
+import { NOTE_MAX, SLOT_LABELS, WORN_IDS, buildFileName, buildFileText, cleanNote } from './buildFileLib';
+import { WORN_LINE_MAX } from './gearBlocks';
 import type { ImportResult, Plan, PlanPassive } from './buildFileLib';
 
 export const PLAN_KEY = 'poe2app.plan';
@@ -28,14 +29,18 @@ export function cleanPlan(raw: unknown): Plan | null {
   const list = (x: unknown, max: number): Record<string, unknown>[] => arr(x).slice(0, max).map(rec);
   const gear: Record<string, string> = {};
   for (const id of Object.keys(SLOT_LABELS)) if (note(rec(o.gear)[id])) gear[id] = note(rec(o.gear)[id]);
+  const worn = list(o.worn, 16).filter((w) => WORN_IDS.includes(str(w.id, 12)) && str(w.name, 60)).map((w) => ({
+    id: str(w.id, 12), name: str(w.name, 60), base: str(w.base, 60), rarity: str(w.rarity, 12),
+    lines: arr(w.lines).filter((l): l is string => typeof l === 'string').slice(0, 2).map((l) => cleanNote(l).slice(0, WORN_LINE_MAX)),
+  })).filter((w, i, a) => a.findIndex((x) => x.id === w.id) === i);
   return {
-    schema: 1, ...(Object.keys(gear).length ? { gear } : {}), name: str(o.name, 80), description: str(o.description, 400), ascendancy: str(o.ascendancy, 40), patch: str(o.patch, 20) || null, missing: Math.floor(n(o.missing)),
+    schema: 1, ...(Object.keys(gear).length ? { gear } : {}), ...(worn.length ? { worn } : {}), name: str(o.name, 80), description: str(o.description, 400), ascendancy: str(o.ascendancy, 40), patch: str(o.patch, 20) || null, missing: Math.floor(n(o.missing)),
     passives: list(o.passives, MAX_PASSIVES).filter((p) => str(p.id, 80)).map((p) => ({ id: str(p.id, 80), node: n(p.node), name: str(p.name, 80), kind: str(p.kind, 2), auto: note(p.auto), note: note(p.note) })),
     skills: list(o.skills, MAX_SKILLS).filter((s) => str(s.id, 120)).map((s) => ({
       id: str(s.id, 120), name: str(s.name, 60), level: n(s.level), note: note(s.note),
       supports: list(s.supports, MAX_SUPPORTS).filter((x) => str(x.id, 120)).map((x) => ({ id: str(x.id, 120), name: str(x.name, 60), note: note(x.note) })),
     })),
-    left: list(o.left, MAX_SKILLS).filter((x) => str(x.name, 60)).map((x) => ({ name: str(x.name, 60), from: str(x.from, 60), slot: str(x.slot, 40) || null, rarity: str(x.rarity, 12) || null, supports: arr(x.supports).filter((s): s is string => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => s.slice(0, 60)) })),
+    left: list(o.left, MAX_SKILLS).filter((x) => str(x.name, 60)).map((x) => ({ name: str(x.name, 60), from: str(x.from, 60), slot: str(x.slot, 40) || null, rarity: str(x.rarity, 12) || null, ...(str(x.base, 60) ? { base: str(x.base, 60) } : {}), supports: arr(x.supports).filter((s): s is string => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => s.slice(0, 60)) })),
   };
 }
 
