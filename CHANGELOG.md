@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.9] - 2026-12-10
+
+### Added
+- Passive tree drawing, not on screen yet: new app/src/tree/treeDraw.ts draws the tree on a canvas: the app's own bg-05 picture in the centre circle as a centred cover fit, the ornate ring, the connections with your path in gold, GGG's node frames and icons at 1.3 times size (unallocated nodes use GGG's disabled icons), dots when zoomed far out, search and selection rings, and names without overlaps. The pictures load from our own site and are cached until the tree changes. New app/src/tree/TreeMap.tsx is the map: drag to move, wheel or pinch to zoom, click or tap a node to pick it, hover to read it. Phones draw at most 2 pixels per screen pixel. The Passive tree page comes in P08d2.
+
 ## [0.21.8] - 2026-12-10
 
 ### Added
