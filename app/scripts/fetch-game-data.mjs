@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
 import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason } from '../src/gameDataLib.ts';
 
-import { SKILL_COMMITS_URL, SKILL_FILES, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, trimSkills } from '../src/skillDataLib.ts';
+import { SKILL_COMMITS_URL, SKILL_FILES, itemSkillsGuardReason, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, skillsUpToDate, trimSkills } from '../src/skillDataLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = join(appDir, '..', 'data', 'game');
@@ -48,20 +48,20 @@ async function updateSkills() {
     } catch {
       commit = null;
     }
-    if (saved && commit && saved.commit === commit) {
-      console.log('fetch-game-data: skills unchanged, ' + saved.skills.length + ' weapon attack skills');
+    if (skillsUpToDate(saved, commit)) {
+      console.log('fetch-game-data: skills unchanged, ' + saved.skills.length + ' weapon attack skills and ' + (saved.itemSkills ? saved.itemSkills.length : 0) + ' item skills');
       return;
     }
     const texts = [];
     for (const file of SKILL_FILES) texts.push(await getText(skillFileUrl(file)));
     const data = trimSkills(texts, commit);
-    const refused = skillsGuardReason(saved ? saved.skills.length : null, data.skills.length);
+    const refused = skillsGuardReason(saved ? saved.skills.length : null, data.skills.length) ?? itemSkillsGuardReason(saved && saved.itemSkills ? saved.itemSkills.length : null, data.itemSkills ? data.itemSkills.length : 0);
     if (refused) {
       console.error('fetch-game-data: the new skills were not used (' + refused + '); the saved skills were kept');
       return;
     }
     writeFileSync(skillPath, JSON.stringify(data));
-    console.log('fetch-game-data: saved ' + data.skills.length + ' weapon attack skills');
+    console.log('fetch-game-data: saved ' + data.skills.length + ' weapon attack skills and ' + (data.itemSkills ? data.itemSkills.length : 0) + ' item skills');
   } catch (err) {
     console.error('fetch-game-data: skills: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved skills were left as they were)');
   }

@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.19] - 2026-12-10
+
+### Added
+- Game data: the update now also saves the skills that items grant (such as Harbinger of Madness, Soaring Midnight and Raise Shield) from Path of Building 2's skill files, in the same skills.json as a new list. For each it keeps the kind of skill (worked out from its skill types), attack time, multiplier, cooldown and crit chance per level, and the numbers the file gives for damage, conversion and piercing. Nothing is typed by hand and nothing is tied to a patch. An older skills.json still loads and is read again once. The Offence tab will show them in the next step.
+
 ## [0.21.18] - 2026-12-10
 
 ### Added
