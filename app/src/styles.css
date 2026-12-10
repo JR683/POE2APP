@@ -362,6 +362,14 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .def .off-zero { border: 1px solid #8a6a2a; background: rgba(60,45,15,0.35); border-radius: 4px; padding: 10px 12px; margin: 8px 0; font-size: 0.9rem; line-height: 1.45; }
 .def .tiles.off-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
 .def .off-g tr.main td { background: rgba(212,175,90,0.08); }
+.def .off-alt { border: 1px solid #8a6a2a; background: rgba(40,32,14,0.5); border-radius: 4px; padding: 10px 12px; margin: 8px 0; font-size: 0.9rem; line-height: 1.45; }
+.def .off-alt p { margin: 0 0 8px; }
+.def .off-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.def .off-btn { padding: 6px 12px; background: linear-gradient(180deg, #3a2f1a, #1d180f); color: #ffe6a8; border: 1px solid var(--gold); border-radius: 3px; cursor: pointer; font: inherit; }
+.def .off-btn:hover, .def .off-btn:focus-visible { background: linear-gradient(180deg, #4a3d22, #2a2214); outline: none; }
+.def .off-btn.quiet { background: transparent; color: var(--muted); border-color: var(--line); margin-top: 10px; }
+.def .tiles.off-tiles.off-tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 720px) { .def .tiles.off-tiles.off-tiles3 { gap: 6px; } .def .off-tiles3 .tile { padding: 8px 6px; } .def .off-tiles3 .big { font-size: 1.3rem; } }
 .def .off-g td small.off-under { display: none; }
 @media (max-width: 720px) { .def .tiles.off-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .def .off-g .off-sup { display: none; } .def .off-g td small.off-under { display: block; white-space: normal; color: var(--muted); margin-top: 2px; } }
 /* Dashboard Character Overview: a value that does not fit beside its label moves under it, on one line, right-aligned */

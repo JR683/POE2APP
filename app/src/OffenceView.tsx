@@ -1,5 +1,6 @@
 // O4: the Offence tab (option A). Everything on it comes from buildOffenceView in offence/view.ts; nothing is worked out here.
 import { Fragment, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { PackSet } from './defence/packLoader';
 import type { Confidence } from './defence/types';
 import { Maths } from './DefenceParts';
@@ -9,17 +10,21 @@ import { loadGameIndex } from './gameDataLib';
 import type { GameIndex, ItemBase } from './gameDataLib';
 import { loadBases } from './offence/bases';
 import type { Offence } from './offence/skills';
+import { buildAltView } from './offence/altView';
+import type { AltItem, AltView } from './offence/altView';
+import { loadSkills } from './offence/skillMaths';
+import type { SkillData } from './skillDataLib';
 import { buildOffenceView } from './offence/view';
 import type { MainView, SkillRow, WeaponView } from './offence/view';
 
-interface GameData { bases: ItemBase[]; index: GameIndex | null }
+interface GameData { bases: ItemBase[]; index: GameIndex | null; skills?: SkillData | null }
 let gameOnce: Promise<GameData> | null = null;
 // Our own saved game data, once per page load.
 function useGameData(): GameData | null {
   const [g, setG] = useState<GameData | null>(null);
   useEffect(() => {
     let alive = true;
-    gameOnce ??= Promise.all([loadBases(), loadGameIndex()]).then(([bases, index]) => ({ bases, index }));
+    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills()]).then(([bases, index, skills]) => ({ bases, index, skills }));
     gameOnce.then((d) => alive && setG(d));
     return () => {
       alive = false;
@@ -36,7 +41,7 @@ function Lead({ text }: { text: string }) {
   return <><b>{text.slice(0, i + 1)}</b>{m ? <>{m[1]}<b>{m[2]}</b>{m[3]}</> : rest}</>;
 }
 
-function MainCard({ m }: { m: MainView }) {
+function MainCard({ m, offer }: { m: MainView; offer?: ReactNode }) {
   return (
     <section className="card def-card">
       <h3>{m.status === 'no-data' ? 'Main skill' : `Main skill: ${m.name}`} <span className="cf cf-derived" title="Numbers exported by Path of Building">{m.chip}</span></h3>
@@ -46,6 +51,7 @@ function MainCard({ m }: { m: MainView }) {
           {m.tiles.map((t) => <div className="tile" key={t.label}><div className="k">{t.label}</div><div className="big">{t.value}</div><small>{t.sub}</small></div>)}
         </div>
       )}
+      {offer}
       {m.status === 'no-data' ? null : (
         <Maths>
           {m.checks.length ? m.checks.map((c) => (
@@ -102,20 +108,52 @@ function Skills({ rows }: { rows: SkillRow[] }) {
           </table>
         </div>
       ) : <p className="muted">No skills were found in this build.</p>}
-      <p className="def-hint">Only the main skill has numbers in the Path of Building export. Gem data for working out the others is not in the app yet.</p>
+      <p className="def-hint">Only the main skill has numbers in the Path of Building export. When it exported 0, the main skill card offers the weapon attacks above, worked out here from skill and weapon only.</p>
     </section>
   );
 }
 
-interface BodyProps { character: { offence?: Offence } | null; set: PackSet | null; game: GameData | null; packId?: string | null }
+function AltOffer({ alt, onPick }: { alt: AltView; onPick: (name: string) => void }) {
+  if (alt.status === 'none') return null;
+  if (alt.status !== 'offer') return <p className="def-hint">{alt.reason}</p>;
+  return (
+    <div className="off-alt">
+      <p>You can switch to a damaging skill from your build. The app works out its numbers from the game's skill data and your weapon:</p>
+      <div className="off-btns">
+        {alt.items.map((i) => <button type="button" className="off-btn" key={i.name} onClick={() => onPick(i.name)}>{i.name} · {i.tiles[2].value} DPS</button>)}
+      </div>
+    </div>
+  );
+}
+
+function AltCard({ a, onBack }: { a: AltItem; onBack: () => void }) {
+  return (
+    <section className="card def-card">
+      <h3>Skill worked out here: {a.name} <span className="cf cf-unverified" title="Worked out by POE2APP, not exported by Path of Building">{a.chip}</span></h3>
+      <p className="def-hint">{a.sub}</p>
+      <div className="tiles off-tiles off-tiles3">
+        {a.tiles.map((t) => <div className="tile" key={t.label}><div className="k">{t.label}</div><div className="big">{t.value}</div><small>{t.sub}</small></div>)}
+      </div>
+      <p className="def-hint">{a.note} {a.notCounted}</p>
+      <Maths>{a.maths.map((l) => <p key={l}><code>{l}</code></p>)}</Maths>
+      <button type="button" className="off-btn quiet" onClick={onBack}>Back to Path of Building's main skill</button>
+    </section>
+  );
+}
+
+interface BodyProps { character: { offence?: Offence } | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null }
 // Everything the tab shows, from props only, so tests can render it without fetch.
-export function OffenceBody({ character, set, game, packId = null }: BodyProps) {
+export function OffenceBody({ character, set, game, packId = null, initialPick = null }: BodyProps) {
+  const [pick, setPick] = useState<string | null>(initialPick);
   if (!character) return <div className="def"><section className="card def-card"><h3>Offence</h3><p className="muted">Import your character on the Stats &amp; import tab first.</p></section></div>;
   if (!set || !game) return <div className="def"><section className="card def-card"><h3>Offence</h3><p className="muted">Loading the rule packs and game data…</p></section></div>;
-  const v = buildOffenceView(character, game.bases, game.index, pickPack(set, packId)?.pack ?? null);
+  const pack = pickPack(set, packId)?.pack ?? null;
+  const v = buildOffenceView(character, game.bases, game.index, pack);
+  const alt = buildAltView(v.main, character, game.bases, game.index, pack, game.skills ?? null);
+  const chosen = alt.items.find((i) => i.name === pick) ?? null;
   return (
     <div className="def">
-      <div className="def-grid def-a1"><MainCard m={v.main} /><WeaponCard w={v.weapon} /></div>
+      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />
         <section className="card def-card">

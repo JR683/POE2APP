@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.13] - 2026-12-10
+
+### Added
+- Other skills on the Offence tab: when Path of Building exported 0 DPS for the main skill (a triggered skill such as Harbinger of Madness, for example), the main skill card now offers the damaging weapon attacks of your build, such as Forge Hammer. Picking one shows its numbers worked out from the skill data and your weapon: the average hit (the skill's damage multiplier at its gem level times your weapon's hit), uses a second (your attack speed changed by the skill, held back by its cooldown), and DPS, with Show the maths and a button back to Path of Building's main skill. These numbers count the skill and the weapon only, not supports, the passive tree, gear bonuses, critical hits or the enemy, and they are marked Unverified. Run node scripts\fetch-game-data.mjs once to get the skill data.
+
 ## [0.21.12] - 2026-12-10
 
 ### Added
