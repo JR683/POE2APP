@@ -95,6 +95,19 @@ function verdict(hits: DefOption['maxHits'], changed: boolean, pools: DefOption[
   return { tone, label: LABELS[tone], headline, text: parts.join(' ') };
 }
 
+// P11: a base defence move this big (percent of the bigger value, at least 20) is never Better or About the same.
+export const BASE_BIG = 25;
+export const baseMoves = (bases: DefOption['bases']): { label: string; now: number; next: number }[] =>
+  bases.filter((b) => b.label !== 'Runic Ward').map((b) => ({ label: b.label, now: b.now ?? 0, next: b.next ?? 0 }))
+    .filter((b) => Math.abs(b.next - b.now) >= 20 && Math.abs(b.next - b.now) * 100 >= Math.max(b.now, b.next) * BASE_BIG);
+function baseGuard(v: VsVerdict, bases: DefOption['bases']): VsVerdict {
+  const big = baseMoves(bases);
+  if (!big.length) return v;
+  const text = `${v.text} Base ${big.map((b) => `${b.label} ${n0(b.now)} to ${n0(b.next)}`).join(', ')}: not in the numbers above.`;
+  if (v.tone !== 'better' && v.headline !== 'About the same') return { ...v, text };
+  const down = big.some((b) => b.next < b.now);
+  return { tone: 'mixed', label: LABELS.mixed, headline: `Base armour, evasion or energy shield ${down ? 'drops' : 'changes'} a lot`, text };
+}
 export function compareDefence(i: DefenceCompareInput): DefenceCompare {
   const c = i.character;
   const item = i.item;
@@ -110,7 +123,7 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
   if (!pack || !fin(capDefault)) return no('no-rules', 'The rule pack with the defence rules could not be loaded.');
   const name = item.name || base.name;
   const worn = c.gear.filter((g) => (base.itemClass === 'Ring' ? /^Ring \d+$/.test(g.slot) : g.slot === base.itemClass));
-  const nextLines: GearLine[] = item.mods.map((m) => ({ text: m.text, kind: m.kind }));
+  const nextLines: GearLine[] = item.mods.flatMap((m) => m.text.split(' / ').map((t) => ({ text: t, kind: m.kind })));
   const b = sumLines(nextLines.map((l) => l.text)).sums;
   const input = defaultInput(c, pack);
   const run = (d: Record<string, number>, mods: ModLine[] | undefined): DefenceView | null => {
@@ -141,6 +154,7 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
       bases: PROPS.map(([label, game, f]) => ({ label, now: w && fin(w[f]) ? w[f] : null, next: prop(game) })).filter((r) => r.now !== null || r.next !== null),
     });
   }
+  for (const o of options) o.verdict = baseGuard(o.verdict, o.bases);
   const rank = { better: 3, mixed: 2, worse: 1, unknown: 0 };
   const score = (o: DefOption): number => o.maxHits.reduce((s, h) => s + (h.change ?? 0), 0);
   const pick = options.reduce((best, o, n) => (rank[o.verdict.tone] - rank[options[best].verdict.tone] || score(o) - score(options[best])) > 0 ? n : best, 0);

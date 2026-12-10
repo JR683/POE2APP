@@ -50,6 +50,8 @@ export interface ParsedItem {
 }
 
 const MAX_TEXT = 20_000;
+// P11: the game adds this to lines it cannot scale; the line itself still counts.
+const UNSCALABLE = /\s+(?:\u2014|-{1,2})\s+Unscalable Value$/i;
 const NUM = String.raw`-?\d[\d,]*(?:\.\d+)?`;
 const toNum = (s: string): number => Number(s.replace(/,/g, ''));
 const RARITIES: Record<string, ItemRarity> = { normal: 'normal', magic: 'magic', rare: 'rare', unique: 'unique', currency: 'currency', gem: 'gem' };
@@ -95,7 +97,8 @@ function parseMods(lines: string[], into: ItemMod[]): boolean {
   let header: Header | null = null;
   let current: ItemMod | null = null;
   let sawHeader = false;
-  for (const raw of lines) {
+  for (const full of lines) {
+    const raw = full.replace(UNSCALABLE, '');
     if (raw.startsWith('{') && raw.endsWith('}')) {
       header = parseHeader(raw);
       current = null;
@@ -160,6 +163,7 @@ export function parseItem(input: string, bases: ItemBase[] = []): ParsedItem {
     else return false;
     return true;
   };
+  const lastText = sections.map((s) => s.some((l) => !flagOf(l))).lastIndexOf(true);
   sections.forEach((lines, i) => {
     const rest = lines.filter((l) => !flagOf(l));
     if (rest.length === 0) return;
@@ -175,7 +179,7 @@ export function parseItem(input: string, bases: ItemBase[] = []): ParsedItem {
         item.properties.push({ name, value: value.replace(/\s*\(augmented\)$/i, ''), augmented: /\(augmented\)$/i.test(value) });
         if (name === 'Quality') item.quality = toNum(/-?\d[\d,]*(?:\.\d+)?/.exec(value)?.[0] ?? '0');
       }
-    } else if (item.rarity === 'unique' && i === sections.length - 1 && !rest.some((l) => /\d|^\{|\)$/.test(l))) item.flavour.push(...rest);
+    } else if (item.rarity === 'unique' && i === lastText && !rest.some((l) => /\d|^\{|\)$/.test(l))) item.flavour.push(...rest);
     else if (parseMods(rest, item.mods)) item.advanced = true;
   });
   if (rarity === 'rare' || rarity === 'unique') item.baseType = names[1] ?? names[0] ?? null;

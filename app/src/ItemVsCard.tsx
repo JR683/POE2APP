@@ -1,17 +1,34 @@
 // P10h: the Versus your build card under the Item Analyzer result, for a pasted weapon (mockup shots/P10-item-weapon-desktop.png).
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { pickPack } from './DefenceView';
 import type { PackSet } from './defence/packLoader';
 import type { ItemBase } from './gameDataLib';
 import type { ParsedItem } from './itemParser';
 import DefenceVsCard, { RememberVs } from './DefenceVsCard';
-import { compareWeapon } from './itemVsBuild';
+import { compareWeapon, mainUsesWeapon } from './itemVsBuild';
+import { loadSkills } from './offence/skillMaths';
+import type { SkillData } from './skillDataLib';
 import { VERDICT_CLASS, isWeaponItem, sumText, weaponRows, weaponTiles } from './itemVsView';
 import type { Character } from './pobImport';
 
 interface Props { item: ParsedItem; bases: ItemBase[]; character: Character | null; set: PackSet | null; packId?: string | null }
 
 const HINT = 'Not counted, in both numbers: your passive tree, other gear, skill supports and the enemy. Bonded runes need the matching second item. The skill is not part of this number.';
+
+// P11: our own site's skill data, loaded once, tells whether the main skill is a weapon attack.
+let skillsOnce: Promise<SkillData | null> | null = null;
+function useSkillData(on: boolean): SkillData | null {
+  const [data, setData] = useState<SkillData | null>(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    let live = true;
+    skillsOnce ??= loadSkills();
+    void skillsOnce.then((d) => { if (live) setData(d); });
+    return () => { live = false; };
+  }, [on]);
+  return data;
+}
 
 function Shell({ children }: { children: ReactNode }) {
   return (
@@ -25,10 +42,11 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 export default function ItemVsCard({ item, bases, character, set, packId = null }: Props) {
+  const skills = useSkillData(!!character);
   if (!isWeaponItem(item, bases)) return <DefenceVsCard item={item} bases={bases} character={character} set={set} packId={packId} />;
   if (!character) return <Shell><p className="muted">Import your character on the Stats &amp; import tab to compare this weapon with yours.</p></Shell>;
   if (!set) return <Shell><p className="muted">Loading the rule packs...</p></Shell>;
-  const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null });
+  const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null, weaponSkill: mainUsesWeapon(character.offence, skills) });
   const v = c.verdict;
   const chip = <span className={`verdict ${VERDICT_CLASS[v.tone]}`}>{v.headline}</span>;
   const w = character.offence ? character.offence.weapon : null;

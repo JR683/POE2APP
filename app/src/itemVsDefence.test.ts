@@ -39,7 +39,7 @@ describe('P10g defence compare', () => {
     expect([o.pools.life, o.pools.energyShield, o.pools.mana]).toEqual([[1889, 1985], [1339, 1339], [890, 805]]);
     expect(o.bases).toEqual([{ label: 'Armour', now: 173, next: 391 }, { label: 'Energy Shield', now: 52, next: 36 }, { label: 'Runic Ward', now: 41, next: null }]);
     expect(r.verdict).toEqual({ tone: 'worse', label: 'Worse for your build', headline: 'Your weakest spot gets weaker',
-      text: 'Biggest hit you survive drops: Lightning 33%, Chaos 24%. Biggest hit you survive rises: Fire 32%. Weakest damage type: Chaos 4,619 before, Chaos 3,498 after. Life goes up by 96. Mana goes down by 85.' });
+      text: 'Biggest hit you survive drops: Lightning 33%, Chaos 24%. Biggest hit you survive rises: Fire 32%. Weakest damage type: Chaos 4,619 before, Chaos 3,498 after. Life goes up by 96. Mana goes down by 85. Base Armour 173 to 391: not in the numbers above.' });
   });
   it('lists the lines lost, gained, changed and the same, with the reason a line is not counted', () => {
     const l = cmp(BOOTS).options[0].lines.map((x) => [x.state, x.line, x.note]);

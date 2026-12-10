@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.26] - 2026-12-10
+
+### Fixed
+- Versus your build card fixes. A pasted weapon's damage, speed and crit now come from its own header lines, the game's final numbers: Frostbreath showed 368 damage a second because its hidden cold base damage was missed, and now reads 305. Show the maths says whether the header or the mod lines were used. Two-line mods count as two lines on both cards, Unscalable Value lines count, and flavour text before Corrupted is not read as mods. A main skill that is a known non-attack item skill (Harbinger of Madness) gets a weapon-damage-may-not-matter verdict. The defence card shows the item's base Armour, Evasion and Energy Shield, and a big drop is never called Better or About the same. Nothing new is fetched. New: app\src\itemHeader.test.ts. Edits: app\src\itemParser.ts, itemVsBuild.ts, itemVsDefence.ts, itemVsDefence.test.ts, ItemVsCard.tsx, DefenceVsCard.tsx, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.25] - 2026-12-10
 
 ### Added

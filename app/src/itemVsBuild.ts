@@ -8,6 +8,7 @@ import { weaponBaseOf } from './offence/bases';
 import type { Offence } from './offence/skills';
 import { WEAPON_DMG, weaponStats } from './offence/weapon';
 import type { WeaponStats } from './offence/weapon';
+import type { SkillData } from './skillDataLib';
 
 export type VsKind = 'ok' | 'no-character' | 'no-weapon' | 'no-game-data' | 'old-game-data' | 'unknown-base' | 'not-a-weapon' | 'no-rules';
 export type VsTone = 'better' | 'mixed' | 'worse' | 'unknown';
@@ -24,9 +25,9 @@ export interface WeaponCompare {
   kind: VsKind; reason: string | null; now: WeaponSide | null; next: WeaponSide | null;
   change: { total: number | null; physical: number | null; elemental: number | null; attackRate: number | null; critChance: number | null };
   skills: VsSkill[]; mainSkill: string | null; mainLost: boolean; lines: VsLine[]; stats: SumChange[];
-  handNote: string | null; offhandLost: boolean; verdict: VsVerdict; maths: string[];
+  handNote: string | null; offhandLost: boolean; verdict: VsVerdict; maths: string[]; source: 'header' | 'lines' | null;
 }
-export interface WeaponCompareInput { offence: Offence | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null; patch?: string }
+export interface WeaponCompareInput { offence: Offence | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null; patch?: string; weaponSkill?: boolean | null }
 
 const LABELS: Record<VsTone, string> = { better: 'Better for your build', mixed: 'Mixed', worse: 'Worse for your build', unknown: "Can't tell" };
 const NONE = { total: null, physical: null, elemental: null, attackRate: null, critChance: null };
@@ -38,7 +39,7 @@ const grants = (lines: string[]): { name: string; level: number | null }[] =>
   lines.map((l) => GRANT.exec(norm(l))).filter((m): m is RegExpExecArray => !!m).map((m) => ({ name: m[2].trim(), level: m[1] ? Number(m[1]) : null }));
 
 const unknown = (kind: VsKind, reason: string): WeaponCompare => ({
-  kind, reason, now: null, next: null, change: NONE, skills: [], mainSkill: null, mainLost: false, lines: [], stats: [], handNote: null, offhandLost: false, maths: [],
+  kind, reason, now: null, next: null, change: NONE, source: null, skills: [], mainSkill: null, mainLost: false, lines: [], stats: [], handNote: null, offhandLost: false, maths: [],
   verdict: { tone: 'unknown', label: LABELS.unknown, headline: "Can't tell", text: reason },
 });
 
@@ -81,6 +82,48 @@ function verdict(c: number | null, main: string | null, weapon: string, others: 
   return { tone, label: LABELS[tone], headline: c === null ? "Can't tell" : headline, text: parts.join(' ') };
 }
 
+// P11: a pasted weapon's header lines are the game's final numbers (hidden base damage too). Null when there are none.
+export interface WeaponHeader { ranges: { type: string; min: number; max: number }[]; attackRate: number; critChance: number; physicalDps: number; elementalDps: number; totalDps: number }
+const HEAD_TYPES = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos', 'Elemental'];
+const first = (v: string | undefined): number => Number(/\d+(?:\.\d+)?/.exec(v ?? '')?.[0] ?? NaN);
+export function weaponHeader(item: ParsedItem): WeaponHeader | null {
+  const prop = (n: string): string | undefined => item.properties.find((p) => p.name.toLowerCase() === n.toLowerCase())?.value;
+  const aps = first(prop('Attacks per Second'));
+  const crit = first(prop('Critical Hit Chance'));
+  const ranges: WeaponHeader['ranges'] = [];
+  for (const t of HEAD_TYPES) {
+    for (const m of (prop(`${t} Damage`) ?? '').matchAll(/(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)(?:\s*\((\w+)\))?/g)) {
+      const tag = (m[3] ?? '').toLowerCase();
+      ranges.push({ type: t !== 'Elemental' ? t.toLowerCase() : ['fire', 'cold', 'lightning'].includes(tag) ? tag : 'elemental', min: Number(m[1]), max: Number(m[2]) });
+    }
+  }
+  if (!(aps > 0) || ranges.length === 0) return null;
+  const dps = (f: (type: string) => boolean): number => ranges.filter((r) => f(r.type)).reduce((s, r) => s + ((r.min + r.max) / 2) * aps, 0);
+  const physicalDps = dps((t) => t === 'physical');
+  const totalDps = dps(() => true);
+  return { ranges, attackRate: aps, critChance: crit >= 0 ? crit : 0, physicalDps, elementalDps: totalDps - physicalDps - dps((t) => t === 'chaos'), totalDps };
+}
+const headSide = (name: string, base: string, twoHanded: boolean, h: WeaponHeader): WeaponSide => ({
+  name, base, twoHanded, totalDps: h.totalDps, physicalDps: h.physicalDps, elementalDps: h.elementalDps, attackRate: h.attackRate, critChance: h.critChance, ranges: h.ranges,
+});
+// Stand-in base: finds the mod lines the header already holds.
+const NO_BASE = { physMin: 0, physMax: 0, attackTimeMs: 1000, critPct: 0 };
+
+// P11: true for a weapon attack, false for a non-attack item skill (Harbinger of Madness), null when unknown.
+export function mainUsesWeapon(o: Offence | null | undefined, data: SkillData | null | undefined): boolean | null {
+  const g = o ? o.groups[o.main - 1] : undefined;
+  if (!g || !data) return null;
+  if (data.skills.some((s) => s.name === g.name)) return true;
+  const it = (data.itemSkills ?? []).find((s) => s.name === g.name);
+  return it ? (it.kind === 'attack' ? null : false) : null;
+}
+function skillGuard(v: VsVerdict, main: string | null, lost: boolean): VsVerdict {
+  if (!main || v.tone === 'unknown') return v;
+  const text = `${main} is not one of the weapon attacks the app knows, so weapon damage may not change it. ${v.text}`;
+  return lost
+    ? { tone: 'worse', label: LABELS.worse, headline: 'You lose your main skill', text }
+    : { tone: 'unknown', label: LABELS.unknown, headline: 'Weapon damage may not matter for your main skill', text };
+}
 export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   const o = i.offence;
   const w = o ? o.weapon : null;
@@ -95,16 +138,17 @@ export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   if (nowRows.length === 0) return unknown('unknown-base', `The game data has no base called ${w.base}, so your own weapon cannot be worked out.`);
   const nowBase = weaponBaseOf(i.bases, w.base);
   const nextBase = weaponBaseOf(i.bases, item.baseType as string);
-  if (!nowBase || !nextBase) return unknown('old-game-data', 'The saved game data has no clear weapon numbers for one of the two bases.');
-  const nextLines = [...item.mods.map((m) => m.text), ...item.grantedSkills.map((g) => `Grants Skill: ${g}`)];
+  const hb = weaponHeader(i.item);
+  if (!nowBase || (!nextBase && !hb)) return unknown('old-game-data', 'The saved game data has no clear weapon numbers for one of the two bases.');
+  const nextLines = [...item.mods.flatMap((m) => m.text.split(' / ')), ...item.grantedSkills.map((g) => `Grants Skill: ${g}`)];
   const a = i.pack ? weaponStats({ quality: w.quality, lines: w.lines }, nowBase, i.pack, i.patch) : null;
-  const b = i.pack ? weaponStats({ quality: item.quality ?? 0, lines: nextLines }, nextBase, i.pack, i.patch) : null;
+  const b = i.pack ? weaponStats({ quality: item.quality ?? 0, lines: nextLines }, nextBase ?? NO_BASE, i.pack, i.patch) : null;
   if (!a || !b) return unknown('no-rules', 'The rule pack with the weapon rules could not be loaded.');
 
   const twoNow = nowRows[0].tags.includes('twohand');
   const twoNext = nextRows[0].tags.includes('twohand');
   const now = side(w.name, w.base, twoNow, a);
-  const next = side(item.name || (item.baseType as string), item.baseType as string, twoNext, b);
+  const next = hb ? headSide(item.name || (item.baseType as string), item.baseType as string, twoNext, hb) : side(item.name || (item.baseType as string), item.baseType as string, twoNext, b);
   const group = o.groups[o.main - 1];
   const mainName = group && group.enabled ? group.name : null;
   const gained = grants(nextLines);
@@ -126,7 +170,8 @@ export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   return {
     kind: 'ok', reason: null, now, next, change, skills, mainSkill: mainName, mainLost, handNote, offhandLost,
     lines: lineList(w.lines, nextLines, a, b), stats: sumChanges(sumLines(w.lines).sums, sumLines(nextLines).sums),
-    verdict: verdict(change.total, mainLost ? mainName : null, w.name, lost.map((s) => s.name), offhandLost ? o.offhand!.name : null),
-    maths: [line(now, a.used.length), line(next, b.used.length)],
+    verdict: skillGuard(verdict(change.total, mainLost ? mainName : null, w.name, lost.map((s) => s.name), offhandLost ? o.offhand!.name : null), i.weaponSkill === false ? mainName : null, mainLost || offhandLost),
+    maths: [line(now, a.used.length), `${line(next, b.used.length)}, ${hb ? "read from the item's own header (final numbers: quality, runes and hidden base damage included)" : 'worked out from its mod lines and the base (no damage header in the pasted text)'}`],
+    source: hb ? 'header' : 'lines',
   };
 }
