@@ -21,6 +21,7 @@ export interface ItemBase {
   tags: string[];
   uniqueOnly?: boolean; // exists only on unique items
   weapon?: BaseWeapon; // weapons only (O2); missing in game data saved before 0.21.2
+  block?: number; // VS2: shields and bucklers only, base block chance in percent; missing in game data saved before 0.21.30
 }
 
 export interface GameIndex {
@@ -48,6 +49,12 @@ function weaponOf(p: Obj): { weapon?: BaseWeapon } {
   const crit = int(p.critical_strike_chance);
   if (lo === null || hi === null || ms === null || ms <= 0 || crit === null) return {};
   return { weapon: { physMin: lo, physMax: hi, attackTimeMs: ms, critPct: Math.round(crit) / 100, range: int(p.range) ?? 0 } };
+}
+
+// VS2: a shield's or buckler's base block chance (RePoE: block, in percent), or nothing for other items.
+function baseBlock(p: Obj): { block?: number } {
+  const b = int(p.block);
+  return b !== null && b > 0 ? { block: b } : {};
 }
 
 // P11b: some weapon bases deal part of their base damage as fire, cold, lightning or chaos through a hidden implicit (Frostbreath's
@@ -106,7 +113,7 @@ export function trimBases(raw: unknown, splits: Splits = {}): ItemBase[] {
     out.push({
       id, name, itemClass: str(o.item_class), dropLevel: int(o.drop_level), level: int(req.level),
       str: int(req.strength) ?? 0, dex: int(req.dexterity) ?? 0, int: int(req.intelligence) ?? 0,
-      uniqueOnly: o.release_state === 'unique_only', ...withSplit(weaponOf(obj(o.properties)), o.implicits, splits),
+      uniqueOnly: o.release_state === 'unique_only', ...withSplit(weaponOf(obj(o.properties)), o.implicits, splits), ...baseBlock(obj(o.properties)),
       tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === 'string' && t !== 'default') : [],
     });
   }

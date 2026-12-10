@@ -13,6 +13,10 @@ import type { ParsedItem } from './itemParser';
 import { sumChanges, sumLines } from './itemStats';
 import type { ItemSums, SumChange } from './itemStats';
 import type { VsTone, VsVerdict } from './itemVsBuild';
+import { weaponBaseOf } from './offence/bases';
+import { weaponStats } from './offence/weapon';
+import { OFFHAND, offNotes, offSlot, offhandGuard, offhandView } from './vsOffhand';
+import type { OffhandView } from './vsOffhand';
 
 export type DefKind = 'ok' | 'no-character' | 'no-defence' | 'no-gear' | 'unknown-base' | 'not-supported' | 'no-rules';
 export const DEF_SAME_BELOW = 5; // percent: a biggest-hit change smaller than this counts as the same
@@ -23,9 +27,10 @@ export interface DefOption {
   maxHits: { type: DmgType; now: number; next: number; change: number | null; weakestNow: boolean; weakestNext: boolean }[];
   pools: { life: [number, number]; energyShield: [number, number]; mana: [number, number] };
   stats: SumChange[]; lines: DefLine[]; bases: { label: string; now: number | null; next: number | null }[]; verdict: VsVerdict; confidence: Confidence;
+  offhand?: OffhandView; // VS2: shields, bucklers, foci and quivers
 }
 export interface DefenceCompare { kind: DefKind; reason: string | null; item: { name: string; base: string; itemClass: string } | null; options: DefOption[]; pick: number; verdict: VsVerdict; notCounted: string[] }
-export interface DefenceCharacter { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[]; gear?: GearItem[] }
+export interface DefenceCharacter { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[]; gear?: GearItem[]; offence?: { weaponSet: 1 | 2; weapon: { name: string; base: string; quality: number; lines: string[] } | null } | null }
 export interface DefenceCompareInput { character: DefenceCharacter | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null }
 
 export const DEF_NOT_COUNTED = [
@@ -34,7 +39,7 @@ export const DEF_NOT_COUNTED = [
 ];
 const LABELS: Record<VsTone, string> = { better: 'Better for your build', mixed: 'Mixed', worse: 'Worse for your build', unknown: "Can't tell" };
 const PROPS: [string, string, 'armour' | 'evasion' | 'energyShield' | 'ward'][] = [['Armour', 'Armour', 'armour'], ['Evasion', 'Evasion Rating', 'evasion'], ['Energy Shield', 'Energy Shield', 'energyShield'], ['Runic Ward', 'Runic Ward', 'ward']];
-const CLASSES = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring'];
+const CLASSES = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring', ...OFFHAND];
 const no = (kind: DefKind, reason: string): DefenceCompare => ({ kind, reason, item: null, options: [], pick: 0, verdict: { tone: 'unknown', label: LABELS.unknown, headline: "Can't tell", text: reason }, notCounted: DEF_NOT_COUNTED });
 const norm = (l: string): string => l.replace(/\(augmented\)/gi, '').replace(/\s+/g, ' ').trim();
 const key = (l: string): string => norm(l).replace(/-?\d+(?:\.\d+)?/g, '#').toLowerCase();
@@ -121,9 +126,19 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
   const pack = i.pack;
   const capDefault = pack ? findRule(pack, 'res.cap_default')?.params.maxPct : undefined;
   if (!pack || !fin(capDefault)) return no('no-rules', 'The rule pack with the defence rules could not be loaded.');
+  const off = OFFHAND.includes(base.itemClass);
+  const set = c.offence ? c.offence.weaponSet : 1;
+  const mw = c.offence ? c.offence.weapon : null;
+  const mainBase = mw ? i.bases.find((x) => x.name === mw.base) : undefined;
+  if (base.itemClass === 'Quiver' && mainBase?.itemClass !== 'Bow') return no('not-supported', 'Your main weapon is not a bow, so this quiver would not be worn. Import a bow build to compare its life and resistance lines and its added damage to attacks.');
+  if (off && base.itemClass !== 'Quiver' && mainBase && mainBase.tags.includes('twohand')) return no('not-supported', `Your weapon in weapon set ${set} takes both hands, so a ${base.itemClass.toLowerCase()} cannot go in the off hand with it.`);
+  const bowBase = base.itemClass === 'Quiver' && mw ? weaponBaseOf(i.bases, mw.base) : null;
+  const bow = bowBase && mw ? weaponStats({ quality: mw.quality, lines: mw.lines }, bowBase, pack) : null;
+  const blockCap = findRule(pack, 'block.cap')?.params.maxPct;
+  const offCtx = { base, bases: i.bases, item, blockNow: fin(def.EffectiveBlockChance) ? def.EffectiveBlockChance : 0, blockCap: fin(blockCap) ? blockCap : 50, bow, bowName: mw ? mw.name : '' };
   const name = item.name || base.name;
-  const worn = c.gear.filter((g) => (base.itemClass === 'Ring' ? /^Ring \d+$/.test(g.slot) : g.slot === base.itemClass));
-  const nextLines: GearLine[] = item.mods.flatMap((m) => m.text.split(' / ').map((t) => ({ text: t, kind: m.kind })));
+  const worn = c.gear.filter((g) => (base.itemClass === 'Ring' ? /^Ring \d+$/.test(g.slot) : off ? g.slot === offSlot(set) : g.slot === base.itemClass));
+  const nextLines: GearLine[] = [...item.grantedSkills.map((g): GearLine => ({ text: `Grants Skill: ${g}`, kind: 'implicit' })), ...item.mods.flatMap((m) => m.text.split(' / ').map((t) => ({ text: t, kind: m.kind })))];
   const b = sumLines(nextLines.map((l) => l.text)).sums;
   const input = defaultInput(c, pack);
   const run = (d: Record<string, number>, mods: ModLine[] | undefined): DefenceView | null => {
@@ -133,7 +148,7 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
   const before = run(def, c.defenceMods);
   const options: DefOption[] = [];
   for (const w of worn.length ? worn : [null]) {
-    const slot = w ? w.slot : base.itemClass === 'Ring' ? 'Ring 1' : base.itemClass;
+    const slot = w ? w.slot : base.itemClass === 'Ring' ? 'Ring 1' : off ? offSlot(set) : base.itemClass;
     const a = sumLines((w ? w.lines : []).map((l) => l.text)).sums;
     const d = Object.fromEntries((Object.keys(a) as (keyof ItemSums)[]).map((k) => [k, b[k] - a[k]])) as unknown as ItemSums;
     const mods = c.defenceMods && [...c.defenceMods.filter((m) => !(w && m.slot === slot && m.item === w.name)), ...nextLines.filter((l) => isDefenceModLine(l.text)).map((l) => ({ slot, item: name, line: l.text }))];
@@ -149,12 +164,12 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
       return Number.isFinite(v) ? v : null;
     };
     options.push({
-      slot, worn: w && { name: w.name, base: w.base, rarity: w.rarity }, changed, maxHits, pools, stats, lines: diffLines(w ? w.lines : [], nextLines), verdict: verdict(maxHits, changed, pools), confidence: after.confidence,
+      ...(off ? { offhand: offhandView({ ...offCtx, worn: w, slot }) } : {}), slot, worn: w && { name: w.name, base: w.base, rarity: w.rarity }, changed, maxHits, pools, stats, lines: offNotes(off, diffLines(w ? w.lines : [], nextLines), !!bow), verdict: verdict(maxHits, changed, pools), confidence: after.confidence,
       resists: RES_TYPES.map((t, n) => ({ type: t, now: before.resists[n].shown, next: after.resists[n].shown, overNow: before.resists[n].over, overNext: after.resists[n].over, max: after.resists[n].max })),
       bases: PROPS.map(([label, game, f]) => ({ label, now: w && fin(w[f]) ? w[f] : null, next: prop(game) })).filter((r) => r.now !== null || r.next !== null),
     });
   }
-  for (const o of options) o.verdict = baseGuard(o.verdict, o.bases);
+  for (const o of options) o.verdict = o.offhand ? offhandGuard(baseGuard(o.verdict, o.bases), o.offhand) : baseGuard(o.verdict, o.bases);
   const rank = { better: 3, mixed: 2, worse: 1, unknown: 0 };
   const score = (o: DefOption): number => o.maxHits.reduce((s, h) => s + (h.change ?? 0), 0);
   const pick = options.reduce((best, o, n) => (rank[o.verdict.tone] - rank[options[best].verdict.tone] || score(o) - score(options[best])) > 0 ? n : best, 0);

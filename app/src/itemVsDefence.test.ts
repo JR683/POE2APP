@@ -8,7 +8,7 @@ import { compareDefence } from './itemVsDefence';
 import type { DefenceCharacter } from './itemVsDefence';
 
 const pack = loadPack(JSON.parse(raw10));
-const cls: [string, string][] = [['Runeforged Tasalian Greaves', 'Boots'], ['Gold Ring', 'Ring'], ['Runeforged Divine Crown', 'Helmet'], ['Tower Shield', 'Shield']];
+const cls: [string, string][] = [['Runeforged Tasalian Greaves', 'Boots'], ['Gold Ring', 'Ring'], ['Runeforged Divine Crown', 'Helmet'], ['Tower Shield', 'Shield'], ['Iron Flask', 'Life Flask']];
 const bases = trimBases(Object.fromEntries(cls.map(([name, c]) => [name, { domain: 'item', release_state: 'released', name, item_class: c, properties: {} }])));
 const text = (c: string, base: string, mods: string[], props = '') => `Item Class: ${c}\nRarity: Rare\nDread Track\n${base}\n--------\n${props}Item Level: 82\n--------\n${mods.join('\n')}\n`;
 const gear = (slot: string, name: string, base: string, lines: [string, string?][], armour: number | null = null): GearItem => ({
@@ -78,7 +78,7 @@ describe('P10g defence compare', () => {
     no(cmp(BOOTS, { ...rolow, gear: undefined }), 'no-gear');
     no(cmp(BOOTS, rolow, null), 'no-rules');
     no(cmp(text('Boots', 'Unknown Boots', [])), 'unknown-base');
-    no(cmp(text('Shields', 'Tower Shield', ['+10 to maximum Life'])), 'not-supported');
-    expect(cmp(text('Shields', 'Tower Shield', [])).reason).toContain('Shield items are not compared');
+    no(cmp(text('Flasks', 'Iron Flask', ['+10 to maximum Life'])), 'not-supported');
+    expect(cmp(text('Flasks', 'Iron Flask', [])).reason).toContain('Life Flask items are not compared');
   });
 });

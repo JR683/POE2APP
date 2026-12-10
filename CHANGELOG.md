@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.30] - 2026-12-10
+
+### Added
+- Off hand compare for the Versus your build card (logic only; the card comes in the next release). Shields, bucklers, foci and quivers are compared with the off hand of the weapon set your main skill uses, through the defence engine like armour, plus block chance and the skills from that slot. Block comes from the pasted item's Block chance header, else the shield's base block and its increased Block chance lines; only a shield or buckler blocks. Losing a granted skill or 5 points of block turns Better into Mixed. A quiver is compared only for a bow build, and its added damage to attacks is added to the bow's damage a second. Next to a two-handed weapon a shield or focus is not compared. bases.json keeps each shield's base block from the next game data fetch on. New: app\src\vsOffhand.ts, vsOffhand.fixture.ts, vsOffhand.test.ts. Edits: app\src\gameDataLib.ts, itemVsDefence.ts, itemVsDefence.test.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.29] - 2026-12-10
 
 ### Added
