@@ -1,0 +1,11 @@
+{
+  "name": "cahon-invoker-72",
+  "from": "Path of Building 2 0.24.0 export; only the numbers are kept, not the code",
+  "className": "Monk",
+  "ascendancy": "Invoker",
+  "level": 72,
+  "treeVersion": "0_5",
+  "targetVersion": "0_1",
+  "defence": {"TotalEHP": 2930.4064217314, "PhysicalMaximumHitTaken": 1954, "LightningMaximumHitTaken": 2663, "FireMaximumHitTaken": 2859, "ColdMaximumHitTaken": 3471, "ChaosMaximumHitTaken": 1863, "Life": 1410, "LifeUnreserved": 1410, "LifeRecoverable": 1410, "LifeRegenRecovery": 21.1, "Mana": 942, "ManaUnreserved": 942, "ManaRegenRecovery": 65.9, "EnergyShield": 534, "EnergyShieldRecoveryCap": 534, "EnergyShieldRegenRecovery": 0, "Ward": 0, "WardRegenRecovery": 0, "Evasion": 2965, "EvadeChance": 25, "MeleeEvadeChance": 25, "ProjectileEvadeChance": 25, "SpellEvadeChance": 25, "SpellProjectileEvadeChance": 25, "DeflectionRating": 0, "DeflectChance": 0, "Armour": 110, "PhysicalDamageReduction": 1, "EffectiveBlockChance": 0, "EffectiveSpellBlockChance": 0, "FireResist": 35, "FireResistOverCap": 0, "ColdResist": 47, "ColdResistOverCap": 0, "LightningResist": 30, "LightningResistOverCap": 0, "ChaosResist": 10, "ChaosResistOverCap": 0},
+  "config": {"questAct 2Spires of DesharSisters of Garukhan Shrine": false, "questAct 4Eye of HinekoraSilent Hall": false, "questInterlude 2Khari CrossingMolten Shrine": false, "questInterlude 3Kriar VillageLythara": false}
+}

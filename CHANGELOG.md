@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-09
+
+### Added
+- Character import keeps the defence numbers Path of Building 2 calculated (Life, Energy Shield, Ward, Armour, physical damage reduction, Evasion, Deflection, Block, resistances, EHP and the biggest hit of each damage type you can survive) and the options ticked in its Configuration tab, ready for the defence engine. Three real builds are stored as test data (numbers only, never the build codes).
+
 ## [0.14.0] - 2026-12-09
 
 ### Added

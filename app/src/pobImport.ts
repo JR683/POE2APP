@@ -9,6 +9,8 @@ export interface Character {
   mainSkill: string | null;
   treeVersion?: string | null; // passive tree version from the code, e.g. 0_5; missing for a build imported before 0.12.0
   targetVersion?: string | null;
+  defence?: Record<string, number>; // PoB's own defence numbers (DEFENCE_STATS), read by the defence engine
+  config?: Record<string, boolean | number>; // PoB Configuration tab: true/false and number options of the active set
   stats: Record<string, number>;
 }
 
@@ -19,6 +21,17 @@ export const STAT_LABELS: Array<[string, string]> = [
   ['ChaosResist', 'Chaos resistance'], ['TotalEHP', 'Effective hit points'],
 ];
 const STAT_NAMES = STAT_LABELS.map(([k]) => k);
+// PoB2 PlayerStat names kept for the defence engine (checked against real PoB2 0.24.0 exports).
+export const DEFENCE_STATS = [
+  'Life', 'LifeUnreserved', 'LifeRecoverable', 'LifeRegenRecovery', 'Mana', 'ManaUnreserved', 'ManaRegenRecovery',
+  'EnergyShield', 'EnergyShieldRecoveryCap', 'EnergyShieldRegenRecovery', 'Ward', 'WardRegenRecovery',
+  'Armour', 'PhysicalDamageReduction', 'Evasion', 'EvadeChance', 'MeleeEvadeChance', 'ProjectileEvadeChance', 'SpellEvadeChance',
+  'SpellProjectileEvadeChance', 'DeflectionRating', 'DeflectChance', 'EffectiveBlockChance', 'EffectiveSpellBlockChance',
+  'FireResist', 'FireResistOverCap', 'ColdResist', 'ColdResistOverCap', 'LightningResist', 'LightningResistOverCap',
+  'ChaosResist', 'ChaosResistOverCap', 'TotalEHP', 'PhysicalMaximumHitTaken', 'FireMaximumHitTaken', 'ColdMaximumHitTaken',
+  'LightningMaximumHitTaken', 'ChaosMaximumHitTaken',
+];
+const MAX_CONFIG = 100;
 const MAX_CODE = 400_000;
 const MAX_XML = 6_000_000;
 const SOURCE = 'Path of Building 2 code';
@@ -105,6 +118,31 @@ function findTreeVersion(xml: string): string | null {
   return version(specs[(Number(tree ? attrs(tree[1]).activeSpec : 1) || 1) - 1] ?? specs[0]);
 }
 
+function cleanConfig(raw: unknown): Record<string, boolean | number> {
+  const out: Record<string, boolean | number> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw).slice(0, MAX_CONFIG)) {
+    if (k.length <= 80 && (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)))) out[k] = v;
+  }
+  return out;
+}
+
+// The options of the active set in the PoB Configuration tab. Text options (quest reward choices) are skipped.
+function findConfig(xml: string): Record<string, boolean | number> {
+  const cfg = /<Config\b([^>]*)>([\s\S]*?)<\/Config>/.exec(xml);
+  if (!cfg) return {};
+  const sets = [...cfg[2].matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)];
+  const set = sets.find((m) => attrs(m[1]).id === attrs(cfg[1]).activeConfigSet) ?? sets[0];
+  const out: Record<string, boolean | number> = {};
+  for (const m of (set ? set[2] : cfg[2]).matchAll(/<Input\b([^>]*?)\/?>/g)) {
+    const a = attrs(m[1]);
+    if (!a.name) continue;
+    if (a.boolean !== undefined) out[a.name] = a.boolean === 'true';
+    else if (a.number !== undefined) out[a.name] = Number(a.number);
+  }
+  return cleanConfig(out);
+}
+
 // Reads the build XML that Path of Building 2 saved. Only a few named stats are kept; nothing is guessed.
 export function parsePobXml(xml: string, now: Date = new Date()): Character {
   if (!/<PathOfBuilding2[\s>]/.test(xml)) {
@@ -117,10 +155,12 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
   const level = Number(a.level);
   if (!a.className || !Number.isInteger(level) || level < 1 || level > 100) throw new Error('The build has no class or level.');
   const stats: Record<string, number> = {};
+  const defence: Record<string, number> = {};
   for (const m of xml.matchAll(/<PlayerStat\b([^>]*)>/g)) {
     const s = attrs(m[1]);
     const v = Number(s.value);
     if (STAT_NAMES.includes(s.stat) && Number.isFinite(v) && !(s.stat in stats)) stats[s.stat] = v;
+    if (DEFENCE_STATS.includes(s.stat) && Number.isFinite(v) && !(s.stat in defence)) defence[s.stat] = v;
   }
   const none = (s: string | undefined): string => (!s || s === 'None' ? '' : s.slice(0, 40));
   return {
@@ -133,6 +173,8 @@ export function parsePobXml(xml: string, now: Date = new Date()): Character {
     mainSkill: findMainSkill(xml, Number(a.mainSocketGroup) || 1),
     treeVersion: findTreeVersion(xml),
     targetVersion: version(a.targetVersion),
+    defence,
+    config: findConfig(xml),
     stats,
   };
 }
@@ -203,6 +245,8 @@ export function loadCharacter(store: Store | null = browserStore()): Character |
       schema: 1, source: SOURCE, importedAt: text(raw.importedAt, 40), className: text(raw.className, 40), ascendancy: text(raw.ascendancy, 40),
       level: raw.level, mainSkill: text(raw.mainSkill, 60) || null, stats,
       treeVersion: version(raw.treeVersion), targetVersion: version(raw.targetVersion),
+      defence: Object.fromEntries(DEFENCE_STATS.filter((k) => Number.isFinite(raw.defence?.[k])).map((k) => [k, Number(raw.defence?.[k])])),
+      config: cleanConfig(raw.config),
     };
   } catch {
     return null;

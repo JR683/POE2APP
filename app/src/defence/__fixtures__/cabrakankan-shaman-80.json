@@ -1,0 +1,11 @@
+{
+  "name": "cabrakankan-shaman-80",
+  "from": "Path of Building 2 0.24.0 export; only the numbers are kept, not the code",
+  "className": "Druid",
+  "ascendancy": "Shaman",
+  "level": 80,
+  "treeVersion": "0_5",
+  "targetVersion": "0_1",
+  "defence": {"TotalEHP": 11948.596884664, "PhysicalMaximumHitTaken": 4551, "LightningMaximumHitTaken": 13273, "FireMaximumHitTaken": 13273, "ColdMaximumHitTaken": 13518, "ChaosMaximumHitTaken": 4433, "Life": 1815, "LifeUnreserved": 1815, "LifeRecoverable": 1815, "LifeRegenRecovery": 17, "Mana": 1008, "ManaUnreserved": 1008, "ManaRegenRecovery": 73.4, "EnergyShield": 1335, "EnergyShieldRecoveryCap": 1335, "EnergyShieldRegenRecovery": 0, "Ward": 0, "WardRegenRecovery": 0, "Evasion": 7, "EvadeChance": 0, "MeleeEvadeChance": 0, "ProjectileEvadeChance": 0, "SpellEvadeChance": 0, "SpellProjectileEvadeChance": 0, "DeflectionRating": 0, "DeflectChance": 0, "Armour": 9336, "PhysicalDamageReduction": 53, "EffectiveBlockChance": 0, "EffectiveSpellBlockChance": 0, "FireResist": 75, "FireResistOverCap": 35, "ColdResist": 75, "ColdResistOverCap": 14, "LightningResist": 75, "LightningResistOverCap": 13, "ChaosResist": 44, "ChaosResistOverCap": 0},
+  "config": {}
+}
