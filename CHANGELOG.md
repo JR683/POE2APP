@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-09
+
+### Added
+- Defence hit core (no new screens yet): the engine works out how much of a hit you take, per damage type, after damage taken as, Armour, extra physical damage reduction (capped at 90%, minus enemy Overwhelm), resistances (Exposure, floor, cap and Penetration) and damage-taken modifiers such as Shock and Withered. Every layer is written down with the rules it used and how sure they are. When Path of Building does not show a maximum resistance, 75% is assumed and the result says so.
+
 ## [0.14.3] - 2026-12-09
 
 ### Added

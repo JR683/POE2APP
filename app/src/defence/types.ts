@@ -39,3 +39,63 @@ export interface MechanicsPack {
 
 export type DmgType = 'physical' | 'fire' | 'cold' | 'lightning' | 'chaos';
 export const DAMAGE_TYPES: readonly DmgType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
+
+export type ResType = Exclude<DmgType, 'physical'>;
+export const RES_TYPES: readonly ResType[] = ['fire', 'cold', 'lightning', 'chaos'];
+
+// A character's defences as plain numbers (design section 3.4). origin says where each number came from.
+export interface DefenceProfile {
+  life: number;
+  energyShield: number;
+  mana: number;
+  ward: number;
+  armour: number;
+  evasion: number;
+  deflectionRating: number;
+  blockPct: number;
+  resist: Record<ResType, { total: number; max: number; maxAssumed: boolean }>; // total = before the cap (PoB value + over-cap)
+  pdr: number; // extra physical damage reduction %, on top of Armour
+  armourAppliesTo: Partial<Record<ResType, number>>; // % of Armour that also counts against this type
+  shift: Array<{ from: DmgType; to: DmgType; pct: number }>; // damage taken as
+  damageTakenInc: number; // sum of increased (+) and reduced (-) damage taken %
+  damageTakenMore: number[]; // each more (+) or less (-) damage taken %
+  provenance: 'pob' | 'manual';
+  origin: Record<string, string>;
+  assumptions: string[];
+}
+
+// One hit or one second of damage over time hitting the character.
+export interface DamageEvent {
+  kind: 'hit' | 'dot';
+  damage: Partial<Record<DmgType, number>>;
+  enemy?: { overwhelm?: number; pen?: Partial<Record<ResType, number>>; exposed?: ResType[] };
+  state?: { shocked?: boolean; witheredStacks?: number };
+  takenInc?: number;
+  takenMore?: number[];
+}
+
+export interface TraceStep {
+  stage: number;
+  layer: string;
+  type?: DmgType;
+  before: number;
+  after: number;
+  applies: boolean;
+  ruleIds: string[];
+  whyNot?: string;
+  note?: string;
+}
+
+export interface HitResult {
+  packId: string;
+  patch: string;
+  kind: 'hit' | 'dot';
+  raw: Record<DmgType, number>;
+  shifted: Record<DmgType, number>;
+  taken: Record<DmgType, number>;
+  total: number;
+  confidence: Confidence;
+  ruleIds: string[];
+  assumptions: string[];
+  trace: TraceStep[];
+}
