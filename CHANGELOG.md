@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-09
+
+### Added
+- Defence view model (no new screens yet): everything the coming Defence tab shows is now worked out in one place from the imported character, the chosen rule pack and an example hit: pools, biggest hit you survive per damage type next to Path of Building's, resistances, Armour and extra reduction, evade, deflect and block, worst case against expected damage, Bleed, Poison and Ignite, and a layer-by-layer trace with how sure each rule is.
+
 ## [0.17.0] - 2026-12-09
 
 ### Added

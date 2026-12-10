@@ -34,3 +34,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.16.0 | 2026-12-09 | Defence pools and maximum hit (no new screens yet): damage goes to Energy Shi... | npm run build | PASS: build ok, js 307 kB, 1 new test file passes | Harness |
 | 0.16.1 | 2026-12-09 | Defence avoidance and damage over time (no new screens yet): chance to Evade ... | npm run build | PASS: build ok, js 308 kB, 1 new test file passes | Harness |
 | 0.17.0 | 2026-12-09 | Defence rule packs can now be loaded by the app (no new screens yet): the app... | npm run build | PASS: build ok, js 308 kB, 2 new test files pass | Harness |
+| 0.17.1 | 2026-12-09 | Defence view model (no new screens yet): everything the coming Defence tab sh... | npm run build | PASS: build ok, js 309 kB, 1 new test file passes | Harness |
