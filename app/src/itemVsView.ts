@@ -3,6 +3,7 @@ import type { ItemBase } from './gameDataLib';
 import type { ParsedItem } from './itemParser';
 import type { VsTone, VsVerdict, WeaponCompare } from './itemVsBuild';
 import type { DefOption } from './itemVsDefence';
+import { itemKey } from './itemCheck';
 
 export interface VsTile { label: string; value: string; was: string; delta: string | null; up: boolean }
 export interface VsRow { state: 'lose' | 'gain' | 'change' | 'same'; text: string; note: string | null }
@@ -47,7 +48,7 @@ export function weaponRows(c: WeaponCompare): VsRow[] {
   return rows;
 }
 
-export interface LastVs { schema: 1; name: string; baseType: string; tone: VsTone; label: string; headline: string }
+export interface LastVs { schema: 1; name: string; baseType: string; tone: VsTone; label: string; headline: string; key?: string }
 type KeyStore = Pick<Storage, 'getItem' | 'setItem'>;
 const VS_KEY = 'poe2app.lastItemVs';
 function local(): KeyStore | null {
@@ -59,9 +60,12 @@ function local(): KeyStore | null {
 }
 
 // P10i: the build verdict of the last pasted item, for the Dashboard. Matched to the last price check by name and base.
+// P11c: the Dashboard shows the build verdict only for the same paste, and a ring pick belongs to the paste it was made on.
+export const sameItem = (a: { key?: string }, b: { key?: string }): boolean => !!a.key && a.key === b.key;
+export const ringPick = (saved: { item: ParsedItem; n: number } | null, item: ParsedItem): number | null => (saved && saved.item === item ? saved.n : null);
 export function saveLastVs(item: ParsedItem, v: VsVerdict, store: KeyStore | null = local()): void {
   if (!store) return;
-  const last: LastVs = { schema: 1, name: item.name.slice(0, 80), baseType: (item.baseType ?? '').slice(0, 80), tone: v.tone, label: v.label.slice(0, 40), headline: v.headline.slice(0, 120) };
+  const last: LastVs = { schema: 1, name: item.name.slice(0, 80), baseType: (item.baseType ?? '').slice(0, 80), tone: v.tone, label: v.label.slice(0, 40), headline: v.headline.slice(0, 120), key: itemKey(item) };
   try {
     store.setItem(VS_KEY, JSON.stringify(last));
   } catch {
@@ -74,7 +78,7 @@ export function loadLastVs(store: KeyStore | null = local()): LastVs | null {
     const r = JSON.parse(store.getItem(VS_KEY) ?? 'null') as Partial<LastVs> | null;
     if (!r || r.schema !== 1 || typeof r.name !== 'string' || typeof r.baseType !== 'string' || !r.tone || !(r.tone in VERDICT_CLASS)) return null;
     const t = (x: unknown, n: number): string => (typeof x === 'string' ? x.slice(0, n) : '');
-    return { schema: 1, name: r.name.slice(0, 80), baseType: r.baseType.slice(0, 80), tone: r.tone, label: t(r.label, 40), headline: t(r.headline, 120) };
+    return { schema: 1, name: r.name.slice(0, 80), baseType: r.baseType.slice(0, 80), tone: r.tone, label: t(r.label, 40), headline: t(r.headline, 120), ...(typeof r.key === 'string' ? { key: r.key.slice(0, 16) } : {}) };
   } catch {
     return null;
   }

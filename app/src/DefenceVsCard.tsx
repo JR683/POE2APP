@@ -8,7 +8,7 @@ import type { ItemBase } from './gameDataLib';
 import type { ParsedItem } from './itemParser';
 import type { VsVerdict } from './itemVsBuild';
 import { DEF_SAME_BELOW, compareDefence } from './itemVsDefence';
-import { VERDICT_CLASS, defenceRows, delta, num, saveLastVs } from './itemVsView';
+import { VERDICT_CLASS, defenceRows, delta, num, ringPick, saveLastVs } from './itemVsView';
 import type { Character } from './pobImport';
 
 interface Props { item: ParsedItem; bases: ItemBase[]; character: Character | null; set: PackSet | null; packId?: string | null }
@@ -33,7 +33,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 export default function DefenceVsCard({ item, bases, character, set, packId = null }: Props) {
-  const [pick, setPick] = useState<number | null>(null);
+  const [picked, setPick] = useState<{ item: ParsedItem; n: number } | null>(null);
+  const pick = ringPick(picked, item);
   const base = bases.find((b) => b.name === item.baseType);
   if (!base || !SLOTS.includes(base.itemClass)) return null;
   if (!character) return <Shell><p className="muted">Import your character on the Stats & import tab to compare this item with the one you wear.</p></Shell>;
@@ -53,7 +54,7 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
       {r.options.length > 1 ? (
         <p className="iv-pick">
           {r.options.map((x, i) => (
-            <button key={x.slot} type="button" className={i === n ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === n} onClick={() => setPick(i)}>
+            <button key={x.slot} type="button" className={i === n ? 'chipbtn on' : 'chipbtn'} aria-pressed={i === n} onClick={() => setPick({ item, n: i })}>
               {x.slot}{i === r.pick ? ' (best)' : ''}
             </button>
           ))}

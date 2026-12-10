@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.28] - 2026-12-10
+
+### Fixed
+- Versus your build card leftovers. Maximum resistance lines (one type, all elemental, all) now raise or lower your resistance cap on the defence card, so resistance over the cap can count. "+N to Level of all Attack Skills", and "Melee Skills" for a skill used only with melee weapons, add a sentence to the weapon verdict with the main skill's level and hit multiplier before and after (not in the weapon numbers; other level lines are still listed as not worked out). The Ring 1 or Ring 2 pick is forgotten when a new ring is pasted. The Dashboard shows the build verdict next to the price verdict only for the same paste (a fingerprint of the item's name, base, level and lines), not any item with the same name and base. Nothing new is fetched. New: app\src\vsLeftovers.test.ts. Edits: app\src\itemStats.ts, itemVsDefence.ts, itemVsBuild.ts, ItemVsCard.tsx, itemCheck.ts, itemVsView.ts, DefenceVsCard.tsx, LastItem.tsx, versusCard.test.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.27] - 2026-12-10
 
 ### Fixed

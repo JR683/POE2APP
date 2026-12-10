@@ -72,12 +72,12 @@ describe('Versus your build for armour and jewellery, and the Dashboard chip (P1
     const s = store();
     saveLastVs(BOOTS, { tone: 'worse', label: 'Worse for your build', headline: 'Your weakest spot gets weaker', text: '' }, s);
     const vs = loadLastVs(s);
-    expect(vs).toEqual({ schema: 1, name: 'Dread Track', baseType: 'Runeforged Tasalian Greaves', tone: 'worse', label: 'Worse for your build', headline: 'Your weakest spot gets weaker' });
+    expect(vs).toMatchObject({ schema: 1, name: 'Dread Track', baseType: 'Runeforged Tasalian Greaves', tone: 'worse', label: 'Worse for your build', headline: 'Your weakest spot gets weaker' });
     s.setItem('poe2app.lastItemVs', '{"schema":1,"name":"x","baseType":"y","tone":"great"}');
     expect(loadLastVs(s)).toBeNull();
-    const last: LastItem = { schema: 1, savedAt: new Date().toISOString(), name: 'Dread Track', baseType: 'Runeforged Tasalian Greaves', rarity: 'rare', itemLevel: 82, verdict: 'check', headline: 'Mixed rare.', price: '' };
+    const last: LastItem = { schema: 1, savedAt: new Date().toISOString(), name: 'Dread Track', baseType: 'Runeforged Tasalian Greaves', rarity: 'rare', itemLevel: 82, verdict: 'check', headline: 'Mixed rare.', price: '', key: vs!.key };
     const dash = (l: LastItem) => renderToStaticMarkup(createElement(LastItemBody, { last: l, onNavigate: () => undefined, vs }));
     expect(dash(last)).toContain('verdict-skip">Worse for your build</span> Your weakest spot gets weaker');
-    expect(dash({ ...last, name: 'Other' })).not.toContain('Worse for your build');
+    expect(dash({ ...last, key: 'other' })).not.toContain('Worse for your build');
   });
 });

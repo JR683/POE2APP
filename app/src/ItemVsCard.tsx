@@ -46,7 +46,7 @@ export default function ItemVsCard({ item, bases, character, set, packId = null 
   if (!isWeaponItem(item, bases)) return <DefenceVsCard item={item} bases={bases} character={character} set={set} packId={packId} />;
   if (!character) return <Shell><p className="muted">Import your character on the Stats &amp; import tab to compare this weapon with yours.</p></Shell>;
   if (!set) return <Shell><p className="muted">Loading the rule packs...</p></Shell>;
-  const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null, weaponSkill: mainUsesWeapon(character.offence, skills) });
+  const c = compareWeapon({ offence: character.offence, item, bases, pack: pickPack(set, packId)?.pack ?? null, weaponSkill: mainUsesWeapon(character.offence, skills), skillData: skills });
   const v = c.verdict;
   const chip = <span className={`verdict ${VERDICT_CLASS[v.tone]}`}>{v.headline}</span>;
   const w = character.offence ? character.offence.weapon : null;

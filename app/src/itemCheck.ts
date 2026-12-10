@@ -152,8 +152,15 @@ export function adviceFor(item: ParsedItem, price: PriceResult, data: PriceData 
   return { ...a, reasons: [...a.reasons, ...notes] };
 }
 
+// P11c: a short fingerprint of a paste (name, base, item level and every mod line), so the Dashboard pairs the price and build verdicts of the same item.
+export function itemKey(item: ParsedItem): string {
+  let h = 2166136261;
+  for (const c of [item.name, item.baseType ?? '', String(item.itemLevel ?? ''), ...item.mods.map((m) => m.text)].join('\n')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
 const KEY = 'poe2app.lastItem';
-export interface LastItem { schema: 1; savedAt: string; name: string; baseType: string; rarity: ItemRarity; itemLevel: number | null; verdict: Verdict; headline: string; price: string }
+export interface LastItem { schema: 1; savedAt: string; name: string; baseType: string; rarity: ItemRarity; itemLevel: number | null; verdict: Verdict; headline: string; price: string; key?: string }
 const RARITIES: ItemRarity[] = ['normal', 'magic', 'rare', 'unique', 'currency', 'gem', 'unknown'];
 
 function browserStore(): Store | null {
@@ -166,7 +173,7 @@ function browserStore(): Store | null {
 
 export function saveLastItem(item: ParsedItem, price: PriceResult, advice: Advice, store: Store | null = browserStore(), now: Date = new Date()): boolean {
   if (!store) return false;
-  const last: LastItem = { schema: 1, savedAt: now.toISOString(), name: item.name.slice(0, 80), baseType: (item.baseType ?? '').slice(0, 80), rarity: item.rarity, itemLevel: item.itemLevel, verdict: advice.verdict, headline: advice.headline, price: price.status === 'priced' ? price.label.slice(0, 60) : '' };
+  const last: LastItem = { schema: 1, savedAt: now.toISOString(), name: item.name.slice(0, 80), baseType: (item.baseType ?? '').slice(0, 80), rarity: item.rarity, itemLevel: item.itemLevel, verdict: advice.verdict, headline: advice.headline, price: price.status === 'priced' ? price.label.slice(0, 60) : '', key: itemKey(item) };
   try {
     store.setItem(KEY, JSON.stringify(last));
     return true;
@@ -181,7 +188,7 @@ export function loadLastItem(store: Store | null = browserStore()): LastItem | n
     const r = JSON.parse(store.getItem(KEY) ?? 'null') as Partial<LastItem> | null;
     if (!r || r.schema !== 1 || typeof r.name !== 'string' || !RARITIES.includes(r.rarity as ItemRarity) || !(r.verdict && r.verdict in VERDICT_LABEL)) return null;
     const t = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '');
-    return { schema: 1, savedAt: t(r.savedAt, 40), name: t(r.name, 80), baseType: t(r.baseType, 80), rarity: r.rarity as ItemRarity, itemLevel: typeof r.itemLevel === 'number' ? r.itemLevel : null, verdict: r.verdict, headline: t(r.headline, 120), price: t(r.price, 60) };
+    return { schema: 1, savedAt: t(r.savedAt, 40), name: t(r.name, 80), baseType: t(r.baseType, 80), rarity: r.rarity as ItemRarity, itemLevel: typeof r.itemLevel === 'number' ? r.itemLevel : null, verdict: r.verdict, headline: t(r.headline, 120), price: t(r.price, 60), ...(typeof r.key === 'string' ? { key: r.key.slice(0, 16) } : {}) };
   } catch {
     return null;
   }

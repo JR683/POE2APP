@@ -67,7 +67,7 @@ function applied(def: Record<string, number>, d: ItemSums, capDefault: number): 
     const k = cap(t);
     const shown = fin(def[`${k}Resist`]) ? def[`${k}Resist`] : 0;
     const over = fin(def[`${k}ResistOverCap`]) ? def[`${k}ResistOverCap`] : 0;
-    const max = over > 0 ? shown : Math.max(capDefault, shown);
+    const max = (over > 0 ? shown : Math.max(capDefault, shown)) + d[`max${k}` as keyof ItemSums];
     out[`${k}Resist`] = Math.min(shown + over + d[t], max);
     out[`${k}ResistOverCap`] = Math.max(0, shown + over + d[t] - max);
   }
@@ -140,7 +140,7 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
     const after = run(applied(def, d, capDefault), mods);
     if (!before || !after) return no('no-defence', 'The defence engine could not work out your numbers with this item. Import the Path of Building 2 code again.');
     const stats = sumChanges(a, b);
-    const changed = stats.some((s) => ['life', 'mana', 'energyShield', 'fire', 'cold', 'lightning', 'chaos'].includes(s.key)) || JSON.stringify(c.defenceMods) !== JSON.stringify(mods);
+    const changed = stats.some((s) => ['life', 'mana', 'energyShield', 'fire', 'cold', 'lightning', 'chaos', 'maxFire', 'maxCold', 'maxLightning', 'maxChaos'].includes(s.key)) || JSON.stringify(c.defenceMods) !== JSON.stringify(mods);
     const hit = (v: DefenceView, t: DmgType): number => v.maxHits.find((h) => h.type === t)!.hit;
     const maxHits = DAMAGE_TYPES.map((t) => ({ type: t, now: hit(before, t), next: hit(after, t), change: pct(hit(before, t), hit(after, t)), weakestNow: before.weakest === t, weakestNext: after.weakest === t }));
     const pools: DefOption['pools'] = { life: [before.pools.life, after.pools.life], energyShield: [before.pools.energyShield, after.pools.energyShield], mana: [before.pools.mana, after.pools.mana] };

@@ -8,7 +8,8 @@ import { weaponBaseOf } from './offence/bases';
 import type { Offence } from './offence/skills';
 import { WEAPON_DMG, weaponStats } from './offence/weapon';
 import type { WeaponStats } from './offence/weapon';
-import type { SkillData } from './skillDataLib';
+import { levelValue } from './skillDataLib';
+import type { SkillData, SkillEntry } from './skillDataLib';
 
 export type VsKind = 'ok' | 'no-character' | 'no-weapon' | 'no-game-data' | 'old-game-data' | 'ambiguous-base' | 'unknown-base' | 'not-a-weapon' | 'no-rules';
 export type VsTone = 'better' | 'mixed' | 'worse' | 'unknown';
@@ -27,7 +28,7 @@ export interface WeaponCompare {
   skills: VsSkill[]; mainSkill: string | null; mainLost: boolean; lines: VsLine[]; stats: SumChange[];
   handNote: string | null; offhandLost: boolean; verdict: VsVerdict; maths: string[]; source: 'header' | 'lines' | null;
 }
-export interface WeaponCompareInput { offence: Offence | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null; patch?: string; weaponSkill?: boolean | null }
+export interface WeaponCompareInput { offence: Offence | null | undefined; item: ParsedItem; bases: ItemBase[]; pack: MechanicsPack | null; patch?: string; weaponSkill?: boolean | null; skillData?: SkillData | null }
 
 const LABELS: Record<VsTone, string> = { better: 'Better for your build', mixed: 'Mixed', worse: 'Worse for your build', unknown: "Can't tell" };
 const NONE = { total: null, physical: null, elemental: null, attackRate: null, critChance: null };
@@ -53,7 +54,7 @@ function lineList(now: string[], next: string[], a: WeaponStats, b: WeaponStats)
     const used = s.used.map((u) => norm(u.line));
     return lines.map(norm).filter((l) => l && !/^(Selected Variant|Corrupted$|Mirrored$|Unidentified$)/i.test(l) && !GRANT.test(l) && !used.includes(l));
   };
-  const note = (l: string): string | null => (/^Bonded:/i.test(l) ? 'needs the matching second item' : sumLines([l]).counted.length ? null : 'not worked out');
+  const note = (l: string): string | null => (/^Bonded:/i.test(l) ? 'needs the matching second item' : sumLines([l]).counted.length ? null : LEVEL.test(norm(l)) ? 'skill level: in the verdict when it applies' : 'not worked out');
   const out: VsLine[] = [];
   const left = rest(next, b);
   for (const l of rest(now, a)) {
@@ -124,6 +125,20 @@ function skillGuard(v: VsVerdict, main: string | null, lost: boolean): VsVerdict
     ? { tone: 'worse', label: LABELS.worse, headline: 'You lose your main skill', text }
     : { tone: 'unknown', label: LABELS.unknown, headline: 'Weapon damage may not matter for your main skill', text };
 }
+// P11c: "+N to Level of all Attack Skills" (every skill in skills.json is a weapon attack) and "... Melee Skills" (only for a skill whose
+// weapons are all melee weapons; talisman, spear, bow and crossbow skills are left out, as skills.json has no tags) raise the main skill's level.
+const LEVEL = /^\+?(-?\d+) to Level of all (Attack|Melee) Skills$/i;
+const MELEE = ['One Hand Mace', 'Two Hand Mace', 'One Hand Sword', 'Two Hand Sword', 'One Hand Axe', 'Two Hand Axe', 'Dagger', 'Claw', 'Flail', 'Staff'];
+export function levelGain(lines: string[], s: SkillEntry): number {
+  let n = 0;
+  for (const l of lines) {
+    const m = LEVEL.exec(norm(l));
+    if (m && (m[2].toLowerCase() === 'attack' || s.weapons.every((w) => MELEE.includes(w)))) n += Number(m[1]);
+  }
+  return n;
+}
+const withLevel = (note: string | null, v: VsVerdict): VsVerdict => (note ? { ...v, text: `${v.text} ${note}` } : v);
+
 export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   const o = i.offence;
   const w = o ? o.weapon : null;
@@ -167,6 +182,11 @@ export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   const lost = skills.filter((s) => s.state === 'lose');
   const mainLost = lost.some((s) => s.main);
   const offhandLost = twoNext && !twoNow && !!o.offhand;
+  const entry = i.skillData && mainName && !mainLost ? i.skillData.skills.find((s) => s.name === mainName) : undefined;
+  const lvNow = entry && group ? group.level + levelGain(w.lines, entry) : 0;
+  const lvNext = entry && group ? group.level + levelGain(nextLines, entry) : 0;
+  const pctAt = (lv: number): number => (entry ? Math.round(levelValue(entry.mult, lv) * 100) : 0);
+  const levelNote = entry && lvNow !== lvNext ? `Skill level: ${mainName} goes from level ${lvNow} to ${lvNext}, so its hit multiplier goes from ${pctAt(lvNow)}% to ${pctAt(lvNext)}% (not in the weapon numbers above).` : null;
   const handNote = twoNext && !twoNow
     ? (o.offhand ? `This weapon is two-handed, so ${o.offhand.name} would have to go. Its numbers are not counted here.` : 'This weapon is two-handed. You have no off hand now, so nothing is lost.')
     : !twoNext && twoNow ? 'This weapon is one-handed, so you could add an off hand. That gain is not counted here.' : null;
@@ -176,7 +196,7 @@ export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   return {
     kind: 'ok', reason: null, now, next, change, skills, mainSkill: mainName, mainLost, handNote, offhandLost,
     lines: lineList(w.lines, nextLines, a, b), stats: sumChanges(sumLines(w.lines).sums, sumLines(nextLines).sums),
-    verdict: skillGuard(verdict(change.total, mainLost ? mainName : null, w.name, lost.map((s) => s.name), offhandLost ? o.offhand!.name : null), i.weaponSkill === false ? mainName : null, mainLost || offhandLost),
+    verdict: withLevel(levelNote, skillGuard(verdict(change.total, mainLost ? mainName : null, w.name, lost.map((s) => s.name), offhandLost ? o.offhand!.name : null), i.weaponSkill === false ? mainName : null, mainLost || offhandLost)),
     maths: [line(now, a.used.length), `${line(next, b.used.length)}, ${hb ? "read from the item's own header (final numbers: quality, runes and hidden base damage included)" : 'worked out from its mod lines and the base (no damage header in the pasted text)'}`],
     source: hb ? 'header' : 'lines',
   };

@@ -3,7 +3,7 @@ import ItemCard from './ItemCard';
 import { VERDICT_LABEL, loadLastItem } from './itemCheck';
 import type { LastItem as Last } from './itemCheck';
 import { ageMinutes, describeAge } from './pricesLib';
-import { VERDICT_CLASS, loadLastVs } from './itemVsView';
+import { VERDICT_CLASS, loadLastVs, sameItem } from './itemVsView';
 import type { LastVs } from './itemVsView';
 
 export function LastItemBody({ last, onNavigate, vs = null }: { last: Last | null; onNavigate: (id: string) => void; vs?: LastVs | null }) {
@@ -16,7 +16,7 @@ export function LastItemBody({ last, onNavigate, vs = null }: { last: Last | nul
           <p>
             <span className={`verdict verdict-${last.verdict}`}>{VERDICT_LABEL[last.verdict]}</span> {last.price ? `${last.price}. ` : ''}
             {last.headline}
-            {vs && vs.name === last.name && vs.baseType === last.baseType ? (
+            {vs && sameItem(vs, last) ? (
               <span className="iv-dash"><span className={`verdict ${VERDICT_CLASS[vs.tone]}`}>{vs.label}</span> {vs.headline}</span>
             ) : null}
           </p>
