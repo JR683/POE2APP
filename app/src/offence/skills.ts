@@ -6,7 +6,10 @@ export interface OffenceSkill {
   name: string; level: number; supports: string[]; enabled: boolean; set1: boolean; set2: boolean; slot: string | null; source: string | null;
 }
 export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
-export interface Offence { main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number> }
+export interface Offence {
+  main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number>;
+  offhand: OffenceWeapon | null; // O1b: the off hand item (a shield or a second weapon), so dual wield can be worked out
+}
 
 // PoB2 PlayerStat names for the main skill (they are 0 when Path of Building did not work the main skill out).
 export const OFFENCE_STATS = [
@@ -46,13 +49,13 @@ function findGroups(xml: string): OffenceSkill[] {
 }
 
 // The main hand weapon of the weapon set that the main skill uses (the same rule as the defence mods), lines as text.
-function findWeapon(xml: string): { weaponSet: 1 | 2; weapon: OffenceWeapon | null } {
+function findWeapon(xml: string, hand: 1 | 2 = 1): { weaponSet: 1 | 2; weapon: OffenceWeapon | null } {
   const items = /<Items\b([^>]*)>([\s\S]*?)<\/Items>/.exec(xml);
   const sets = items ? [...items[2].matchAll(/<ItemSet\b([^>]*)>([\s\S]*?)<\/ItemSet>/g)] : [];
   const set = items ? sets.find((m) => attr(m[1], 'id') === attr(items[1], 'activeItemSet')) ?? sets[0] : undefined;
   const weaponSet = activeWeaponSet(xml, !!set && attr(set[1], 'useSecondWeaponSet') === 'true');
   if (!items || !set) return { weaponSet, weapon: null };
-  const slot = weaponSet === 2 ? 'Weapon 1 Swap' : 'Weapon 1';
+  const slot = 'Weapon ' + hand + (weaponSet === 2 ? ' Swap' : '');
   const id = [...set[2].matchAll(/<Slot\b([^>]*?)\/?>/g)].find((m) => attr(m[1], 'name') === slot)?.[1];
   const itemId = id ? attr(id, 'itemId') : undefined;
   const item = itemId && itemId !== '0' ? [...items[2].matchAll(/<Item\b([^>]*)>([\s\S]*?)<\/Item>/g)].find((m) => attr(m[1], 'id') === itemId) : undefined;
@@ -82,11 +85,18 @@ export function findOffence(xml: string): Offence {
     const v = Number(attr(m[1], 'value'));
     if (OFFENCE_STATS.includes(stat) && Number.isFinite(v) && !(stat in stats)) stats[stat] = v;
   }
-  return { main: Number(build ? attr(build[1], 'mainSocketGroup') : 1) || 1, ...findWeapon(xml), groups: findGroups(xml), stats };
+  const off = findWeapon(xml, 2).weapon;
+  return { main: Number(build ? attr(build[1], 'mainSocketGroup') : 1) || 1, ...findWeapon(xml), offhand: off && { ...off, lines: off.lines.slice(0, 20) }, groups: findGroups(xml), stats };
 }
 
 // A saved character's offence data, cleaned: known fields only, short text, finite numbers. Missing means saved before 0.21.0.
 export function cleanOffence(raw: unknown): Offence | undefined {
+  const o = cleanBase(raw);
+  if (!o) return undefined;
+  return { ...o, offhand: cleanBase({ groups: [], weapon: (raw as Partial<Offence>).offhand })?.weapon ?? null };
+}
+
+function cleanBase(raw: unknown): Omit<Offence, 'offhand'> | undefined {
   const o = raw as Partial<Offence> | null;
   if (!o || typeof o !== 'object' || !Array.isArray(o.groups)) return undefined;
   const text = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '');

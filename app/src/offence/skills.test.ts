@@ -56,7 +56,7 @@ describe('O1a skills, weapon and offence stats from the build', () => {
     const o = cleanOffence({ main: 2, weaponSet: 3, code: 'AAAA', groups: [{ name: 'x'.repeat(90), level: 'a', supports: ['Freeze', 5], xml: '<a/>' }, null], weapon: { slot: 'Weapon 1', name: 'W', base: 'B', rarity: 'RARE', quality: 5, lines: ['a', 7, 'y'.repeat(200)], extra: 1 }, stats: { Speed: 1.5, Life: 9, TotalDPS: Infinity } });
     expect(o).toEqual({
       main: 2, weaponSet: 1, groups: [{ name: 'x'.repeat(60), level: 0, supports: ['Freeze'], enabled: true, set1: true, set2: true, slot: null, source: null }],
-      weapon: { slot: 'Weapon 1', name: 'W', base: 'B', rarity: 'RARE', quality: 5, lines: ['a', 'y'.repeat(140)] }, stats: { Speed: 1.5 },
+      weapon: { slot: 'Weapon 1', name: 'W', base: 'B', rarity: 'RARE', quality: 5, lines: ['a', 'y'.repeat(140)] }, offhand: null, stats: { Speed: 1.5 },
     });
     expect([cleanOffence(undefined), cleanOffence({ groups: 'no' })]).toEqual([undefined, undefined]);
   });

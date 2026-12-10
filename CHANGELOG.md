@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-10
+
+### Added
+- Weapon maths in the DPS engine, not on screen yet: from a weapon's own lines, its quality and its base numbers, the engine works out the damage range, attacks a second, critical chance and the weapon's own tooltip DPS the way Path of Building does. Six new community-tested rules in both rule packs, sources pinned to one Path of Building commit. The import now also keeps the off hand item, for dual wield. Nothing is shown yet. Import your build again to pick up the off hand.
+
 ## [0.21.0] - 2026-12-09
 
 ### Added
