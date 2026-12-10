@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.18] - 2026-12-10
+
+### Added
+- Build Planner: a Gear notes in the file card after The .build file. It lists the ten usual inventory slots and shows, as plain text, what the note on each slot will say in the game (the skills an item grants, with their supports). You can add your own note to any slot: it is kept in this browser and written into the .build file on its own line at the end of that slot's note. The description in the file is shown too, with its Also uses line. Your notes count includes the slot notes, and Start again from my character asks before dropping them.
+
 ## [0.21.17] - 2026-12-10
 
 ### Added

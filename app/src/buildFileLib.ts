@@ -16,6 +16,7 @@ export interface Plan {
   passives: PlanPassive[]; skills: PlanSkill[];
   left: PlanLeft[]; // skills the game gives you (items, default attack): not gems, so not in the file
   missing: number; // allocated nodes that this tree does not know
+  gear?: Record<string, string>; // your own notes on inventory slots: GGG inventory id to text
 }
 export interface PlanResult { plan: Plan | null; problem: string | null; warnings: string[] }
 
@@ -123,7 +124,7 @@ export function withAlsoUses(plan: Plan): string {
 }
 
 // One note per inventory id for the skills that items grant (never the default attack): one line each, the item named with GGG's <silver>{...} markup.
-export function slotNotes(plan: Plan): BuildSlot[] {
+export function itemSlotNotes(plan: Plan): BuildSlot[] {
   const by = new Map<string, PlanLeft[]>();
   for (const l of plan.left) {
     const id = fromGame(l) ? null : slotIdOf(l.slot);
@@ -141,6 +142,21 @@ export function slotNotes(plan: Plan): BuildSlot[] {
   });
 }
 
+// P10b: the slots the planner can put a note on. Flask1 and Charm1 only show as rows when an item grants a skill there.
+export const SLOT_LABELS: Record<string, string> = {
+  Weapon1: 'Weapon set 1', Weapon2: 'Weapon set 2', Helm1: 'Helmet', BodyArmour1: 'Body armour', Gloves1: 'Gloves', Boots1: 'Boots', Amulet1: 'Amulet', Belt1: 'Belt',
+  Ring1: 'Ring 1', Ring2: 'Ring 2', Flask1: 'Flask', Charm1: 'Charm',
+};
+export const GEAR_ORDER = ['Weapon1', 'Weapon2', 'Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2'];
+
+// The notes as they go into the file: what the items grant, then your own note for that slot on a last line of its own. A slot with only your note gets an entry without a unique name.
+export function slotNotes(plan: Plan): BuildSlot[] {
+  const own = (id: string): string => cleanNote(plan.gear?.[id] ?? '');
+  const items = itemSlotNotes(plan);
+  const out = items.map((s) => (own(s.inventory_id) ? { ...s, additional_text: `${s.additional_text}\n${own(s.inventory_id)}` } : s));
+  for (const id of Object.keys(SLOT_LABELS)) if (own(id) && !items.some((s) => s.inventory_id === id)) out.push({ inventory_id: id, additional_text: own(id) });
+  return out;
+}
 // A note as plain text for the app: GGG's tags such as <silver>{...} removed, the words inside kept.
 export function plainNote(s: string): string {
   let out = '';

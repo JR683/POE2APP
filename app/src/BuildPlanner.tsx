@@ -7,6 +7,7 @@ import { filePreview, importMessage, loadPlan, passiveGroups, planCounts, planFi
 import { parseTree } from './treeDataLib';
 import type { TreeData } from './treeDataLib';
 import { treeFileUrl } from './tree/treeLib';
+import GearNotes from './GearNotes';
 
 const SUB = "A plan from your imported character, kept in this browser. Export it as a .build file for the game's own Build Planner.";
 export type PlanTree = TreeData | 'loading' | 'missing';
@@ -166,8 +167,11 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: 
           <li>Move it into <code>Documents\My Games\Path of Exile 2\BuildPlanner</code>.</li>
           <li>In the game, open the Build Planner: the game finds the file by itself.</li>
         </ol>
-        <p className="def-hint">Not in the file yet: level stages, weapon-set passives and gear hints.{patchNote}</p>
+        <p className="def-hint">Not in the file yet: level stages and weapon-set passives. Gear notes are in the file (next card).{patchNote}</p>
         <details className="maths"><summary>Show the file</summary><div className="maths-body"><pre className="plan-json">{filePreview(plan)}</pre></div></details>
+      </section>
+      <section className="card def-card">
+        <GearNotes plan={plan} onChange={change} />
       </section>
     </div>
   );
