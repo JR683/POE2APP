@@ -31,3 +31,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.14.2 | 2026-12-09 | Defence rule pack for patch 1.0.0 (data/mechanics/poe2-1.0.0.json): every def... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |
 | 0.14.3 | 2026-12-09 | Defence rule pack for 0.5 Early Access (data/mechanics/poe2-0.5-ea.json): the... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |
 | 0.15.0 | 2026-12-09 | Defence hit core (no new screens yet): the engine works out how much of a hit... | npm run build | PASS: build ok, js 306 kB, 1 new test file passes | Harness |
+| 0.16.0 | 2026-12-09 | Defence pools and maximum hit (no new screens yet): damage goes to Energy Shi... | npm run build | PASS: build ok, js 307 kB, 1 new test file passes | Harness |

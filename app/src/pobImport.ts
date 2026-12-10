@@ -32,6 +32,7 @@ export const DEFENCE_STATS = [
   'LightningMaximumHitTaken', 'ChaosMaximumHitTaken',
 ];
 const MAX_CONFIG = 100;
+const PLACEHOLDERS = ['enemyPhysicalDamage', 'enemyFirePen', 'enemyColdPen', 'enemyLightningPen']; // PoB's default enemy, to compare with its numbers
 const MAX_CODE = 400_000;
 const MAX_XML = 6_000_000;
 const SOURCE = 'Path of Building 2 code';
@@ -139,6 +140,10 @@ function findConfig(xml: string): Record<string, boolean | number> {
     if (!a.name) continue;
     if (a.boolean !== undefined) out[a.name] = a.boolean === 'true';
     else if (a.number !== undefined) out[a.name] = Number(a.number);
+  }
+  for (const m of (set ? set[2] : cfg[2]).matchAll(/<Placeholder\b([^>]*?)\/?>/g)) {
+    const a = attrs(m[1]);
+    if (PLACEHOLDERS.includes(a.name) && !(a.name in out) && a.number !== undefined) out[a.name] = Number(a.number);
   }
   return cleanConfig(out);
 }

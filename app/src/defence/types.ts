@@ -53,6 +53,8 @@ export interface DefenceProfile {
   evasion: number;
   deflectionRating: number;
   blockPct: number;
+  evadePct?: number; // PoB's evade chance against its own default enemy, used when no enemy accuracy is given
+  deflectPct?: number; // PoB's deflect chance, same idea
   resist: Record<ResType, { total: number; max: number; maxAssumed: boolean }>; // total = before the cap (PoB value + over-cap)
   pdr: number; // extra physical damage reduction %, on top of Armour
   armourAppliesTo: Partial<Record<ResType, number>>; // % of Armour that also counts against this type
@@ -68,7 +70,9 @@ export interface DefenceProfile {
 export interface DamageEvent {
   kind: 'hit' | 'dot';
   damage: Partial<Record<DmgType, number>>;
-  enemy?: { overwhelm?: number; pen?: Partial<Record<ResType, number>>; exposed?: ResType[] };
+  enemy?: { overwhelm?: number; pen?: Partial<Record<ResType, number>>; exposed?: ResType[]; accuracy?: number };
+  evadable?: boolean; // false for boss red-flash skills; missing = true for hits
+  blockable?: boolean; // missing = true for hits
   state?: { shocked?: boolean; witheredStacks?: number };
   takenInc?: number;
   takenMore?: number[];

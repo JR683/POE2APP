@@ -81,6 +81,7 @@ export function takeHit(profile: DefenceProfile, ev: DamageEvent, pack: Mechanic
         total = Math.max(0, total - ow);
       }
       dr = total / 100;
+      if (profile.pdr > 0 && profile.origin.pdr) trace.push({ stage: 4, layer: 'extra PDR', type: t, before: profile.pdr, after: profile.pdr, applies: true, ruleIds: ['pdr.additive'], note: profile.origin.pdr });
       if (dr > 0 || ids.length) trace.push({ stage: 4, layer: 'damage reduction', type: t, before: d, after: d * (1 - dr), applies: dr > 0, ruleIds: ids, note: `${(dr * 100).toFixed(2)}% less` });
     } else if (dr > 0) {
       trace.push({ stage: 4, layer: 'armour', type: t, before: d, after: d * (1 - dr), applies: true, ruleIds: ['armour.hit_dr', 'armour.applies_to_other_types'], note: `${share}% of Armour applies` });

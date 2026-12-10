@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-09
+
+### Added
+- Defence pools and maximum hit (no new screens yet): damage goes to Energy Shield first (chaos does double damage to it, Bleeding and Poison skip it), then Life down to 1, then Runic Ward, then the last point of Life. The engine also finds the biggest hit of each damage type you can survive.
+- Extra physical damage reduction is now worked out as Path of Building's total minus what Armour alone gives (never below 0), and the trace says it was derived from Path of Building's total.
+
 ## [0.15.0] - 2026-12-09
 
 ### Added

@@ -7,5 +7,5 @@
   "treeVersion": "0_5",
   "targetVersion": "0_1",
   "defence": {"TotalEHP": 20655.164829356, "PhysicalMaximumHitTaken": 4724, "LightningMaximumHitTaken": 9168, "FireMaximumHitTaken": 11243, "ColdMaximumHitTaken": 13719, "ChaosMaximumHitTaken": 4618, "Life": 1889, "LifeUnreserved": 1889, "LifeRecoverable": 1889, "LifeRegenRecovery": 75.8, "Mana": 890, "ManaUnreserved": 890, "ManaRegenRecovery": 35.6, "EnergyShield": 1339, "EnergyShieldRecoveryCap": 1339, "EnergyShieldRegenRecovery": 0, "Ward": 248, "WardRegenRecovery": 12.4, "Evasion": 2131, "EvadeChance": 19, "MeleeEvadeChance": 19, "ProjectileEvadeChance": 19, "SpellEvadeChance": 19, "SpellProjectileEvadeChance": 19, "DeflectionRating": 0, "DeflectChance": 0, "Armour": 16977, "PhysicalDamageReduction": 63, "EffectiveBlockChance": 28, "EffectiveSpellBlockChance": 28, "FireResist": 67, "FireResistOverCap": 0, "ColdResist": 75, "ColdResistOverCap": 49, "LightningResist": 57, "LightningResistOverCap": 0, "ChaosResist": 37, "ChaosResistOverCap": 0},
-  "config": {}
+  "config": {"enemyPhysicalDamage": 965, "enemyFirePen": 3, "enemyColdPen": 3, "enemyLightningPen": 3}
 }
