@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-09
+
+### Added
+- Defence rule pack for 0.5 Early Access (data/mechanics/poe2-0.5-ea.json): the same rules as the 1.0.0 pack with the old numbers, plus the historical Armour rule from patch 0.1.0, so each 1.0 change can be compared and old results reproduced. This completes the defence foundations (D0).
+
 ## [0.14.2] - 2026-12-09
 
 ### Added
