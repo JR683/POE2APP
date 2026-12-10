@@ -2,11 +2,12 @@
 export const REPOE_BASE = 'https://repoe-fork.github.io/poe2/';
 export const CURRENT_PATCH_URL = 'https://data.exiledata.dev/current.json';
 
+export const modsUrl = (): string => `${REPOE_BASE}mods.min.json`;
 export const baseItemsUrl = (): string => `${REPOE_BASE}base_items.json`;
 export const exportVersionUrl = (): string => `${REPOE_BASE}exported-version.txt`;
 
 // O2: what the DPS engine needs of a weapon base. critPct is in percent (RePoE gives hundredths of a percent), attackTimeMs is one base attack.
-export interface BaseWeapon { physMin: number; physMax: number; attackTimeMs: number; critPct: number; range: number }
+export interface BaseWeapon { physMin: number; physMax: number; attackTimeMs: number; critPct: number; range: number; split?: Partial<Record<SplitType, number>> }
 
 export interface ItemBase {
   id: string;
@@ -49,8 +50,53 @@ function weaponOf(p: Obj): { weapon?: BaseWeapon } {
   return { weapon: { physMin: lo, physMax: hi, attackTimeMs: ms, critPct: Math.round(crit) / 100, range: int(p.range) ?? 0 } };
 }
 
+// P11b: some weapon bases deal part of their base damage as fire, cold, lightning or chaos through a hidden implicit (Frostbreath's
+// Runeforged Slim Mace: 50% cold). RePoE keeps it in the mods file only. Splits maps an implicit id to its shares; {} means none.
+export type SplitType = 'fire' | 'cold' | 'lightning' | 'chaos';
+export type Splits = Record<string, Partial<Record<SplitType, number>>>;
+const SPLIT_STAT = /^local_weapon_implicit_hidden_%_base_damage_is_(fire|cold|lightning|chaos)$/;
+// The implicit ids of released weapon bases, sorted.
+export function weaponImplicits(raw: unknown): string[] {
+  const ids = new Set<string>();
+  for (const entry of Object.values(obj(raw))) {
+    const o = obj(entry);
+    if (int(obj(o.properties).attack_time) === null || !Array.isArray(o.implicits)) continue;
+    for (const id of o.implicits) if (typeof id === 'string') ids.add(id);
+  }
+  return [...ids].sort();
+}
+// Reads the hidden shares of those ids from RePoE's mods file. An id it does not find gets {} so it is not asked for again.
+export function hiddenSplits(rawMods: unknown, ids: string[]): Splits {
+  const out: Splits = {};
+  for (const id of ids) {
+    const s: Partial<Record<SplitType, number>> = {};
+    for (const st of Array.isArray(obj(obj(rawMods)[id]).stats) ? (obj(obj(rawMods)[id]).stats as unknown[]) : []) {
+      const m = SPLIT_STAT.exec(str(obj(st).id));
+      const v = int(obj(st).min);
+      if (m && v !== null && v > 0 && v === int(obj(st).max)) s[m[1] as SplitType] = (s[m[1] as SplitType] ?? 0) + v;
+    }
+    out[id] = s;
+  }
+  return out;
+}
+// The list saved in data/game/bases.json, checked. Anything odd is dropped.
+export function readSplits(raw: unknown): Splits {
+  const out: Splits = {};
+  for (const [id, v] of Object.entries(obj(raw))) {
+    const s: Partial<Record<SplitType, number>> = {};
+    for (const [t, p] of Object.entries(obj(v))) if (['fire', 'cold', 'lightning', 'chaos'].includes(t) && int(p) !== null && (p as number) > 0) s[t as SplitType] = p as number;
+    out[id] = s;
+  }
+  return out;
+}
+function withSplit(w: { weapon?: BaseWeapon }, implicits: unknown, splits: Splits): { weapon?: BaseWeapon } {
+  if (!w.weapon || !Array.isArray(implicits)) return w;
+  const split: Partial<Record<SplitType, number>> = {};
+  for (const id of implicits) for (const [t, p] of Object.entries(typeof id === 'string' ? splits[id] ?? {} : {})) split[t as SplitType] = (split[t as SplitType] ?? 0) + (p ?? 0);
+  return Object.keys(split).length ? { weapon: { ...w.weapon, split } } : w;
+}
 // Keeps released equipment bases: one entry per id, named, no duplicates.
-export function trimBases(raw: unknown): ItemBase[] {
+export function trimBases(raw: unknown, splits: Splits = {}): ItemBase[] {
   const out: ItemBase[] = [];
   for (const [id, entry] of Object.entries(obj(raw))) {
     const o = obj(entry);
@@ -60,7 +106,7 @@ export function trimBases(raw: unknown): ItemBase[] {
     out.push({
       id, name, itemClass: str(o.item_class), dropLevel: int(o.drop_level), level: int(req.level),
       str: int(req.strength) ?? 0, dex: int(req.dexterity) ?? 0, int: int(req.intelligence) ?? 0,
-      uniqueOnly: o.release_state === 'unique_only', ...weaponOf(obj(o.properties)),
+      uniqueOnly: o.release_state === 'unique_only', ...withSplit(weaponOf(obj(o.properties)), o.implicits, splits),
       tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === 'string' && t !== 'default') : [],
     });
   }

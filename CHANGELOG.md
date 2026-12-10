@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.27] - 2026-12-10
+
+### Fixed
+- Hidden base damage on weapons. Some weapon bases deal part of their base damage as cold, fire, lightning or chaos through a hidden implicit (Frostbreath's Runeforged Slim Mace is half cold, Molten Hammer half fire). The game data import now reads those shares from RePoE's mods file and keeps them in data\game\bases.json; the mods file is downloaded only when a weapon implicit is new. The weapon maths splits the base first, rounded down like Path of Building, so the weapon you wear now matches the game on the Versus your build card and the Offence tab, and Show the maths names the split. A base name with several versions (one per unique) now says so instead of "old game data". Nothing is fetched while the app runs. New: app\src\hiddenSplit.test.ts. Edits: app\src\gameDataLib.ts, app\scripts\fetch-game-data.mjs, app\src\offence\weapon.ts, bases.ts, view.ts, app\src\itemVsBuild.ts, AGENTS.md, README.md, CHANGELOG.md.
+
 ## [0.21.26] - 2026-12-10
 
 ### Fixed

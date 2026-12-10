@@ -10,7 +10,7 @@ import { WEAPON_DMG, weaponStats } from './offence/weapon';
 import type { WeaponStats } from './offence/weapon';
 import type { SkillData } from './skillDataLib';
 
-export type VsKind = 'ok' | 'no-character' | 'no-weapon' | 'no-game-data' | 'old-game-data' | 'unknown-base' | 'not-a-weapon' | 'no-rules';
+export type VsKind = 'ok' | 'no-character' | 'no-weapon' | 'no-game-data' | 'old-game-data' | 'ambiguous-base' | 'unknown-base' | 'not-a-weapon' | 'no-rules';
 export type VsTone = 'better' | 'mixed' | 'worse' | 'unknown';
 export const SAME_BELOW = 2; // percent: a change smaller than this counts as about the same
 
@@ -139,7 +139,13 @@ export function compareWeapon(i: WeaponCompareInput): WeaponCompare {
   const nowBase = weaponBaseOf(i.bases, w.base);
   const nextBase = weaponBaseOf(i.bases, item.baseType as string);
   const hb = weaponHeader(i.item);
-  if (!nowBase || (!nextBase && !hb)) return unknown('old-game-data', 'The saved game data has no clear weapon numbers for one of the two bases.');
+  // P11b: a base name with several versions (one per unique) is named as such.
+  const many = (n: string): number => new Set(i.bases.filter((b) => b.name === n && b.weapon).map((b) => JSON.stringify(b.weapon))).size;
+  const vague = (n: string, mine: boolean): WeaponCompare => (many(n) > 1
+    ? unknown('ambiguous-base', `The game data has ${many(n)} versions of ${n} with different base numbers (one per unique), so the app cannot tell which one ${mine ? 'you wear.' : 'this is. Copy it in the game with Ctrl+C so its damage lines come along.'}`)
+    : unknown('old-game-data', 'The saved game data has no clear weapon numbers for one of the two bases.'));
+  if (!nowBase) return vague(w.base, true);
+  if (!nextBase && !hb) return vague(item.baseType as string, false);
   const nextLines = [...item.mods.flatMap((m) => m.text.split(' / ')), ...item.grantedSkills.map((g) => `Grants Skill: ${g}`)];
   const a = i.pack ? weaponStats({ quality: w.quality, lines: w.lines }, nowBase, i.pack, i.patch) : null;
   const b = i.pack ? weaponStats({ quality: item.quality ?? 0, lines: nextLines }, nextBase ?? NO_BASE, i.pack, i.patch) : null;

@@ -8,7 +8,7 @@ export function weaponBaseOf(bases: ItemBase[], name: string): WeaponBase | null
   const hits = bases.filter((b) => b.name === name && b.weapon);
   const w = hits[0]?.weapon;
   if (!w || hits.some((b) => JSON.stringify(b.weapon) !== JSON.stringify(w))) return null;
-  return { physMin: w.physMin, physMax: w.physMax, attackTimeMs: w.attackTimeMs, critPct: w.critPct };
+  return { physMin: w.physMin, physMax: w.physMax, attackTimeMs: w.attackTimeMs, critPct: w.critPct, ...(w.split ? { split: w.split } : {}) };
 }
 
 // Our own site's copy of the game data, fresh each time like the rule packs. Never throws: no data is an empty list.

@@ -5,7 +5,7 @@ import { findRule, rollup } from '../defence/pack';
 import type { Confidence, MechanicsPack, Rule } from '../defence/types';
 
 // critPct is in percent (5 means 5%); attackTimeMs is one base attack (645 is 1.55 a second).
-export interface WeaponBase { physMin: number; physMax: number; attackTimeMs: number; critPct: number }
+export interface WeaponBase { physMin: number; physMax: number; attackTimeMs: number; critPct: number; split?: Partial<Record<WeaponDmg, number>> }
 export interface WeaponInput { quality: number; lines: string[] }
 export const WEAPON_DMG = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const;
 export type WeaponDmg = (typeof WEAPON_DMG)[number];
@@ -35,6 +35,12 @@ const num = (v: unknown, fallback: number): number => (typeof v === 'number' && 
 const sign = (word: string): number => (word.toLowerCase() === 'reduced' ? -1 : 1);
 // Path of Building's round: halves go up.
 const round = (v: number, digits: number): number => Math.floor(v * 10 ** digits + 0.5) / 10 ** digits;
+// P11b: the base's own share of each damage type (a hidden implicit can move part of it to an element or chaos), rounded down like Path of Building.
+function baseOf(b: WeaponBase, t: WeaponDmg, k: 'physMin' | 'physMax'): number {
+  const s = b.split ?? {};
+  const share = t === 'physical' ? 100 - Object.values(s).reduce((a, v) => a + (v ?? 0), 0) : s[t] ?? 0;
+  return Math.floor((b[k] * Math.max(0, share)) / 100);
+}
 
 // Null when the pack has no weapon rules or the base has no attack time: nothing is guessed.
 export function weaponStats(w: WeaponInput, base: WeaponBase, pack: MechanicsPack, patch: string = pack.patch): WeaponStats | null {
@@ -71,8 +77,8 @@ export function weaponStats(w: WeaponInput, base: WeaponBase, pack: MechanicsPac
   const attackRate = round((1000 / base.attackTimeMs) * (1 + speedInc / 100), num(spd.params.roundDigits, 2));
   const damage: Partial<Record<WeaponDmg, WeaponRange>> = {};
   for (const t of WEAPON_DMG) {
-    const lo = (t === 'physical' ? base.physMin : 0) + addMin[t];
-    const hi = (t === 'physical' ? base.physMax : 0) + addMax[t];
+    const lo = baseOf(base, t, 'physMin') + addMin[t];
+    const hi = baseOf(base, t, 'physMax') + addMax[t];
     const min = t === 'physical' ? round(lo * (1 + physInc / 100) * (1 + quality / 100), pd) : t === 'chaos' ? lo : round(lo, ad);
     const max = t === 'physical' ? round(hi * (1 + physInc / 100) * (1 + quality / 100), pd) : t === 'chaos' ? hi : round(hi, ad);
     if (min > 0 && max > 0) damage[t] = { min, max, dps: ((min + max) / 2) * attackRate };

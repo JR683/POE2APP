@@ -94,6 +94,7 @@ function weaponView(o: Offence | undefined, bases: ItemBase[], index: GameIndex 
   rows.push({ label: 'Attacks per second', value: fmt(s.attackRate, 2) }, { label: 'Critical hit chance', value: `${fmt(s.critChance, 2)}%` });
   const m = s.sums;
   const maths = [
+    ...(hit.split ? [`Hidden base damage (game data): ${Object.entries(hit.split).map(([t, p]) => `${p}% ${t}`).join(', ')} of the ${hit.physMin}-${hit.physMax} base, rounded down; quality and increased physical damage leave that part alone`] : []),
     `Physical: ${hit.physMin}–${hit.physMax} base, + ${m.addMin.physical}–${m.addMax.physical} added, × (1 + ${tidy(m.physInc)}%), × (1 + ${tidy(m.quality)}% quality) = ${s.damage.physical ? `${fmt(s.damage.physical.min)}–${fmt(s.damage.physical.max)}` : '0'}`,
     ...WEAPON_DMG.filter((t: WeaponDmg) => t !== 'physical' && s.damage[t]).map((t) => `${cap(t)}: ${s.damage[t]!.min}–${s.damage[t]!.max} added`),
     `Attacks a second: 1000 / ${hit.attackTimeMs} ms = ${fmt(1000 / hit.attackTimeMs, 2)}, × (1 + ${tidy(m.speedInc)}%) = ${fmt(s.attackRate, 2)}`,

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
-import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason } from '../src/gameDataLib.ts';
+import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason, hiddenSplits, modsUrl, readSplits, weaponImplicits } from '../src/gameDataLib.ts';
 
 import { SKILL_COMMITS_URL, SKILL_FILES, itemSkillsGuardReason, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, skillsUpToDate, trimSkills } from '../src/skillDataLib.ts';
 
@@ -19,6 +19,7 @@ if (process.argv.includes('--dry')) {
   console.log('fetch-game-data: dry run, no network. It would ask for:');
   console.log(exportVersionUrl());
   console.log(baseItemsUrl());
+  console.log(modsUrl() + ' (only when a weapon implicit is new)');
   console.log(CURRENT_PATCH_URL);
   for (const u of [treeDataUrl(), treeSpriteJsonUrl('skills'), treeSpriteJsonUrl('frame'), treeSpriteJsonUrl('jewel'), TREE_COMMITS_URL]) console.log(u);
   console.log('fetch-game-data: dry run done, nothing was written');
@@ -67,6 +68,27 @@ async function updateSkills() {
   }
 }
 
+// P11b: the hidden share of base damage that is fire, cold, lightning or chaos (Frostbreath's cold), read from RePoE's mods file. That file is
+// downloaded only when a weapon implicit is missing from the list saved in data\game\bases.json, so most runs reuse it. A failure keeps the saved list.
+async function updateSplits(rawBases) {
+  const basesPath = join(dataDir, 'bases.json');
+  let saved = {};
+  try {
+    saved = readSplits(existsSync(basesPath) ? JSON.parse(readFileSync(basesPath, 'utf8')).splits : null);
+  } catch {
+    saved = {};
+  }
+  const ids = weaponImplicits(rawBases);
+  if (ids.every((id) => id in saved)) return saved;
+  try {
+    const splits = hiddenSplits(JSON.parse(await getText(modsUrl())), ids);
+    console.log('fetch-game-data: read the mods file, ' + Object.values(splits).filter((s) => Object.keys(s).length).length + ' weapon implicits move base damage to an element or chaos');
+    return splits;
+  } catch (err) {
+    console.error('fetch-game-data: mods file: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved damage splits were kept)');
+    return saved;
+  }
+}
 // P08a: the passive tree from GGG's official export, trimmed to data\game\tree.json. A failure here never touches the item bases.
 async function updateTree() {
   const treePath = join(dataDir, 'tree.json');
@@ -112,8 +134,11 @@ try {
 }
 
 let bases = [];
+let splits = {};
 try {
-  bases = trimBases(JSON.parse(await getText(baseItemsUrl())));
+  const rawBases = JSON.parse(await getText(baseItemsUrl()));
+  splits = await updateSplits(rawBases);
+  bases = trimBases(rawBases, splits);
   if (bases.length === 0) errors.push('no item bases were found in the export');
 } catch (err) {
   errors.push(err instanceof Error ? err.message : String(err));
@@ -150,10 +175,10 @@ try {
 
 const fetchedAt = new Date().toISOString();
 const stamp = { patch: dataPatch, source: 'RePoE PoE2 export', fetchedAt };
-writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, items: bases }));
+writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, splits, items: bases }));
 const treeNodes = await updateTree();
 await updateSkills();
-const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length }, guard: null, errors };
+const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length, splitWeapons: bases.filter((b) => b.weapon && b.weapon.split).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);
 for (const message of errors) console.error('fetch-game-data: ' + message);
