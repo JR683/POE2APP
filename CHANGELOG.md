@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.6] - 2026-12-10
+
+### Added
+- Passive tree data, not on screen yet: the game data import now also saves the passive tree from GGG's official export as data/game/tree.json (nodes, connections, classes, icon and frame rectangles, and the tree patch from the export's commit message). A tree with more than 20% fewer nodes than the saved one is refused and the last good copy kept. A character imported from Path of Building 2 now keeps its allocated passive nodes, class, ascendancy, attribute choices and jewel sockets (node ids only, never the code). The Passive tree page itself comes in the next P08 steps.
+
 ## [0.21.5] - 2026-12-10
 
 ### Changed

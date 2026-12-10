@@ -1,11 +1,12 @@
 // Imports PoE2 game data (item bases) from the RePoE export, stamps it with the export's patch, and
 // records the live game patch from ExileData. Usage (from app\): node scripts\fetch-game-data.mjs [--dry]
 //   --dry  print the addresses it would ask for, with no network use
-// Writes data\game\bases.json and data\game\index.json. Run by Jerry, and by the hourly deploy workflow.
+// Writes data\game\bases.json, data\game\index.json and (P08a) data\game\tree.json. Run by Jerry, and by the hourly deploy workflow.
 // Exit code: 0 saved (or refused by the guard, last good copy kept), 1 failed (nothing replaced).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
 import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason } from '../src/gameDataLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,6 +18,7 @@ if (process.argv.includes('--dry')) {
   console.log(exportVersionUrl());
   console.log(baseItemsUrl());
   console.log(CURRENT_PATCH_URL);
+  for (const u of [treeDataUrl(), treeSpriteJsonUrl('skills'), treeSpriteJsonUrl('frame'), treeSpriteJsonUrl('jewel'), TREE_COMMITS_URL]) console.log(u);
   console.log('fetch-game-data: dry run done, nothing was written');
   process.exit(0);
 }
@@ -30,6 +32,37 @@ async function getText(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`${url} answered HTTP ${res.status}`);
   return res.text();
+}
+
+// P08a: the passive tree from GGG's official export, trimmed to data\game\tree.json. A failure here never touches the item bases.
+async function updateTree() {
+  const treePath = join(dataDir, 'tree.json');
+  const savedTree = parseTree(existsSync(treePath) ? readFileSync(treePath, 'utf8') : '');
+  try {
+    const raw = JSON.parse(await getText(treeDataUrl()));
+    const sprites = {};
+    for (const sheet of ['skills', 'frame', 'jewel']) sprites[sheet] = JSON.parse(await getText(treeSpriteJsonUrl(sheet)));
+    let stamp = { patch: null, commit: null };
+    try {
+      stamp = parseTreeCommit(JSON.parse(await getText(TREE_COMMITS_URL)));
+    } catch {
+      stamp = { patch: null, commit: null };
+    }
+    if (!stamp.patch && savedTree) stamp = { patch: savedTree.patch === 'unknown' ? null : savedTree.patch, commit: stamp.commit ?? savedTree.commit };
+    const tree = trimTree(raw, sprites, stamp);
+    if (tree.nodes.length === 0) throw new Error('no tree nodes were found in the export');
+    const refused = treeGuardReason(savedTree ? savedTree.nodes.length : null, tree.nodes.length);
+    if (refused) {
+      console.error('fetch-game-data: the new tree was not used (' + refused + '); the saved tree was kept');
+      return savedTree ? savedTree.nodes.length : 0;
+    }
+    writeFileSync(treePath, JSON.stringify(tree));
+    console.log('fetch-game-data: saved ' + tree.nodes.length + ' tree nodes, tree patch ' + tree.patch);
+    return tree.nodes.length;
+  } catch (err) {
+    console.error('fetch-game-data: tree: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved tree was left as it was)');
+    return savedTree ? savedTree.nodes.length : 0;
+  }
 }
 
 mkdirSync(dataDir, { recursive: true });
@@ -52,7 +85,10 @@ try {
 } catch (err) {
   errors.push(err instanceof Error ? err.message : String(err));
 }
-if (errors.length > 0 || !dataPatch) fail(errors.join('; ') + ' (the saved game data was left as it was)');
+if (errors.length > 0 || !dataPatch) {
+  await updateTree();
+  fail(errors.join('; ') + ' (the saved game data was left as it was)');
+}
 
 // Guard: an export that is more than 20% smaller than the saved one, or has an older patch, is not used.
 const saved = previous && previous.dataPatch ? { patch: previous.dataPatch, bases: previous.counts.bases ?? 0 } : null;
@@ -60,6 +96,7 @@ const refused = guardReason(saved, { patch: dataPatch, bases: bases.length });
 if (refused && previous) {
   previous.guard = { patch: dataPatch, bases: bases.length };
   writeFileSync(indexPath, JSON.stringify(previous, null, 2) + '\n');
+  await updateTree();
   console.error(`fetch-game-data: the new export was not used (${refused}); the saved game data was kept`);
   process.exit(0);
 }
@@ -81,7 +118,8 @@ try {
 const fetchedAt = new Date().toISOString();
 const stamp = { patch: dataPatch, source: 'RePoE PoE2 export', fetchedAt };
 writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, items: bases }));
-const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length }, guard: null, errors };
+const treeNodes = await updateTree();
+const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);
 for (const message of errors) console.error('fetch-game-data: ' + message);

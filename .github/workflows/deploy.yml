@@ -41,7 +41,7 @@ jobs:
         run: |
           BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           mkdir -p data/prices data/game
-          for f in prices/index.json prices/etags.json game/index.json game/bases.json; do
+          for f in prices/index.json prices/etags.json game/index.json game/bases.json game/tree.json; do
             curl -fsSL --retry 2 --max-time 60 "$BASE/$f" -o "data/$f" || rm -f "data/$f"
           done
           if [ -f data/prices/index.json ]; then

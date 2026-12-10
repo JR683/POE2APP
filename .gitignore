@@ -31,3 +31,6 @@ desktop.ini
 # (A leftover index.json from before is kept out of git too.)
 data/prices/*
 data/game/*
+
+# Vitest cache
+.vitest/
