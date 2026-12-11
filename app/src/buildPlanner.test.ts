@@ -53,7 +53,7 @@ describe('P09b Build Planner page', () => {
   });
   it('shows the plan: tiles, passives with notes, skills with supports, and the file card', () => {
     const html = page(PLAN);
-    for (const t of ['Rolow the Titan', 'Export .build', 'Start again from my character', 'Passive points', 'Your notes', 'Heavy Hits', 'Resolute Technique', 'Aftershocks', 'Jewel socket', 'Take this first.', 'Main slam.', 'Stun II, Heft', 'Harbinger of Madness', 'not in the file', 'rolow-the-titan.build', '7 passives, 1 skills, 3 notes', 'patch 0.5.5', 'BuildPlanner', '1 allocated passives are not on this tree', '+ note']) expect(html).toContain(t);
+    for (const t of ['Rolow the Titan', 'Export .build', 'Start again from my character', 'Passive points', 'Your notes', 'Heavy Hits', 'Resolute Technique', 'Aftershocks', 'Jewel socket', 'Take this first.', 'Main slam.', 'Stun II, Heft', 'Harbinger of Madness', 'not in the file', 'rolow-the-titan.build', '7 passives, 1 skills, 3 notes', 'patch 0.5.5', 'BuildPlanner', '1 allocated passive is not on this tree (patch 0.5.5)', '+ note']) expect(html).toContain(t);
   });
   it('opens one note for editing', () => {
     const html = page(PLAN, null, TREE, 'p:mace10');

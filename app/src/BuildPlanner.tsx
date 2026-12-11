@@ -1,7 +1,7 @@
 // P09b: the Build Planner page. A plan made from the imported character, kept in this browser, with notes and an Export .build button.
 import { useEffect, useMemo, useState } from 'react';
 import type { Character } from './pobImport';
-import { NOTE_MAX, buildFileText, parseBuildFile, planFromCharacter } from './buildFileLib';
+import { NOTE_MAX, buildFileText, lostNodes, missingWords, parseBuildFile, planFromCharacter } from './buildFileLib';
 import type { Plan } from './buildFileLib';
 import { filePreview, importMessage, loadPlan, passiveGroups, planCounts, planFileName, savePlan, withName, withPassiveNote, withSkillNote } from './planStore';
 import { parseTree } from './treeDataLib';
@@ -116,7 +116,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
         <div className="plan-bar">
           <label className="plan-name">Plan name <input value={plan.name} maxLength={80} onChange={(e) => change(withName(plan, e.target.value))} /></label>
           <button type="button" className="off-btn" onClick={() => download(planFileName(plan), buildFileText(plan))}>Export .build</button>
-          <button type="button" className="off-btn quiet" disabled={!fresh?.plan} onClick={() => (again || c.notes === 0 ? start() : setAgain(true))}>{again ? 'Press again to drop your notes' : 'Start again from my character'}</button>
+          <button type="button" className="off-btn" disabled={!fresh?.plan} onClick={() => (again || c.notes === 0 ? start() : setAgain(true))}>{again ? 'Press again to drop your notes' : 'Start again from my character'}</button>
           {importer}
         </div>
         {made ? <p className="def-hint">{made}</p> : null}
@@ -140,7 +140,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
               </ul>
             </div>
           ))}
-          <p className="def-hint">Small passives and attribute picks are in the file too ({c.small + c.attributes}). The game has no field for the attribute you pick, so the file says it in the hover note (for example Take Strength here.).{plan.missing ? ` ${plan.missing} allocated passives are not on this tree and are left out.` : ''}</p>
+          <p className="def-hint">Small passives and attribute picks are in the file too ({c.small + c.attributes}). The game has no field for the attribute you pick, so the file says it in the hover note (for example Take Strength here.).{plan.missing ? ` ${missingWords(character && typeof tree === 'object' ? lostNodes(character, tree) : [], plan.missing, character?.treeVersion, plan.patch)}` : ''}</p>
         </section>
         <section className="card def-card">
           <h3>Skills</h3>
@@ -178,7 +178,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
         <details className="maths"><summary>Show the file</summary><div className="maths-body"><pre className="plan-json">{filePreview(plan)}</pre></div></details>
       </section>
       <section className="card def-card">
-        <GearNotes plan={plan} onChange={change} />
+        <GearNotes plan={plan} onChange={change} gear={character?.gear} game={game} />
       </section>
     </div>
   );

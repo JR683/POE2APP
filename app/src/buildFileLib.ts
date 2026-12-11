@@ -34,6 +34,18 @@ const noPlan = (problem: string): PlanResult => ({ plan: null, problem, warnings
 const baseOf = (source: string): string => (source.startsWith('Item:') ? source.split(':').slice(2).join(':').split(',').slice(1).join(',').trim().slice(0, 60) : '');
 const itemOf = (source: string): string => (source.startsWith('Item:') ? source.split(':').slice(2).join(':').split(',')[0].trim() || 'an item' : 'the game');
 
+// BPICONS1b: the allocated nodes a tree does not know, and the words for them: the node ids, both tree versions and what to do.
+export function lostNodes(c: Character, tree: TreeData): number[] {
+  const known = new Set(tree.nodes.filter((n) => n[8]).map((n) => n[0]));
+  return [...new Set(c.tree?.nodes ?? [])].filter((id) => !known.has(id)).sort((a, b) => a - b);
+}
+export function missingWords(ids: number[], count: number, from: string | null | undefined, now: string | null): string {
+  const n = ids.length || count;
+  const which = ids.length ? ` (node${n === 1 ? '' : 's'} ${ids.slice(0, 6).join(', ')}${n > 6 ? ', ...' : ''})` : '';
+  const pob = from ? `uses tree ${from.split('_').join('.')}` : 'tree version was not kept at import';
+  return `${n} allocated passive${n === 1 ? '' : 's'}${which} ${n === 1 ? 'is' : 'are'} not on this tree (patch ${now ?? 'unknown'}) and left out of the file. Your Path of Building 2 build ${pob}. In Path of Building 2, switch the build to the current tree version and save, then import it again on the Character page.`;
+}
+
 // The plan for a character: every allocated passive (with the attribute choice as a note) and every gem skill with its supports.
 export function planFromCharacter(c: Character | null, tree: TreeData | null): PlanResult {
   if (!c) return noPlan('Import your character first (Character page).');
@@ -67,7 +79,7 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
     }
   }
   const warnings: string[] = [];
-  if (missing > 0) warnings.push(`${missing} allocated passives are not on this tree and are left out of the file.`);
+  if (missing > 0) warnings.push(missingWords(lostNodes(c, tree), missing, c.treeVersion, tree.patch));
   if (!skills.length && (c.offence?.groups ?? []).some((g) => !g.source)) warnings.push('This character was imported before skill ids were kept, so the file has no skills. Import it again on the Character page.');
   const worn = wornOf(c.gear);
   const asc = c.ascendancy || '';

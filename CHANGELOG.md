@@ -6,6 +6,17 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.43] - 2026-12-11
+
+### Added
+- Build Planner gear notes show the full item inline (BPICONS1b, version 0.21.43, approved mockup look A): under each item name, its class, item level, quality, armour, evasion, energy shield or ward, runes and Corrupted from the import, the base item's level and attribute needs and block chance (marked base), then every line the import kept, with implicit, rune, enchant, crafted, fractured and desecrated lines tagged. A weapon also shows its damage by type, attacks per second, critical hit chance and weapon DPS, worked out on this PC by the existing weapon engine from the base numbers and the item's own lines (before skills, supports, passive tree and enemy); lines the engine does not count, such as Bonded lines, are marked not counted. Data: character.gear from the import and the app's own copy of the base items; nothing is fetched from anyone else. Items with no import data keep their short lines. Skills and supports are unchanged. New app/src/GearFull.tsx and app/src/planGear.test.ts.
+
+### Changed
+- Build Planner: Start again from my character is now the normal gold button (no layout change).
+
+### Fixed
+- Build Planner: the missing passive warning now names the node ids, the app's tree patch and the tree version of the Path of Building 2 build, and says to switch the build to the current tree in Path of Building 2, save, and import it again. Before, it only gave a count.
+
 ## [0.21.42] - 2026-12-11
 
 ### Added

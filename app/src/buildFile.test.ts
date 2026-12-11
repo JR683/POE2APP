@@ -38,7 +38,7 @@ describe('P09a plan and .build file', () => {
     expect(p.passives.map((x) => [x.id, x.node])).toEqual([['mace10', 3], ['attributes51', 4], ['armour7', 5]]);
     expect(p.passives[1]).toMatchObject({ name: 'Intelligence', auto: 'Take Intelligence here.' });
     expect(p.missing).toBe(1);
-    expect(r.warnings[0]).toContain('1 allocated passives');
+    expect(r.warnings[0]).toContain('1 allocated passive (node 99) is not on this tree (patch 0.5.5)');
     expect(p.skills.map((s) => [s.id, s.level, s.supports.map((x) => x.id)])).toEqual([['Metadata/Items/Gems/SkillGemForgeHammer', 10, ['Metadata/Items/Gems/SupportGemStunTwo', 'Metadata/Items/Gems/SupportGemFieryDeath']]]);
     expect(p.left).toEqual([{ name: 'Harbinger of Madness', from: "Sadist's Mercy", slot: null, rarity: null, supports: [], base: 'Flanged Mace' }]);
     expect([p.name, p.ascendancy, p.patch, p.description]).toEqual(['Titan build, level 80', 'Warrior1', '0.5.5', 'Titan (Warrior), level 80. Planned in POE2APP from a Path of Building 2 import.']);
