@@ -41,6 +41,8 @@ export function fxOf(r: GemRule, v: number, speed: string): Fx {
   if (r.effect === 'extraArea') return { text: `+${plural(2 * v, 'area')} (one each side)`, tone: 'hit' };
   if (r.effect === 'extraUse') return { text: `cast ${plural(v, 'more time')}`, tone: 'hit' };
   if (r.effect === 'noCrit') return { text: 'cannot crit', tone: 'nc' };
+  if (r.effect === 'noDamage') return { text: `deals no ${scopeOf(r)}damage`, tone: 'less' };
+  if (r.effect === 'penetrate') return { text: `penetrates ${tidy(v)}% ${scopeOf(r)}resistance`, tone: 'more' };
   return { text: 'not counted: critical hits', tone: 'nc' };
 }
 

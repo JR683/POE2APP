@@ -77,7 +77,7 @@ export function againstEnemy(r: UseResult, e: Enemy, curses: Curse[], armourK = 
     let taken = 1 + e.takenMore / 100;
     if (t !== 'physical') {
       const res = on.reduce((n, c) => n + (c.res[t] ?? 0), 0);
-      taken = damageTaken(e, t, res, pen[t]);
+      taken = damageTaken(e, t, res, (pen[t] ?? 0) + (r.pen?.[t] ?? 0)); // HIT4: penetration from supports
     } else if (armourK > 0 && e.armour !== null) {
       const a = Math.max(0, e.armour - cut);
       taken *= 1 - a / (a + armourK * hit);

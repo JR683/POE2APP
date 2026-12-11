@@ -7,6 +7,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Added
+- Support gem data (HIT4, version stays 0.21.54): the gem data now also reads the supports that live in other.lua (Concussive Runes, Fist Of Kalguur, Vruun's Aftermath), so run node scripts\fetch-game-data.mjs once after this; every stat of the supports on your build has a rule (not damage, no elemental or chaos damage, elemental penetration, or listed as not worked out yet by name); elemental penetration lowers the enemy resistance in the hit against the enemy; the new rules only name stats that the Path of Building 1.0 export (what the deploy fetches) still has
+
+### Added
 - Critical hits on weapon attacks (HIT3, version stays 0.21.54): a Critical hits row on the damage card (chance from the weapon times the increased crit chance lines, the crit bonus from the rules for the patch, new rule crit.base_bonus 100 in both packs), the hit and damage a second count them; the check against Path of Building gets Critical hit chance, Critical bonus damage and Hit chance rows and divides its DPS by its hit chance; the Build Planner counts the weapon's class and the tree and gear attack speed lines
 
 ### Added

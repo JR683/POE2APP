@@ -19,7 +19,7 @@ export interface GemData extends GemStamp { counts: { gems: number; supports: nu
 export interface GemSkillData extends GemStamp { skills: ActiveEntry[] }
 
 // DX1a: the parser version. A saved file from another version is fetched again even when Path of Building did not change.
-export const GEM_PARSER = 3; // DX1b: 3 keeps the minion types a gem summons
+export const GEM_PARSER = 4; // DX1b: 3 keeps the minion types a gem summons; HIT4: 4 also reads the supports in other.lua
 // Named level numbers that are not about damage or speed (needs, costs, reservation, scaling); every other named number is kept,
 // so a number a later patch adds (an added attack time) is kept without a code change.
 const SKIP_KEYS = ['levelRequirement', 'actorLevel', 'spiritReservationFlat', 'manaMultiplier', 'reservationMultiplier', 'PvPDamageMultiplier'];
@@ -163,7 +163,7 @@ export function trimGems(i: GemInput): { gems: GemData; skills: GemSkillData } {
     for (const l of lists) for (const x of l) if (want.has(x.effect) && !seen.has(x.effect)) seen.set(x.effect, x);
     return [...seen.values()].sort((a, b) => a.effect.localeCompare(b.effect));
   };
-  const supports = pick(i.supportTexts.map(parseSupportLua));
+  const supports = pick([...i.supportTexts, ...i.skillTexts].map(parseSupportLua)); // HIT4: a few supports live in other.lua
   const skills = pick([...i.skillTexts, ...i.supportTexts].map(parseActiveLua), new Set([...wanted, ...extra]));
   // DX1a: a part that is a hidden support (Blasphemy turns its curse into an aura) is kept apart from the support gems.
   const partSupports = pick([...i.supportTexts, ...i.skillTexts].map(parseSupportLua), extra).filter((p) => !skills.some((s) => s.effect === p.effect));

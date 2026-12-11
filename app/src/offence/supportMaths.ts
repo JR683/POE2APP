@@ -14,7 +14,7 @@ export interface NotCounted { source: string; stat: string; reason: string }
 export interface SupportUse { support: SupportEntry; level: number }
 export interface SupportSum {
   more: Record<HitType, number>; inc: Record<HitType, number>; speedMore: number; speedInc: number;
-  projectiles: number; chains: number; extraAreas: number; extraUses: number; noCrit: boolean;
+  projectiles: number; chains: number; extraAreas: number; extraUses: number; noCrit: boolean; pen: Partial<Record<HitType, number>>;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; ruleIds: string[]; confidence: GemRule['confidence'] | null; // null: no rule was used
 }
 
@@ -26,7 +26,7 @@ export const weakest = (list: GemRule['confidence'][]): GemRule['confidence'] =>
 
 // Adds up the supports that fit the skill (skill types from the gem data). A support that does not fit is listed and not used.
 export function sumSupports(list: SupportUse[], skillTypes: string[], kind: SkillKind, rules: GemRule[]): SupportSum {
-  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, extraAreas: 0, extraUses: 0, noCrit: false, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
+  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, extraAreas: 0, extraUses: 0, noCrit: false, pen: {}, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
   const used: GemRule['confidence'][] = [];
   for (const { support, level } of list) {
     if (!supportFits(support, skillTypes)) {
@@ -41,6 +41,10 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
         continue;
       }
       if (r.effect === 'ignore' || r.effect === 'cooldownInc') continue;
+      if (r.effect === 'later') {
+        s.notCounted.push({ source: support.name, stat, reason: r.note ?? 'not worked out yet' }); // HIT4
+        continue;
+      }
       const use = r.params?.use;
       if (typeof use === 'string' && use !== kind) continue;
       const f = (k: FactorKind): void => void s.factors.push({ name: stat, source: support.name, kind: k, ruleId: r.id, value });
@@ -53,6 +57,8 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
       else if (r.effect === 'extraArea') s.extraAreas += 2 * value;
       else if (r.effect === 'extraUse') s.extraUses += value;
       else if (r.effect === 'noCrit') s.noCrit = true;
+      else if (r.effect === 'noDamage') for (const t of typesOf(r)) s.more[t] = 0; // HIT4: Brutality
+      else if (r.effect === 'penetrate') for (const t of typesOf(r)) s.pen[t] = (s.pen[t] ?? 0) + value;
       else {
         f('later');
         s.notCounted.push({ source: support.name, stat, reason: 'critical hits are not in the average hit yet' });

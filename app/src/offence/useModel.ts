@@ -21,6 +21,7 @@ export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
   parts: HitPart[]; repeats: number; hitsPerUse: Scenarios; usesPerSecond: number; perUse: Scenarios; perSecond: Scenarios;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; noCrit: boolean; ruleIds: string[]; confidence: GemRule['confidence'] | null; assumptions: Assumptions;
+  pen?: Partial<Record<HitType, number>>; // HIT4: resistance penetration from supports
   dot?: SkillDot[]; // DX5a: the skill's own damage over time a second (Contagion), apart from hit DPS
 }
 
@@ -90,5 +91,6 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
     perSecond: { one: perUse.one * usesPerSecond, pack: perUse.pack * usesPerSecond },
     factors: sum.factors, notCounted: sum.notCounted, notFitting: sum.notFitting, noCrit: sum.noCrit, ruleIds: sum.ruleIds, confidence: sum.confidence, assumptions,
     ...(dot.length ? { dot } : {}),
+    ...(Object.keys(sum.pen).length ? { pen: sum.pen } : {}),
   };
 }
