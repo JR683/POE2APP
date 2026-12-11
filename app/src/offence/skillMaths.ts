@@ -9,6 +9,7 @@ import type { GameIndex, ItemBase } from '../gameDataLib';
 import type { MechanicsPack } from '../defence/types';
 import type { WeaponDmg, WeaponStats } from './weapon';
 import type { ActiveEntry } from '../gemDataLib';
+import timeRaw from '../../../data/patch/added-attack-time.json?raw';
 import type { GemSet } from './gemLoader';
 import type { SupportUse } from './supportMaths';
 import { DEFAULT_PACK, evaluate } from './useModel';
@@ -19,12 +20,14 @@ export interface SkillHit {
   ranges: Partial<Record<WeaponDmg, { min: number; max: number }>>; avgHit: number;
   freeRate: number; // uses a second with no cooldown
   addedMs: number; // HIT1: attack time the skill adds to the weapon's own, in ms (0 for most skills)
+  scales?: boolean; // ATK10: the added time is part of the base time, so attack speed shortens it too (1.0 Added Attack Time)
+  minMs?: number; // ATK10: the skill's minimum use time in ms (0 when none)
   rate: number; // uses a second, held back by the cooldown when there is one
   dps: number;
 }
 
 // added: flat damage added to the attack (from tree and gear), taken with the weapon hit before the skill multiplier.
-export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}, addedMs = 0, mod = 1): SkillHit {
+export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}, addedMs: number | AttackTime = 0, mod = 1): SkillHit {
   const mult = levelValue(s.mult, level);
   const speedMult = levelValue(s.speed, level);
   const cooldown = levelValue(s.cooldown, level);
@@ -40,11 +43,16 @@ export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Pa
   }
   // HIT1: a skill that adds attack time of its own (Leap Slam adds 650 ms) works on 1 / (the weapon's time + that), as Path of Building does.
   // HIT2: Path of Building: Speed = 1 / (base time / round((1 + increased) x more, 2) + added time); the skill's own attack speed changes the weapon rate first.
-  const r0 = w.attackRate * (1 + speedMult / 100) * mod;
-  const swing = addedMs > 0 && r0 > 0 ? 1 / (1 / r0 + addedMs / 1000) : r0;
+  // ATK10: 1.0 Added Attack Time is added to the weapon's time before attack speed: speed / (1 / (weapon rate x skill speed) + added). A minimum use time caps the rate.
+  const t: AttackTime = typeof addedMs === 'number' ? { ...NO_TIME, ms: addedMs } : addedMs;
+  const base = w.attackRate * (1 + speedMult / 100);
+  const r0 = base * mod;
+  const plus = t.ms / 1000;
+  const swing0 = t.ms > 0 && r0 > 0 ? (t.scales ? mod / (1 / base + plus) : 1 / (1 / r0 + plus)) : r0;
+  const swing = t.minMs > 0 ? Math.min(swing0, 1000 / t.minMs) : swing0;
   const freeRate = Math.max(0, swing);
   const rate = cooldown > 0 ? Math.min(freeRate, 1 / cooldown) : freeRate;
-  return { name: s.name, part: s.part, level, mult, speedMult, cooldown, ranges, avgHit, freeRate, addedMs, rate, dps: avgHit * rate };
+  return { name: s.name, part: s.part, level, mult, speedMult, cooldown, ranges, avgHit, freeRate, addedMs: t.ms, scales: t.scales, minMs: t.minMs, rate, dps: avgHit * rate };
 }
 
 // HIT1: the attack time a skill adds, in ms, from its stat set in the gem data (total_attack_time_+_ms). 0 when it has none.
@@ -52,6 +60,39 @@ export function addedAttackMs(skill: ActiveEntry | null | undefined, part: strin
   const s = skill?.sets.find((x) => x.label === part) ?? skill?.sets[0];
   const v = s?.stats.find((x) => x.stat === 'total_attack_time_+_ms')?.values;
   return v === undefined ? 0 : Math.max(0, levelValue(v, level));
+}
+// ATK10: a skill's own attack time: the gem data first (additional_weapon_base_attack_time_ms, Path of Building's Added Attack Time stat; then
+// 0.5 total_attack_time_+_ms, added after attack speed), else data/patch/added-attack-time.json for gem data with the attack speed it names.
+export interface AttackTime { ms: number; scales: boolean; minMs: number; from: string; note: string }
+export const NO_TIME: AttackTime = { ms: 0, scales: false, minMs: 0, from: '', note: '' };
+export interface TimeEntry { skill: string; addedMs: number | null; speed: number; note?: string; claim: string }
+export interface TimeFile { schema: 1; id: string; patchFrom: string; source: { title: string; url: string }; skills: TimeEntry[] }
+export function parseTimeFile(text: string): TimeFile | null {
+  try {
+    const j = JSON.parse(text) as Partial<TimeFile> | null;
+    return j && j.schema === 1 && typeof j.patchFrom === 'string' && Array.isArray(j.skills) ? (j as TimeFile) : null;
+  } catch {
+    return null;
+  }
+}
+export const TIME_FILE = parseTimeFile(timeRaw);
+export function attackTimeOf(skill: ActiveEntry | null | undefined, e: SkillEntry, level: number, file: TimeFile | null = TIME_FILE): AttackTime {
+  if (!skill) return NO_TIME;
+  const s = skill.sets.find((x) => x.label === e.part) ?? skill.sets[0];
+  const stat = (id: string): number | null => {
+    const v = s?.stats.find((x) => x.stat === id)?.values;
+    return v === undefined ? null : Math.max(0, levelValue(v, level));
+  };
+  const minMs = stat('skill_minimum_use_time_ms') ?? 0;
+  const own = stat('additional_weapon_base_attack_time_ms');
+  if (own !== null) return { ...NO_TIME, ms: own, scales: true, minMs, from: 'the gem data' };
+  const total = stat('total_attack_time_+_ms');
+  if (total !== null) return { ...NO_TIME, ms: total, minMs, from: 'the gem data' };
+  const f = file?.skills.find((x) => x.skill === e.name && x.speed === levelValue(e.speed, level));
+  if (!f || !file) return { ...NO_TIME, minMs };
+  if (f.addedMs === null) return { ...NO_TIME, minMs, note: `${e.name}'s added attack time (not worked out yet)` };
+  const note = f.note ? `${f.note} (not counted)` : '';
+  return { ms: f.addedMs, scales: true, minMs, from: `${file.source.title}, from patch ${file.patchFrom}`, note };
 }
 export interface AltSkill { index: number; supports: string[]; hit: SkillHit }
 // The other skills of the build that the app can work out: switched on in the weapon set of the main skill, needing a weapon type the

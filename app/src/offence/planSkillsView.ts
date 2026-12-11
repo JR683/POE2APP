@@ -7,7 +7,7 @@ import { classifyStat } from '../gemRulesLib';
 import type { SkillData } from '../skillDataLib';
 import { weaponBaseOf } from './bases';
 import type { GemSet } from './gemLoader';
-import { addedAttackMs, skillHit } from './skillMaths';
+import { attackTimeOf, skillHit } from './skillMaths';
 import { pickPool } from './modPool';
 import { speedMod } from './treeGear';
 import { valueAt } from './supportMaths';
@@ -109,7 +109,7 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     if (why || !entry || !ws || !w) { out.set(s.id, { stats: null, why, supports }); continue; }
     const ownSk = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk : undefined;
     const sp = pool && ownSk ? pickPool(pool.lines, ownSk.types, 'attack', []).speedInc : 0; // HIT3: the tree and gear speed lines
-    const h = skillHit(entry, s.level, ws, {}, addedAttackMs(ownSk, entry.part, s.level), speedMod(sp, 1));
+    const h = skillHit(entry, s.level, ws, {}, attackTimeOf(ownSk, entry, s.level), speedMod(sp, 1));
     const gemTypes = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk.types ?? [] : [];
     const cries = pb && gemTypes.length ? criesOn(pb, gemTypes, h.rate) : null;
     const types = WEAPON_DMG.filter((t) => h.ranges[t]);

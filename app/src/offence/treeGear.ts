@@ -4,7 +4,7 @@ import type { SkillEntry } from '../skillDataLib';
 import type { AtkRow } from './attackView';
 import { lineUsed, pickAdded, pickPool } from './modPool';
 import type { PoolLine, PoolMods } from './modPool';
-import { addedAttackMs, skillHit } from './skillMaths';
+import { attackTimeOf, skillHit } from './skillMaths';
 import type { MainUse, SkillHit } from './skillMaths';
 import { HIT_TYPES, sumSupports } from './supportMaths';
 import type { HitType } from './supportMaths';
@@ -36,8 +36,9 @@ export function atkPick(use: MainUse, e: SkillEntry, ws: WeaponStats, c: Ctx, on
   const added = on ? pickAdded(c.lines, types, 'attack', c.ticked) : {};
   const sum = sumSupports(use.supports, types, 'attack', c.rules);
   const mod = speedMod(sum.speedInc + pool.speedInc, sum.speedMore);
-  const ms = addedAttackMs(use.skill, e.part, use.level);
-  const h = skillHit(e, use.level, ws, added, ms, mod);
+  const at = attackTimeOf(use.skill, e, use.level); // ATK10
+  const ms = at.ms;
+  const h = skillHit(e, use.level, ws, added, at, mod);
   const byType: AtkPick['byType'] = {};
   for (const t of HIT_TYPES) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
   return { pool, h, mod, ms, byType };
@@ -81,9 +82,20 @@ export function treeRow(
 }
 
 // The attack-rate line of the maths: the same sum Path of Building does.
+// ATK10: 1.0 Added Attack Time goes on the weapon's time before attack speed; a minimum use time caps the rate.
+function scaledTime(p: AtkPick, rate: number): string {
+  const s = 1 + p.h.speedMult / 100;
+  const w = s === 1 ? fmt(rate, 2) : `(${fmt(rate, 2)} \u00d7 ${fmt(s, 2)})`;
+  const sum = p.ms > 0 ? `(1 / ${w} + ${fmt(p.ms / 1000, 2)})` : `(1 / ${w})`;
+  const lead = `${p.mod === 1 ? '1' : fmt(p.mod, 2)} / ${sum}`;
+  const min = p.h.minMs ?? 0;
+  const cap = min > 0 && p.h.freeRate >= 1000 / min - 1e-9 ? `, at most 1 / ${fmt(min / 1000, 2)}` : '';
+  return `${lead}${cap} = ${fmt(p.h.freeRate, 3)}`;
+}
 export function timeText(p: AtkPick, rate: number): string {
   const f = (1 + p.h.speedMult / 100) * p.mod;
   const r = f === 1 ? fmt(rate, 2) : `${fmt(rate, 2)} \u00d7 ${fmt(f, 2)}`;
+  if ((p.ms > 0 && p.h.scales) || (p.h.minMs ?? 0) > 0) return scaledTime(p, rate);
   if (p.ms > 0)
     return `1 / (1 / ${f === 1 ? r : `(${r})`} + ${fmt(p.ms / 1000, 2)}) = ${fmt(p.h.freeRate, 3)}`;
   return `${r} = ${fmt(p.h.freeRate, 3)}`;

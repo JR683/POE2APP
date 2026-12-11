@@ -98,3 +98,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.53 | 2026-12-11 | Version 0.21.53, a new Damage over time card on the Offence tab, after Your o... | npm run build | PASS: build ok, js 619 kB, 2 new test files pass | Harness |
 | 0.21.54 | 2026-12-11 | Version 0.21.54, a Show skill dropdown in the header of the Main skill card o... | npm run build | PASS: build ok, js 624 kB, 1 new test files pass | Harness |
 | 0.21.55 | 2026-12-11 | Aftershocks from supports and the release of 0.21.55 (HIT5): Aftershock II's ... | npm run build | PASS: build ok, js 636 kB, 1 new test files pass | Harness |
+| 0.21.56 | 2026-12-11 | Added Attack Time from 1.0 and the release of 0.21.56 (ATK10): from 1.0 Total... | npm run build | PASS: build ok, js 643 kB, 1 new test files pass | Harness |

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "added-attack-time",
+  "patchFrom": "1.0.0",
+  "source": {"title": "the 1.0.0 patch notes", "by": "Grinding Gear Games (pathofexile2.com forum, post 683)", "url": "https://exilesbase.com/poe2/patch-notes/1.0.0", "accessed": "2026-12-11"},
+  "about": "ATK10: from 1.0.0 Total Attack Time became Added Attack Time, added to the weapon's time before attack speed; the 1.0 gem data has no number for it yet. An entry counts only for gem data with its speed (the skill's attack speed in the 1.0 gem data) and no attack time stat of its own. addedMs null: not worked out yet.",
+  "skills": [
+    {"skill": "Armour Breaker", "addedMs": 150, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.15 seconds Added Attack Time."},
+    {"skill": "Earthshatter", "addedMs": 100, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.1 seconds Added Attack Time."},
+    {"skill": "Forge Hammer", "addedMs": 300, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.3 seconds Added Attack Time."},
+    {"skill": "Leap Slam", "addedMs": 650, "speed": 0, "note": "a long leap adds up to 0.5 s more", "claim": "Now has +0.65 seconds to Added Attack Time, plus up to 0.5 seconds based on distance travelled. Now has a minimum use time of 0.65 seconds."},
+    {"skill": "Molten Blast", "addedMs": 200, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.2 seconds Added Attack Time."},
+    {"skill": "Sunder", "addedMs": 700, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and an Added Attack Time of 0.7 seconds, which scales with Attack Speed."},
+    {"skill": "Volcanic Fissure", "addedMs": 150, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.15 seconds Added Attack Time."},
+    {"skill": "Escape Shot", "addedMs": 400, "speed": 0, "claim": "Now has 0.4 seconds Added Attack Time. Now has a minimum use time of 0.5 seconds."},
+    {"skill": "Spiral Volley", "addedMs": 400, "speed": 0, "claim": "Now has +0.4 seconds Added Attack Time instead of +0.4 seconds Total Attack Time."},
+    {"skill": "Pounce", "addedMs": 350, "speed": 0, "claim": "Now has 0.35 seconds Added Attack Time. Now has a minimum use time of 0.5 seconds."},
+    {"skill": "Wing Blast", "addedMs": 300, "speed": 0, "claim": "Now has 0.3 seconds Added Attack Time."},
+    {"skill": "Blood Hunt", "addedMs": 150, "speed": 0, "claim": "Now has 0.15 seconds Added Attack Time."},
+    {"skill": "Disengage", "addedMs": 200, "speed": 0, "claim": "Now has 0.2 seconds Added Attack Time."},
+    {"skill": "Rake", "addedMs": 400, "speed": 0, "claim": "Now has 0.4 seconds Added Attack Time."},
+    {"skill": "Spear of Solaris", "addedMs": 1400, "speed": 0, "claim": "Now has 1.4 seconds Added Attack Time."},
+    {"skill": "Thunderous Leap", "addedMs": 1100, "speed": 0, "claim": "Now has 1.1 seconds Added Attack Time. Now has a minimum use time of 0.7 seconds."},
+    {"skill": "Hand of Chayula", "addedMs": 500, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and an Added Attack Time of 0.5 seconds."},
+    {"skill": "Vaulting Impact", "addedMs": 1000, "speed": 0, "claim": "Now has 1 second Added Attack Time."},
+    {"skill": "Whirling Assault", "addedMs": 1500, "speed": 0, "claim": "Now has 1.5 seconds added attack time."},
+    {"skill": "Shattering Spite", "addedMs": 450, "speed": 0, "claim": "Now has 0.45 seconds Added Attack Time."},
+    {"skill": "Molten Crash", "addedMs": 650, "speed": 0, "claim": "Now has 0.65 seconds Added Attack Time."},
+    {"skill": "Starborn Onslaught", "addedMs": 1500, "speed": 0, "claim": "Now has 1.5 seconds Added Attack Time."},
+    {"skill": "Rolling Slam", "addedMs": null, "speed": 0, "claim": "Not worked out yet: the notes give no number for Rolling Slam, only that every Total Attack Time became Added Attack Time."}
+  ]
+}

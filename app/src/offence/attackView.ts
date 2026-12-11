@@ -21,7 +21,7 @@ import { pickAdded } from './modPool';
 import { gainOn, uptime } from './providers';
 import type { ProviderUse } from './providers';
 import { AFTERSHOCK_TICK, supportRows } from './atkSupports';
-import { addedAttackMs } from './skillMaths';
+import { attackTimeOf } from './skillMaths';
 import { atkPick, timeText, treeRow } from './treeGear';
 import { critOf, critRow, critText } from './crit';
 import type { Crit } from './crit';
@@ -215,7 +215,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   if (use.status !== 'attack' || !skill || !entry || !a.ws || !a.cls || !entry.weapons.includes(a.cls))
     return null;
   const added = pickAdded(b.pool.lines, skill.types, 'attack', b.ticked);
-  const addedMs = addedAttackMs(skill, entry.part, use.level);
+  const at = attackTimeOf(skill, entry, use.level); // ATK10
+  const addedMs = at.ms;
   const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules };
   const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
   const h = pk.h;
@@ -302,7 +303,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     (cr && !cr.never ? `with ${fmt(cr.chance, 2)}% crits${DOT}` : '') +
     typed(cur.r.hitByType) + (names.length ? ` · was ${n1(base.perHit)} without ${list(names)}` : '');
   const held = h.rate < h.freeRate;
-  const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack` : ''}, skill ${sign(h.speedMult)}%${pk.mod !== 1 ? `, supports, tree and gear ${sign(Number(((pk.mod - 1) * 100).toFixed(2)))}%` : ''}`;
+  const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack${at.scales ? ' before attack speed' : ''}${at.minMs > 0 ? `, at least ${fmt(at.minMs / 1000, 2)} s a use` : ''}` : ''}, skill ${sign(h.speedMult)}%${pk.mod !== 1 ? `, supports, tree and gear ${sign(Number(((pk.mod - 1) * 100).toFixed(2)))}%` : ''}`;
   const second = [
     was,
     scenario === 'pack'
@@ -327,7 +328,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const lost = vs && vs.skipped.length ? `${list(vs.skipped)} (do not work on this ${word})` : '';
   const unread = b.pool.lines.filter((l) => l.status === 'unknown').length; // HIT2
   const tree = unread ? `${unread} tree and gear lines not read yet (see Where the damage comes from)` : '';
-  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, aftSup, tree, cr ? '' : 'critical hits', lost]
+  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, aftSup, at.note, tree, cr ? '' : 'critical hits', lost]
     .filter(Boolean)
     .join(DOT);
   const gains = Object.entries(cur.gain)
