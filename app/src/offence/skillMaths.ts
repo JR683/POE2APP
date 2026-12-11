@@ -85,6 +85,8 @@ export function mainSkillUse(o: Offence | undefined, set: GemSet | null | undefi
 }
 
 // O7c: the main skill, unless it is an item skill or has no DPS: then the first gem damage skill the app can work out, with one line why.
+// DX4: cries, heralds, curses and marks are never the damage skill; they work through the other skills.
+const NOT_DAMAGE = ['Warcry', 'Herald', 'AppliesCurse', 'Mark'];
 export interface DamagePick { use: MainUse; why: string }
 export function damageUse(o: Offence | undefined, set: GemSet | null | undefined, a: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }): DamagePick {
   const main = mainSkillUse(o, set, a);
@@ -95,7 +97,10 @@ export function damageUse(o: Offence | undefined, set: GemSet | null | undefined
   for (const [i, x] of o.groups.entries()) {
     if (i === o.main - 1 || !x.enabled || x.source || !x.name || !(o.weaponSet === 1 ? x.set1 : x.set2)) continue;
     const use = mainSkillUse({ ...o, main: i + 1 }, set, a);
-    if (use.status === 'ok' || use.status === 'attack') return { use, why: `Showing ${x.name}: your main skill in Path of Building (${g.name || 'none'}) has no DPS here, so this card uses the first damage skill the app can work out.` };
+    const types = use.skill?.types ?? [];
+    const idle = use.status === 'ok' && !use.result?.perHit;
+    const skip = idle || NOT_DAMAGE.some((t) => types.includes(t));
+    if (!skip && (use.status === 'ok' || use.status === 'attack')) return { use, why: `Showing ${x.name}: your main skill in Path of Building (${g.name || 'none'}) has no DPS here, so this card uses the first damage skill the app can work out.` };
   }
   return { use: main, why: '' };
 }

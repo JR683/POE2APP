@@ -104,7 +104,7 @@ function findEnemy(xml: string): OffenceEnemy | undefined {
   const sets = [...cfg[2].matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)];
   const set = sets.find((m) => attr(m[1], 'id') === attr(cfg[1], 'activeConfigSet')) ?? sets[0];
   const raw: Record<string, unknown> = { res: {} };
-  for (const m of (set ? set[2] : cfg[2]).matchAll(/<Input\b([^>]*?)\/>?>/g)) {
+  for (const m of (set ? set[2] : cfg[2]).matchAll(/<Input\b([^>]*?)\/?>/g)) {
     const name = attr(m[1], 'name') ?? '';
     const n = attr(m[1], 'number');
     if (name === 'enemyIsBoss') raw.boss = attr(m[1], 'string');

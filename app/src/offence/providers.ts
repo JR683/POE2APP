@@ -14,7 +14,16 @@ export type Ranges = Partial<Record<HitType, Range>>;
 // pct of the hit gained as another type on skills with every type in needs, while empowered.
 export interface Gain { source: string; type: HitType; pct: number; needs: string[]; empowers: number; cycle: number; pobCounts: boolean }
 // One damage event (a corpse, a kill, a cycle): never added to DPS.
-export interface EventPart { source: string; label: string; per: string; min: number; max: number; pobCounts: boolean; note: string }
+export interface EventPart {
+  source: string;
+  label: string;
+  per: string;
+  min: number;
+  max: number;
+  types: string;
+  pobCounts: boolean;
+  note: string;
+}
 export interface Aftershock { extra: number; condition: string; on: boolean; pobCounts: boolean }
 export interface ProviderUse { source: string; cycle: number; empowers: number; gains: Gain[]; own: EventPart | null; events: EventPart[]; after: Aftershock | null; later: string[] }
 export interface Ctx {
@@ -78,6 +87,10 @@ function ruled(sk: ActiveEntry, level: number, rules: GemRule[], effect: string)
   return out;
 }
 const counts = (r?: GemRule): boolean => r?.params?.pobCounts !== false;
+// The damage types of a hit, for the screens (fire and cold).
+const typesOf = (r: Ranges): string => {
+  return HIT_TYPES.filter((t) => (r[t]?.max ?? 0) > 0).join(' and ');
+};
 
 function warcryInto(u: ProviderUse, sk: ActiveEntry, level: number, cdr: number, ctx: Ctx): void {
   const get = (effect: string): number => ruled(sk, level, ctx.rules, effect)[0]?.v ?? 0;
@@ -88,7 +101,10 @@ function warcryInto(u: ProviderUse, sk: ActiveEntry, level: number, cdr: number,
     u.gains.push({ source: sk.name, type: r.params?.type as HitType, pct: v, needs, empowers: u.empowers, cycle: u.cycle, pobCounts: counts(r) });
   }
   const hit = scaled(statRanges(sk, level), ctx.pool(sk.types, false));
-  if (hit.max > 0) u.own = { source: sk.name, label: sk.name, per: 'cycle', ...hit, pobCounts: true, note: '' };
+  if (hit.max > 0) {
+      const types = typesOf(statRanges(sk, level));
+      u.own = { source: sk.name, label: sk.name, per: 'cycle', ...hit, types, pobCounts: true, note: '' };
+    }
   const a = ruled(sk, level, ctx.rules, 'aftershock')[0];
   const condition = String(a?.r.params?.condition ?? '');
   if (a) u.after = { extra: a.v, condition, on: !!ctx.ticked?.includes(condition), pobCounts: counts(a.r) };
@@ -121,7 +137,7 @@ function heraldInto(u: ProviderUse, sk: ActiveEntry, level: number, ctx: Ctx): v
     if (m) convertPhys(r, m[1] as HitType, valueAt(st.values, level));
   }
   const hit = scaled(r, ctx.pool(sk.types, true));
-  u.events.push({ source: sk.name, label: `${sk.name} ${set.label.toLowerCase()}`, per: 'kill or shatter', ...hit, pobCounts: true, note: '' });
+  u.events.push({ source: sk.name, label: `${sk.name} ${set.label.toLowerCase()}`, per: 'kill or shatter', ...hit, types: typesOf(r), pobCounts: true, note: '' });
 }
 // A skill the gem grants (Combust): its own damage once for each corpse.
 function partInto(u: ProviderUse, p: ActiveEntry, level: number, ctx: Ctx): void {
@@ -132,7 +148,7 @@ function partInto(u: ProviderUse, p: ActiveEntry, level: number, ctx: Ctx): void
   const k = mp && power !== undefined ? effectMath('morePerPower', mp.v, power) : 1;
   const hit = scaled(r, ctx.pool(p.types, false));
   const note = mp && power === undefined ? `${mp.v}% more for each point of corpse power is not counted until the power is set` : '';
-  u.events.push({ source: u.source, label: p.name, per: 'corpse', min: hit.min * k, max: hit.max * k, pobCounts: counts(mp?.r), note });
+  u.events.push({ source: u.source, label: p.name, per: 'corpse', min: hit.min * k, max: hit.max * k, types: typesOf(r), pobCounts: counts(mp?.r), note });
 }
 
 // Cooldown recovery from the supports of a group, read through the rules.
