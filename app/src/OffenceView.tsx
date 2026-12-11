@@ -22,6 +22,9 @@ import { buildModPool, loadTree } from './offence/modPool';
 import OtherPanel from './offence/OtherCards';
 import GemChecks from './offence/GemChecksCard';
 import DotCard from './offence/DotCard';
+import MainPickCard, { PickNote, PickedCard } from './offence/MainPickCard';
+import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMainPick, saveOf } from './offence/mainPick';
+import type { MainSave } from './offence/mainPick';
 import { armourKOf, loadTables } from './offence/enemyPick';
 import { loadModTable } from './modLinesLib';
 import type { ModTable } from './modLinesLib';
@@ -56,17 +59,18 @@ function Lead({ text }: { text: string }) {
   return <><b>{text.slice(0, i + 1)}</b>{m ? <>{m[1]}<b>{m[2]}</b>{m[3]}</> : rest}</>;
 }
 
-function MainCard({ m, offer }: { m: MainView; offer?: ReactNode }) {
+function MainCard({ m, offer, picker, note, dim }: { m: MainView; offer?: ReactNode; picker?: ReactNode; note?: ReactNode; dim?: boolean }) {
   return (
     <section className="card def-card">
-      <h3>{m.status === 'no-data' ? 'Main skill' : `Main skill: ${m.name}`} <span className="cf cf-derived" title="Numbers exported by Path of Building">{m.chip}</span></h3>
+      <h3 className={picker ? 'ms-h3' : undefined}>{m.status === 'no-data' ? 'Main skill' : `Main skill: ${m.name}`} <span className="cf cf-derived" title="Numbers exported by Path of Building">{m.chip}</span>{picker}</h3>
       {m.level > 0 ? <p className="def-hint">Level {m.level}{m.supports.length ? ` · ${m.supports.join(', ')}` : ''}</p> : null}
-      {m.reason ? <div className="off-zero"><Lead text={m.reason} /></div> : (
-        <div className="tiles off-tiles">
+      {m.reason ? <div className={dim ? 'off-zero ms-dim' : 'off-zero'}><Lead text={m.reason} /></div> : (
+        <div className={dim ? 'tiles off-tiles ms-dim' : 'tiles off-tiles'}>
           {m.tiles.map((t) => <div className="tile" key={t.label}><div className="k">{t.label}</div><div className="big">{t.value}</div><small>{t.sub}</small></div>)}
         </div>
       )}
-      {offer}
+      {note}
+      {dim ? null : offer}
       {m.status === 'no-data' ? null : (
         <Maths>
           {m.checks.length ? m.checks.map((c) => (
@@ -157,29 +161,53 @@ function AltCard({ a, onBack }: { a: AltItem; onBack: () => void }) {
 }
 
 type OffenceChar = { offence?: Offence; tree?: CharacterTree; gear?: GearItem[]; level?: number };
-interface BodyProps { character: OffenceChar | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null }
+interface BodyProps { character: OffenceChar | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null; initialMain?: MainSave | null }
 // Everything the tab shows, from props only, so tests can render it without fetch.
-export function OffenceBody({ character, set, game, packId = null, initialPick = null }: BodyProps) {
+export function OffenceBody({ character: base, set, game, packId = null, initialPick = null, initialMain }: BodyProps) {
   const [pick, setPick] = useState<string | null>(initialPick);
-  if (!character) return <div className="def"><section className="card def-card"><h3>Offence</h3><p className="muted">Import your character on the Stats &amp; import tab first.</p></section></div>;
+  // MS1: the skill picked in Show skill, saved in this browser only. A saved skill the import no longer has is cleared.
+  const [saved, setSaved] = useState<MainSave | null>(() => (initialMain !== undefined ? initialMain : loadMainPick()));
+  const res = resolvePick(base?.offence, saved);
+  useEffect(() => {
+    if (res.stale) saveMainPick(null);
+  }, [res.stale]);
+  if (!base) return <div className="def"><section className="card def-card"><h3>Offence</h3><p className="muted">Import your character on the Stats &amp; import tab first.</p></section></div>;
   if (!set || !game) return <div className="def"><section className="card def-card"><h3>Offence</h3><p className="muted">Loading the rule packs and game data…</p></section></div>;
   const pack = pickPack(set, packId)?.pack ?? null;
-  const v = buildOffenceView(character, game.bases, game.index, pack);
-  const alt = buildAltView(v.main, character, game.bases, game.index, pack, game.skills ?? null);
+  const v = buildOffenceView(base, game.bases, game.index, pack);
+  const o1 = base.offence;
+  const o2 = o1 ? pickedOffence(o1, res.index, base.gear) : o1;
+  const picked = !!o1 && o2 !== o1;
+  // From here on, character is the import as the cards read it: the picked skill is the main skill, with its weapon set.
+  const character = picked ? { ...base, offence: o2 } : base;
+  const wv = picked ? buildOffenceView(character, game.bases, game.index, pack).weapon : v.weapon;
+  const choices = choicesOf(o1);
+  const pobAt = (o1?.main ?? 1) - 1;
+  const pobName = o1?.groups[pobAt]?.name ?? '';
+  const choose = (index: number | null) => {
+    const g = index === null || index === pobAt ? undefined : o1?.groups[index];
+    const next = g ? saveOf(g) : null;
+    saveMainPick(next);
+    setSaved(next);
+  };
+  const alt = buildAltView(v.main, base, game.bases, game.index, pack, game.skills ?? null);
     const ws = weaponOf(character.offence, game.bases, game.index, pack);
   const cls = game.bases.find((b) => b.name === character.offence?.weapon?.base)?.itemClass ?? null;
   const pool = buildModPool(character, game.tree ?? null, game.mods ?? null);
+  const bad = picked ? notWorked(o2, game.gems, game.skills, ws, cls) : null;
+  const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
+  const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
   const chosen = alt.items.find((i) => i.name === pick) ?? null;
   const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">
-      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
-      <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />
+      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} />}<WeaponCard w={wv} /></div>
+      {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
-      <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
-      <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
+      {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
+      {bad ? null : <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
         <GemChecks offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
-      </SourcesCard>
+      </SourcesCard>}
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />

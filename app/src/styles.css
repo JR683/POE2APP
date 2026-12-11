@@ -439,6 +439,12 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .def .dx-dot td small { display: block; color: #a89d7d; font-size: 0.74rem; }
 .def .dx-differ { border: 1px dashed #8a7431; background: rgba(43, 36, 16, 0.45); border-radius: 6px; padding: 8px 12px; margin: 10px 0 4px; font-size: 0.84rem; color: #e9dfc0; }
 .def .dx-differ b { color: #f1c46b; }
+.def .ms-h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.def .ms-head { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.78rem; font-weight: 400; color: #a89d7d; }
+.def .ms-sel { background: #1b1710; color: #e9dfc0; border: 1px solid #8a7431; border-radius: 6px; padding: 4px 8px; font-size: 0.82rem; max-width: 100%; }
+.def .ms-note { border: 1px dashed #8a7431; background: rgba(43, 36, 16, 0.45); border-radius: 6px; padding: 8px 12px; margin: 10px 0 4px; font-size: 0.84rem; color: #e9dfc0; }
+.def .ms-note b { color: #f1c46b; }
+.def .ms-dim { opacity: 0.55; }
 @media (max-width: 720px) { .def .o8-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .def .dx-card label { white-space: nowrap; margin-right: 6px; }
 .def .dx-card .fx, .def .dx-card .dx-pob { white-space: normal; }

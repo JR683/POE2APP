@@ -6,8 +6,10 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.54] - 2026-12-11
+
 ### Added
-- Main skill picker library (MS1a, no screen yet, version stays 0.21.53): mainPick.ts keeps the skill picked in Show skill in this browser only (poe2app.mainSkill), lists every skill group of the import, finds the saved skill again (or says the import no longer has it), and builds the copy of the import the cards read for the picked skill, with the weapon set it uses; a skill picked this way is worked out as it is, with no fall back to another skill; the check against Path of Building says DIFFERENT MAIN SKILL when the pick is not its main skill; nothing is fetched
+- Version 0.21.54, a Show skill dropdown in the header of the Main skill card on the Offence tab: pick any skill group of the import (every group is listed with its level, Path of Building's main skill marked) and every Offence card works out that skill, with no fall back to another one; the weapon card shows the weapon set the picked skill uses; the Main skill card keeps Path of Building's own numbers, dimmed, with a Showing note and a Back button; a skill with no numbers here (a warcry, a herald, a curse, a mark, an item skill the game data lacks) says why instead of guessing; the check against Path of Building says DIFFERENT MAIN SKILL when the pick is not its main skill, and saves nothing; the pick is saved in this browser only (poe2app.mainSkill), and a saved skill the import no longer has is cleared with one line saying so; nothing is fetched
 
 ## [0.21.53] - 2026-12-11
 
