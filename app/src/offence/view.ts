@@ -20,8 +20,8 @@ export interface SkillRow { name: string; level: number; supports: string[]; mai
 export interface OffenceView { main: MainView; weapon: WeaponView; skills: SkillRow[]; notWorkedOut: string[] }
 
 export const NOT_WORKED_OUT_LIST = [
-  'DPS of other skills: only weapon attacks, from the skill and weapon alone; spells and minions are not covered yet',
-  'Supports, passive tree, buffs and charges on top of the weapon number',
+  'DPS of other skills: weapon attacks from the skill and weapon alone; the main skill with its supports when it is a spell; minions are not covered yet',
+  'Supports on weapon attacks; passive tree and gear on top of gems (next step, O7); buffs and charges',
   'Enemy resistances and armour against your hits',
   "Damage over time worked out by the app (Path of Building's number is shown)",
 ];

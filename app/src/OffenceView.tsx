@@ -15,18 +15,21 @@ import type { AltItem, AltView } from './offence/altView';
 import { loadSkills } from './offence/skillMaths';
 import { itemSkillRows } from './offence/itemSkillsView';
 import ItemSkillsCard from './ItemSkillsCard';
+import SupportsCard from './offence/SupportsCard';
+import { loadGemSet } from './offence/gemLoader';
+import type { GemSet } from './offence/gemLoader';
 import type { SkillData } from './skillDataLib';
 import { buildOffenceView } from './offence/view';
 import type { MainView, SkillRow, WeaponView } from './offence/view';
 
-interface GameData { bases: ItemBase[]; index: GameIndex | null; skills?: SkillData | null }
+interface GameData { bases: ItemBase[]; index: GameIndex | null; skills?: SkillData | null; gems?: GemSet | null }
 let gameOnce: Promise<GameData> | null = null;
 // Our own saved game data, once per page load.
 function useGameData(): GameData | null {
   const [g, setG] = useState<GameData | null>(null);
   useEffect(() => {
     let alive = true;
-    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills()]).then(([bases, index, skills]) => ({ bases, index, skills }));
+    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills(), loadGemSet()]).then(([bases, index, skills, gems]) => ({ bases, index, skills, gems }));
     gameOnce.then((d) => alive && setG(d));
     return () => {
       alive = false;
@@ -157,6 +160,7 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
   return (
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
+      <SupportsCard offence={character.offence} set={game.gems} />
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />
