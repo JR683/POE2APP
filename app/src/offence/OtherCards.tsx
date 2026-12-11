@@ -17,6 +17,9 @@ import { damageUse } from './skillMaths';
 import type { Offence } from './skills';
 import type { MechanicsPack } from '../defence/types';
 import { DEFAULT_PACK } from './useModel';
+import PobCheckPart from './PobCheckCard';
+import { attackMissing, pobCheck } from './pobCheck';
+import type { PobCheck } from './pobCheck';
 import type { WeaponStats } from './weapon';
 
 const kindClass = (k: string): string => (k === 'Warcry' ? 'cry' : k === 'Herald' ? 'her' : 'cur');
@@ -65,9 +68,10 @@ interface CardProps {
   scenario: Scenario;
   onScenario: (s: Scenario) => void;
   onEnemy: (id: string) => void;
+  check?: PobCheck | null;
   flip: (line: string) => void;
 }
-export function AttackCard({ v, scenario, onScenario, onEnemy, flip }: CardProps) {
+export function AttackCard({ v, scenario, onScenario, onEnemy, flip, check }: CardProps) {
   const some = v.others.length > 0;
   return (
     <section className="card def-card sup-card dx-card">
@@ -159,6 +163,7 @@ export function AttackCard({ v, scenario, onScenario, onEnemy, flip }: CardProps
       <p className="def-hint">
         <b className="sup-nc">Not counted:</b> {v.notCounted}
       </p>
+      <PobCheckPart v={check ?? null} />
       <Maths>
         {v.maths.map((l) => (
           <p key={l}>
@@ -297,6 +302,11 @@ export default function OtherPanel(p: PanelProps) {
     scenario,
   );
   const o = otherView(b, !!a);
+  const use = damageUse(p.offence, p.set).use;
+  const grp = p.offence.groups.find((g) => g.name === use.name);
+  const missing = attackMissing(grp?.supports ?? []);
+  const ctx = { level: p.level, tables: p.tables, armourK: armourKOf(p.pack ?? null), picker: true };
+  const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, missing, ...ctx }) : null;
   return (
     <>
       {a ? (
@@ -305,6 +315,7 @@ export default function OtherPanel(p: PanelProps) {
           scenario={scenario}
           onScenario={setScenario}
           onEnemy={(id) => save({ ...pick, enemy: id })}
+          check={ck}
           flip={flip}
         />
       ) : null}

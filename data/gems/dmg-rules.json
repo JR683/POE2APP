@@ -6,6 +6,7 @@
   "sources": [{"ref": "pob2-data", "claim": "Presets as Path of Building 2's Configuration tab sets them (ConfigOptions.lua, Data/Bosses.lua); rare is the app's own; not checked in game"}],
   "defaultEnemy": "pinnacle",
   "maxEnemyLevel": 85,
+  "check": {"tolerancePct": 1, "confidence": "unverified", "note": "O8: the check against Path of Building matches when the average hit, uses a second and hit DPS are each within this many percent"},
   "enemy": [
     {"id": "normal", "label": "Normal enemy", "pob": "None", "patchFrom": "0.1.0", "eleRes": 0, "chaosRes": 0, "unique": false, "power": 1, "level": null, "armourMult": 1, "evasionMult": 1, "curseMore": 0, "takenMore": 0, "confidence": "unverified"},
     {"id": "rare", "label": "Rare enemy", "patchFrom": "0.1.0", "eleRes": 0, "chaosRes": 0, "unique": false, "power": 10, "level": null, "armourMult": 1, "evasionMult": 1, "curseMore": 0, "takenMore": 0, "confidence": "unverified"},

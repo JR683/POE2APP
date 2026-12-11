@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Check against Path of Building (O8a, version stays 0.21.51): the bottom of the main skill card (weapon attack or spell) compares the app's average hit, uses a second and hit DPS with the numbers Path of Building exported, against Path of Building's own enemy. When the main skill there is a different one, it says cannot compare yet, shows both sets of numbers and how to fix it; it lists every line not counted yet and only claims a match when none are left and each number is within the tolerance, 1%, a rule in data/gems/dmg-rules.json (check.tolerancePct). Imports from before 0.21.50 are asked to import again. Numbers only: the share code is never kept. New: app/src/offence/pobCheck.ts, PobCheckCard.tsx (named so Windows, which ignores upper and lower case in file names, never loads pobCheck.ts in its place), pobCheck.test.ts, and app/src/caseClash.test.ts, which fails when two files in one folder have names that differ only in case.
+
 ## [0.21.51] - 2026-12-11
 
 ### Added

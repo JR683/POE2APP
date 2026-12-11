@@ -8,14 +8,22 @@ import type { Offence } from './skills';
 import { buildSupportsView } from './supportsView';
 import type { Scenario } from './supportsView';
 import { DEFAULT_PACK } from './useModel';
+import PobCheckPart from './PobCheckCard';
+import { pobCheck, spellMissing } from './pobCheck';
+import type { CheckCtx } from './pobCheck';
 
 const clampPack = (v: string): number => Math.min(10, Math.max(1, Math.floor(Number(v)) || DEFAULT_PACK));
 
-export default function SupportsCard({ offence, set, initialScenario = 'one' }: { offence?: Offence; set: GemSet | null | undefined; initialScenario?: Scenario }) {
+interface Props { offence?: Offence; set: GemSet | null | undefined; initialScenario?: Scenario; check?: CheckCtx }
+export default function SupportsCard({ offence, set, initialScenario = 'one', check }: Props) {
   const [scenario, setScenario] = useState<Scenario>(initialScenario);
   const [pack, setPack] = useState(DEFAULT_PACK);
   const [allHit, setAllHit] = useState(false);
-  const v = buildSupportsView(damageUse(offence, set, { pack, allProjectilesHit: allHit }).use, set, scenario);
+  const use = damageUse(offence, set, { pack, allProjectilesHit: allHit }).use;
+  const v = buildSupportsView(use, set, scenario);
+  const r = use.result;
+  const at = offence && set && r && check ? { o: offence, set, name: use.name, r, ...check } : null;
+  const ck = at ? pobCheck({ ...at, missing: spellMissing(v.notCounted) }) : null;
   if (!v.show) return null;
   return (
     <section className="card def-card sup-card">
@@ -56,6 +64,7 @@ export default function SupportsCard({ offence, set, initialScenario = 'one' }: 
         {v.tiles.map((t) => <div className="tile" key={t.label}><div className="k">{t.label}</div><div className="big">{t.value}</div><small>{t.sub}</small></div>)}
       </div>
       <p className="def-hint"><b className="sup-nc">Not counted:</b> {v.notCounted}</p>
+      <PobCheckPart v={ck} />
       <Maths>{v.maths.map((l) => <p key={l}><code>{l}</code></p>)}</Maths>
     </section>
   );

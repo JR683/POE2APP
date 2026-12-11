@@ -48,6 +48,7 @@ export interface PickBtn {
   on: boolean;
 }
 export interface AttackView {
+  result: UseResult;
   title: string;
   phase: string;
   sub: string;
@@ -323,6 +324,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     title: `${use.name} worked out here`,
     phase: `level ${use.level}${DOT}Path of Building not asked`,
     sub: `Weapon attack: the weapon hit and attack rate, with flat added damage from tree and gear. Supports on weapon attacks are not counted yet. Gem numbers: ${stamp}.`,
+    result: one.r,
     picks: (b.set.dmg?.enemies ?? []).map((r) => ({
       id: r.id,
       label: shortName(r.id, b.set.dmg),

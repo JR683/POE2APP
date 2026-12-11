@@ -20,7 +20,7 @@ import { loadGemSet } from './offence/gemLoader';
 import SourcesCard from './offence/SourcesCard';
 import { buildModPool, loadTree } from './offence/modPool';
 import OtherPanel from './offence/OtherCards';
-import { loadTables } from './offence/enemyPick';
+import { armourKOf, loadTables } from './offence/enemyPick';
 import { loadModTable } from './modLinesLib';
 import type { ModTable } from './modLinesLib';
 import type { CharacterTree, TreeData } from './treeDataLib';
@@ -172,7 +172,7 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
   return (
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
-      <SupportsCard offence={character.offence} set={game.gems} />
+      <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null} />
       <ItemSkillsCard rows={itemRows} />

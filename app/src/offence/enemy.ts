@@ -10,7 +10,7 @@ export interface EnemyRule {
   id: string; label: string; pob?: string; patchFrom: string; patchTo?: string | null; eleRes: number; chaosRes: number; unique: boolean; power: number; level: number | null;
   armourMult: number; evasionMult: number; curseMore: number; takenMore: number; confidence: 'confirmed' | 'community-tested' | 'unverified';
 }
-export interface DmgSet { enemies: EnemyRule[]; defaultEnemy: string; maxEnemyLevel: number }
+export interface DmgSet { enemies: EnemyRule[]; defaultEnemy: string; maxEnemyLevel: number; tolerance?: number }
 export interface EnemyChoice { preset: string; level?: number; power?: number; res?: Res } // what the user picked, or what the import kept
 export interface OffenceEnemy { boss?: string; level?: number; power?: number; res?: Res } // PoB's Configuration tab, as imported
 export interface Enemy { preset: string; label: string; level: number; res: Record<Element, number>; unique: boolean; power: number; curseEffect: number; takenMore: number; armour: number | null; evasion: number | null }
@@ -47,9 +47,11 @@ export function parseDmgRules(text: string, patch: string | null): { set: DmgSet
     const raw: unknown = JSON.parse(text);
     const bad = checkDmgRules(raw);
     if (bad.length) return { set: null, error: 'gems/dmg-rules.json was not used: ' + bad[0] };
-    const j = raw as { enemy: EnemyRule[]; defaultEnemy: string; maxEnemyLevel: number };
+    const j = raw as { enemy: EnemyRule[]; defaultEnemy: string; maxEnemyLevel: number; check?: { tolerancePct?: unknown } };
+    const tol = Number(j.check?.tolerancePct);
+    const tolerance = tol > 0 ? tol : 1;
     const enemies = j.enemy.filter((r) => applies(r, patch));
-    return enemies.some((r) => r.id === j.defaultEnemy) ? { set: { enemies, defaultEnemy: j.defaultEnemy, maxEnemyLevel: j.maxEnemyLevel }, error: null } : { set: null, error: 'gems/dmg-rules.json has no default enemy for this patch' };
+    return enemies.some((r) => r.id === j.defaultEnemy) ? { set: { enemies, defaultEnemy: j.defaultEnemy, maxEnemyLevel: j.maxEnemyLevel, tolerance }, error: null } : { set: null, error: 'gems/dmg-rules.json has no default enemy for this patch' };
   } catch {
     return { set: null, error: 'gems/dmg-rules.json is not valid JSON' };
   }
