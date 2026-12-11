@@ -27,6 +27,9 @@ export default function Sidebar({ active, onSelect }: Props) {
           </button>
         ))}
       </nav>
+      <div className="rail-art" aria-hidden="true">
+        <img src="./art/rail-figure.png" alt="" draggable={false} />
+      </div>
     </aside>
   );
 }

@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.45] - 2026-12-11
+
+### Added
+- Side rail: the gold winged figure now sits at the bottom of the left side rail, under Settings (RAILART1, version 0.21.45, approved look D1). It is decoration only: it ignores clicks and drags, is hidden from screen readers, stays at the bottom of the visible rail while the page scrolls, and is hidden when the window is shorter than 900 pixels or 720 pixels wide or less, so it never covers a menu item. The picture is the app's own file data/art/rail-figure.png (about 33 kB), shipped with the site; nothing is fetched from anyone else.
+
 ## [0.21.44] - 2026-12-11
 
 ### Added

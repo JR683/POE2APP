@@ -657,3 +657,9 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .glog .gl-name { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-family: 'Cinzel', serif; font-size: 0.74rem; color: #c9c2ad; }
 .glog .gl-name input { font-family: system-ui, sans-serif; }
 @media (max-width: 1180px) { .glog .gl-cols, .glog .gl-help { grid-template-columns: minmax(0, 1fr); } }
+/* RAILART1: the gold figure at the bottom of the side rail (approved look D1). Decoration only: behind the nav, no clicks, hidden on short or narrow windows. */
+.sidebar { padding-bottom: 0; }
+.sidebar nav, .sidebar .wordmark { position: relative; z-index: 1; }
+.rail-art { margin-top: auto; position: sticky; bottom: 0; align-self: center; width: 220px; z-index: 0; pointer-events: none; user-select: none; }
+.rail-art img { display: block; height: auto; width: 262px; max-width: none; margin-left: -21px; margin-bottom: -6px; opacity: 0.8; clip-path: inset(0 21px 0 21px); filter: drop-shadow(0 0 14px rgba(241,196,107,0.38)) drop-shadow(0 0 34px rgba(241,196,107,0.16)); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 22%, #000 100%); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 22%, #000 100%); }
+@media (max-height: 899px), (max-width: 720px) { .rail-art { display: none; } }
