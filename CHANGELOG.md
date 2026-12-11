@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Gem data groundwork (O6a, no screen yet): app/src/gemDataLib.ts reads Path of Building 2's Gems.lua, support and skill files when the game data is updated (never while a page runs) and saves data/game/gems.json (gems, supports with the skill types they fit and their numbers, one fingerprint per gem) and data/game/gem-skills.json (stat sets of the skills gems grant), both stamped with the data patch, source commits and a fingerprint, so the 1.0 refresh is a data swap plus a re-check. A list over 20% shorter is refused; the last copy stays as gems.prev.json. Run by fetch-game-data.mjs; the hourly deploy restores both files. New: app/src/gemDataLib.ts, app/src/gemDataLib.test.ts. Edits: app/scripts/fetch-game-data.mjs, .github/workflows/deploy.yml, CHANGELOG.md, AGENTS.md.
+
 ## [0.21.39] - 2026-12-10
 
 ### Added

@@ -3,13 +3,14 @@
 //   --dry  print the addresses it would ask for, with no network use
 // Writes data\game\bases.json, data\game\index.json and (P08a) data\game\tree.json. Run by Jerry, and by the hourly deploy workflow.
 // Exit code: 0 saved (or refused by the guard, last good copy kept), 1 failed (nothing replaced).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
 import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason, hiddenSplits, modsUrl, readSplits, weaponImplicits } from '../src/gameDataLib.ts';
 
 import { SKILL_COMMITS_URL, SKILL_FILES, itemSkillsGuardReason, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, skillsUpToDate, trimSkills } from '../src/skillDataLib.ts';
+import { GEMS_COMMITS_URL, SUPPORT_FILES, gemFileUrl, gemsFileUrl, gemsGuardReason, gemsUpToDate, parseGemData, trimGems } from '../src/gemDataLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = join(appDir, '..', 'data', 'game');
@@ -22,6 +23,7 @@ if (process.argv.includes('--dry')) {
   console.log(modsUrl() + ' (only when a weapon implicit is new)');
   console.log(CURRENT_PATCH_URL);
   for (const u of [treeDataUrl(), treeSpriteJsonUrl('skills'), treeSpriteJsonUrl('frame'), treeSpriteJsonUrl('jewel'), TREE_COMMITS_URL]) console.log(u);
+  for (const u of [gemsFileUrl(), GEMS_COMMITS_URL, ...SUPPORT_FILES.map(gemFileUrl)]) console.log(u);
   console.log('fetch-game-data: dry run done, nothing was written');
   process.exit(0);
 }
@@ -65,6 +67,44 @@ async function updateSkills() {
     console.log('fetch-game-data: saved ' + data.skills.length + ' weapon attack skills and ' + (data.itemSkills ? data.itemSkills.length : 0) + ' item skills');
   } catch (err) {
     console.error('fetch-game-data: skills: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved skills were left as they were)');
+  }
+}
+
+// O6a: data\game\gems.json and gem-skills.json from Path of Building 2 (gemDataLib.ts). Skipped when nothing changed; the last copy stays as gems.prev.json.
+async function updateGems(dataPatch) {
+  const gemsPath = join(dataDir, 'gems.json');
+  const saved = parseGemData(existsSync(gemsPath) ? readFileSync(gemsPath, 'utf8') : '');
+  const commitOf = async (url) => {
+    try {
+      return parseSkillCommit(JSON.parse(await getText(url)));
+    } catch {
+      return null;
+    }
+  };
+  try {
+    const commit = await commitOf(SKILL_COMMITS_URL);
+    const gemsCommit = await commitOf(GEMS_COMMITS_URL);
+    if (gemsUpToDate(saved, commit, gemsCommit) && saved.dataPatch === dataPatch) {
+      console.log('fetch-game-data: gems unchanged, ' + saved.counts.gems + ' gems, ' + saved.counts.supports + ' supports, ' + saved.counts.skills + ' skills');
+      return;
+    }
+    const gemsText = await getText(gemsFileUrl());
+    const supportTexts = [];
+    for (const file of SUPPORT_FILES) supportTexts.push(await getText(gemFileUrl(file)));
+    const skillTexts = [];
+    for (const file of SKILL_FILES) skillTexts.push(await getText(gemFileUrl(file)));
+    const { gems, skills } = trimGems({ gemsText, supportTexts, skillTexts, commit, gemsCommit, dataPatch, fetchedAt: new Date().toISOString() });
+    const refused = gemsGuardReason(saved ? saved.counts.gems : null, gems.counts.gems);
+    if (refused) {
+      console.error('fetch-game-data: the new gems were not used (' + refused + '); the saved gems were kept');
+      return;
+    }
+    if (saved && saved.fingerprint !== gems.fingerprint) copyFileSync(gemsPath, join(dataDir, 'gems.prev.json'));
+    writeFileSync(join(dataDir, 'gem-skills.json'), JSON.stringify(skills));
+    writeFileSync(gemsPath, JSON.stringify(gems));
+    console.log('fetch-game-data: saved ' + gems.counts.gems + ' gems, ' + gems.counts.supports + ' supports and ' + gems.counts.skills + ' gem skills, data patch ' + (dataPatch ?? 'unknown'));
+  } catch (err) {
+    console.error('fetch-game-data: gems: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved gem data was left as it was)');
   }
 }
 
@@ -178,6 +218,7 @@ const stamp = { patch: dataPatch, source: 'RePoE PoE2 export', fetchedAt };
 writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, splits, items: bases }));
 const treeNodes = await updateTree();
 await updateSkills();
+await updateGems(dataPatch);
 const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length, splitWeapons: bases.filter((b) => b.weapon && b.weapon.split).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);
