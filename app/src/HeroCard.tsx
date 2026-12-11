@@ -1,13 +1,15 @@
 import type { Character } from './pobImport';
 import { statValue } from './pobImport';
+import { getClassArt } from './classArt';
 
-// The dashboard hero card for an imported character. The portrait is a placeholder until our own class art exists.
+// The dashboard hero card for an imported character. The portrait is the class's gold figure (CLASS-ART), or the class's first letter when it has no figure.
 export default function HeroCard({ character, onNavigate }: { character: Character; onNavigate: (id: string) => void }) {
   const sub = [`Lv. ${character.level}`, character.ascendancy].filter(Boolean).join('  |  ');
+  const art = getClassArt(character.className);
   return (
     <section className="card hero hero-live">
-      <div className="portrait" aria-hidden="true">
-        {character.className.slice(0, 1).toUpperCase()}
+      <div className={art ? 'portrait has-art' : 'portrait'} aria-hidden="true">
+        {art ? <img src={art} alt="" draggable={false} /> : character.className.slice(0, 1).toUpperCase()}
       </div>
       <div className="hero-info">
         <h2>{character.className}</h2>

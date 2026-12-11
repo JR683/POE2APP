@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Class pictures on the dashboard (CLASS-ART, version stays 0.21.56): the hero card now shows a gold figure for your class in the portrait slot, one picture for each of the ten classes (Witch, Sorceress, Warrior, Mercenary, Ranger, Huntress, Monk, Druid, Duelist and Shadow), where it showed only the class's first letter. They are the app's own files in data/art/class (240 x 320 WebP, about 40 kB each), shipped with the site; nothing is fetched from anyone else. A class with no picture, or an empty class name, keeps the letter. New app/src/classArt.ts and app/src/classArt.test.ts.
+
 ### Fixed
 - Ailment and penalty numbers for 1.0 (MECH10, version stays 0.21.56): the 1.0 rule pack already held ignite 5 s, poison 4 s, bleed 30% a second for 8 s on monsters and exposure -30%, and the 0.5 pack keeps the old numbers; now Necrotic Poison is listed as known but not in the maths, Electrocute is listed as known with no numbers (none are guessed), and the campaign resistance penalty notes that the Interludes are gone while the Act 5 and 6 steps are marked unverified; the defence view's not-calculated list names Necrotic Poison and Electrocute
 - Three small 1.0 audit items (AUDIT10, version stays 0.21.56): the line table knows the 1.0 caster weapon lines (more Physical, Fire, Cold, Lightning, Chaos and Elemental Damage, and the new suffixes on wands, staves and sceptres: Effect of Curses, amount of Decay Inflicted, spell projectiles, Elemental Infusions, Exposure Effect, Withered Magnitude, Power Charges, Puppet Master); the four stat ids no 1.0 support uses any more stay only for 0.5 gem data (patchTo 1.0.0), so check-gems passes and 0.5 Herald of Ash still works; Market Intel on the live site no longer says "Press the button" where there is no button, and the data notice says its patch is the item data source's stamp, not the gem data's
