@@ -78,7 +78,7 @@ describe('supports card view (O6d, mockup O6-A)', () => {
     expect(p.tiles[3]).toEqual({ label: 'Damage a second', value: '1,481', sub: 'pack of 3 \u00b7 one enemy 164.5' });
   });
   it('lists what was not counted and shows the maths', () => {
-    expect(v.notCounted).toBe('Deep Freeze (freeze build up) \u00b7 critical hits, passive tree and gear (arrive with O7) \u00b7 enemy resistances');
+    expect(v.notCounted).toBe('Deep Freeze (freeze build up) \u00b7 critical hits, passive tree and gear (see Where the damage comes from) \u00b7 enemy resistances');
     expect(v.maths).toEqual(['163.5 \u00d7 0.70 \u00d7 1.25 = 143.1', 'hits: one enemy 1; pack 9 (3 enemies in every area)', 'one enemy: 143.1 \u00d7 1 \u00d7 1.15 = 164.5', 'pack: 143.1 \u00d7 9 \u00d7 1.15 = 1,480.7']);
     const chain = buildSupportsView(mainSkillUse(char('Ice Nova', ['Chain I', 'Unknown']), SET), SET);
     expect(chain.rows.slice(1).map((r) => [r.gem, r.fx[0].text, r.off])).toEqual([['Chain I', 'does not fit this skill', true], ['Unknown', 'not in the gem data', true]]);

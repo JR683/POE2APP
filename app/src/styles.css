@@ -397,6 +397,20 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .def .fx.none { opacity: 0.7; }
 .def .fx.nc { border-style: dashed; border-color: #8a7431; color: #c9c2ad; }
 .def .sup-nc { color: #e8b84a; }
+.def .src-bar { display: flex; height: 16px; border-radius: 3px; background: #161d38; overflow: hidden; margin: 4px 0; }
+.def .src-bar i { display: block; height: 100%; }
+.def .src-bar .src-tree, .def .src-leg .src-tree::before { background: #4a6aa8; }
+.def .src-bar .src-gear, .def .src-leg .src-gear::before { background: #8a7431; }
+.def .src-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+.def .src-leg span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
+.def .src-cond, .def .src-unk { font-size: 0.84rem; margin: 10px 0 4px; }
+.def .src-cond p, .def .src-unk p { margin: 0 0 4px; }
+.def .src-cond ul, .def .src-unk ul { list-style: none; margin: 0; padding: 0; }
+.def .src-cond li, .def .src-unk li { padding: 3px 0; border-bottom: 1px solid var(--line); }
+.def .src-cond small { color: var(--muted); margin-left: 6px; }
+.def .src-cond input { margin-right: 6px; vertical-align: middle; }
+.def .src-hit { color: #f3e6c4; }
+.def .src-note { color: #e8b84a; }
 @media (max-width: 720px) { .def .tiles.off-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .def .off-g .off-sup { display: none; } .def .off-g td small.off-under { display: block; white-space: normal; color: var(--muted); margin-top: 2px; } }
 /* Dashboard Character Overview: a value that does not fit beside its label moves under it, on one line, right-aligned */
 .ratings.stats li { flex-wrap: wrap; row-gap: 0; }

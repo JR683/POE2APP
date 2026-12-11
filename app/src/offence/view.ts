@@ -21,7 +21,7 @@ export interface OffenceView { main: MainView; weapon: WeaponView; skills: Skill
 
 export const NOT_WORKED_OUT_LIST = [
   'DPS of other skills: weapon attacks from the skill and weapon alone; the main skill with its supports when it is a spell; minions are not covered yet',
-  'Supports on weapon attacks; passive tree and gear on top of gems (next step, O7); buffs and charges',
+  'Supports on weapon attacks; passive tree and gear for weapon attacks (spells: see Where the damage comes from); buffs and charges',
   'Enemy resistances and armour against your hits',
   "Damage over time worked out by the app (Path of Building's number is shown)",
 ];

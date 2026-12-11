@@ -17,19 +17,25 @@ import { itemSkillRows } from './offence/itemSkillsView';
 import ItemSkillsCard from './ItemSkillsCard';
 import SupportsCard from './offence/SupportsCard';
 import { loadGemSet } from './offence/gemLoader';
+import SourcesCard from './offence/SourcesCard';
+import { loadTree } from './offence/modPool';
+import { loadModTable } from './modLinesLib';
+import type { ModTable } from './modLinesLib';
+import type { CharacterTree, TreeData } from './treeDataLib';
+import type { GearItem } from './gear';
 import type { GemSet } from './offence/gemLoader';
 import type { SkillData } from './skillDataLib';
 import { buildOffenceView } from './offence/view';
 import type { MainView, SkillRow, WeaponView } from './offence/view';
 
-interface GameData { bases: ItemBase[]; index: GameIndex | null; skills?: SkillData | null; gems?: GemSet | null }
+interface GameData { bases: ItemBase[]; index: GameIndex | null; skills?: SkillData | null; gems?: GemSet | null; tree?: TreeData | null; mods?: ModTable | null }
 let gameOnce: Promise<GameData> | null = null;
 // Our own saved game data, once per page load.
 function useGameData(): GameData | null {
   const [g, setG] = useState<GameData | null>(null);
   useEffect(() => {
     let alive = true;
-    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills(), loadGemSet()]).then(([bases, index, skills, gems]) => ({ bases, index, skills, gems }));
+    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills(), loadGemSet(), loadTree(), loadModTable()]).then(([bases, index, skills, gems, tree, mods]) => ({ bases, index, skills, gems, tree, mods }));
     gameOnce.then((d) => alive && setG(d));
     return () => {
       alive = false;
@@ -146,7 +152,8 @@ function AltCard({ a, onBack }: { a: AltItem; onBack: () => void }) {
   );
 }
 
-interface BodyProps { character: { offence?: Offence } | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null }
+type OffenceChar = { offence?: Offence; tree?: CharacterTree; gear?: GearItem[] };
+interface BodyProps { character: OffenceChar | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null }
 // Everything the tab shows, from props only, so tests can render it without fetch.
 export function OffenceBody({ character, set, game, packId = null, initialPick = null }: BodyProps) {
   const [pick, setPick] = useState<string | null>(initialPick);
@@ -161,6 +168,7 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
       <SupportsCard offence={character.offence} set={game.gems} />
+      <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} />
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />
@@ -173,7 +181,7 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
   );
 }
 
-export default function OffenceView({ character }: { character: { offence?: Offence } | null }) {
+export default function OffenceView({ character }: { character: OffenceChar | null }) {
   const set = useDefencePacks();
   const game = useGameData();
   return <OffenceBody character={character} set={set} game={game} packId={loadDefence().packId} />;

@@ -95,7 +95,7 @@ export function buildSupportsView(use: MainUse, set: GemSet | null | undefined, 
   const notCounted = [
     ...r.notCounted.filter((n) => !/^critical/.test(n.reason)).map((n) => `${n.source} (${short(n.stat)})`),
     ...r.notFitting.map((n) => `${n} (does not fit this skill)`), ...use.missing.map((n) => `${n} (not in the gem data)`),
-    'critical hits, passive tree and gear (arrive with O7)', 'enemy resistances',
+    'critical hits, passive tree and gear (see Where the damage comes from)', 'enemy resistances',
   ].join(DOT);
   const stamp = set?.gems ? `patch ${set.gems.dataPatch ?? 'unknown'}${set.gems.commit ? `, commit ${set.gems.commit.slice(0, 7)}` : ''}` : 'unknown';
   const conf: Confidence = r.confidence ?? 'unverified';

@@ -48,7 +48,7 @@ describe('supports card on the Offence tab (O6d, mockup O6-A)', () => {
   it('has its styles, plain JSX and an up to date not worked out list', () => {
     for (const c of ['.def .sup-t', '.def .sup-seg button.on', '.def .sup-assume', '.def .fx.less', '.def .fx.nc', '.def .sup-phase']) expect(css).toContain(c);
     expect(cardSrc.split('\n').filter((l) => l.includes('//') && !l.trimStart().startsWith('//'))).toEqual([]);
-    expect(NOT_WORKED_OUT_LIST.join(' ')).toContain('passive tree and gear on top of gems');
+    expect(NOT_WORKED_OUT_LIST.join(' ')).toContain('passive tree and gear for weapon attacks');
     expect(NOT_WORKED_OUT_LIST.join(' ')).not.toContain('spells and minions are not covered yet');
   });
 });
