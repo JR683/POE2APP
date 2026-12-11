@@ -7,6 +7,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Added
+- Passive tree and gear on weapon attacks (HIT2, version stays 0.21.54): a Passive tree and gear row on the damage card; the hit, damage a second, attack speed and the Where the damage comes from sentence count those lines; lines that depend on the weapon (increased Attack Speed with One Handed Weapons) count when your weapon fits and drop out when it does not, so Leap Slam reads 0.88 a second like Path of Building
+
+### Added
 - Supports on weapon attacks (HIT1, version stays 0.21.54): the damage card of a weapon attack has one row for each support gem: what it does to the hit (counted, with the hit after it), no hit damage (Stun II is stun only), not worked out yet with the reason (Crater's fissures, Aftershock II's chance), or not in the gem data (Concussive Runes); the average hit and damage a second include the supports the gem rules cover; a skill that adds attack time of its own (Leap Slam adds 650 ms, read from the game data) works on 1 / (the weapon's time + that) in the damage card, the Sources card and the planner, so Leap Slam shows 0.84 a second, not the weapon's 1.86; the check against Path of Building no longer lists supports that are counted or have no hit damage as missing; the weapon card says why it shows its weapon set
 
 ## [0.21.54] - 2026-12-11

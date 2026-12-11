@@ -21,7 +21,8 @@ import { pickAdded } from './modPool';
 import { gainOn, uptime } from './providers';
 import type { ProviderUse } from './providers';
 import { supportRows } from './atkSupports';
-import { addedAttackMs, skillHit } from './skillMaths';
+import { addedAttackMs } from './skillMaths';
+import { atkPick, timeText, treeRow } from './treeGear';
 import type { MainUse, SkillHit } from './skillMaths';
 import { HIT_TYPES } from './supportMaths';
 import type { Fx } from './supportsView';
@@ -211,13 +212,15 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     return null;
   const added = pickAdded(b.pool.lines, skill.types, 'attack', b.ticked);
   const addedMs = addedAttackMs(skill, entry.part, use.level);
-  const h = skillHit(entry, use.level, a.ws, added, addedMs);
+  const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules };
+  const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
+  const h = pk.h;
   const byType: Partial<Record<(typeof WEAPON_DMG)[number], number>> = {};
   for (const t of WEAPON_DMG) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
   const asm = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const run = (gainAs = {}): UseResult => {
     return evaluate(
-      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate }, gainAs },
+      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true }, pool: pk.pool, gainAs },
       asm,
       b.set.rules,
     );
@@ -283,12 +286,13 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   // HIT1: one row for each support gem (atkSupports.ts).
   if (sups.length)
     rows.push(...sup.rows);
+  rows.push(treeRow(pk, ctx, skill.types, base.hitByType, base.perHit)); // HIT2
   const key = scenario;
   const was = names.length ? `was ${n1(base.perSecond[key])} without ${list(names)}` : '';
   const hitSub =
     typed(cur.r.hitByType) + (names.length ? ` · was ${n1(base.perHit)} without ${list(names)}` : '');
   const held = h.rate < h.freeRate;
-  const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack` : ''}, skill ${sign(h.speedMult)}%`;
+  const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack` : ''}, skill ${sign(h.speedMult)}%${pk.mod !== 1 ? `, supports, tree and gear ${sign(Number(((pk.mod - 1) * 100).toFixed(2)))}%` : ''}`;
   const second = [
     was,
     scenario === 'pack'
@@ -310,7 +314,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     ? `${slamAfter.source}'s aftershock (off until you tick "${slamAfter.after?.condition}")`
     : '';
   const lost = vs && vs.skipped.length ? `${list(vs.skipped)} (do not work on this ${word})` : '';
-  const tree = 'increased and more damage from tree and gear (see Where the damage comes from)';
+  const unread = b.pool.lines.filter((l) => l.status === 'unknown').length; // HIT2
+  const tree = unread ? `${unread} tree and gear lines not read yet (see Where the damage comes from)` : '';
   const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, tree, 'critical hits', lost]
     .filter(Boolean)
     .join(DOT);
@@ -325,8 +330,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     maths.push(
       `${n1(vs.perHit)} \u00d7 ${fmt(one.r.hitsPerUse.one)} \u00d7 ${fmt(one.r.usesPerSecond, 3)} = ${n1(vs.perSecond.one)} a second`,
     );
-  if (addedMs > 0) {
-    const time = `attacks a second: 1 / (1 / ${fmt(a.ws.attackRate, 2)} + ${fmt(addedMs / 1000, 2)}) = ${fmt(h.freeRate, 3)}`;
+  if (addedMs > 0 || pk.mod !== 1) {
+    const time = `attacks a second: ${timeText(pk, a.ws.attackRate)}`;
     maths.splice(1, 0, time);
   }
   const id = enemyId(b.set.dmg, b.pick.enemy);
@@ -336,7 +341,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   return {
     title: `${use.name} worked out here`,
     phase: `level ${use.level}${DOT}Path of Building not asked`,
-    sub: `Weapon attack: the weapon hit and attack rate, with flat added damage from tree and gear. Each support gem has its own row. Gem numbers: ${stamp}.`,
+    sub: `Weapon attack: the weapon hit and attack rate, with its supports, the passive tree and gear. Each support gem has its own row. Gem numbers: ${stamp}.`,
     result: one.r,
     picks: (b.set.dmg?.enemies ?? []).map((r) => ({
       id: r.id,

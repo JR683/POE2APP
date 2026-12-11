@@ -193,7 +193,7 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
   const alt = buildAltView(v.main, base, game.bases, game.index, pack, game.skills ?? null);
     const ws = weaponOf(character.offence, game.bases, game.index, pack);
   const cls = game.bases.find((b) => b.name === character.offence?.weapon?.base)?.itemClass ?? null;
-  const pool = buildModPool(character, game.tree ?? null, game.mods ?? null);
+  const pool = buildModPool({ ...character, weaponClass: cls }, game.tree ?? null, game.mods ?? null);
   const bad = picked ? notWorked(o2, game.gems, game.skills, ws, cls) : null;
   const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
   const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
@@ -205,7 +205,7 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
       {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
-      {bad ? null : <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
+      {bad ? null : <SourcesCard character={{ ...character, weaponClass: cls }} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
         <GemChecks offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       </SourcesCard>}
       <ItemSkillsCard rows={itemRows} />

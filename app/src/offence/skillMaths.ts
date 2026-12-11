@@ -24,7 +24,7 @@ export interface SkillHit {
 }
 
 // added: flat damage added to the attack (from tree and gear), taken with the weapon hit before the skill multiplier.
-export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}, addedMs = 0): SkillHit {
+export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}, addedMs = 0, mod = 1): SkillHit {
   const mult = levelValue(s.mult, level);
   const speedMult = levelValue(s.speed, level);
   const cooldown = levelValue(s.cooldown, level);
@@ -39,8 +39,10 @@ export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Pa
     avgHit += ((d.min + d.max) / 2) * mult;
   }
   // HIT1: a skill that adds attack time of its own (Leap Slam adds 650 ms) works on 1 / (the weapon's time + that), as Path of Building does.
-  const swing = addedMs > 0 && w.attackRate > 0 ? 1 / (1 / w.attackRate + addedMs / 1000) : w.attackRate;
-  const freeRate = Math.max(0, swing * (1 + speedMult / 100));
+  // HIT2: Path of Building: Speed = 1 / (base time / round((1 + increased) x more, 2) + added time); the skill's own attack speed changes the weapon rate first.
+  const r0 = w.attackRate * (1 + speedMult / 100) * mod;
+  const swing = addedMs > 0 && r0 > 0 ? 1 / (1 / r0 + addedMs / 1000) : r0;
+  const freeRate = Math.max(0, swing);
   const rate = cooldown > 0 ? Math.min(freeRate, 1 / cooldown) : freeRate;
   return { name: s.name, part: s.part, level, mult, speedMult, cooldown, ranges, avgHit, freeRate, addedMs, rate, dps: avgHit * rate };
 }

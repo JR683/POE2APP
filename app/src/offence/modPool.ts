@@ -12,7 +12,7 @@ export type PoolSource = 'tree' | 'gear';
 export interface PoolLine extends LineResult { source: PoolSource; from: string }
 export interface ModPool { lines: PoolLine[]; nodes: number; missing: number; items: number; patch: string | null; table: boolean; noTree: boolean; noGear: boolean }
 export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number }
-export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 } }
+export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 }; weaponClass?: string | null } // HIT2: weaponClass = the item class of the weapon (One Hand Mace)
 
 export const CONDITIONS_KEY = 'poe2app.conditions';
 const each = (n: number): Record<HitType, number> => ({ physical: n, fire: n, cold: n, lightning: n, chaos: n });
@@ -25,6 +25,29 @@ export function gearCounts(slot: string, weaponSet: 1 | 2): boolean {
   return true;
 }
 
+// HIT2: lines that depend on the weapon ("8% increased Attack Speed with One Handed Weapons") are true or false from the weapon class, not a tick.
+const ONE = /^(One Hand \w+|Claw|Dagger|Flail|Spear|Sceptre|Wand)$/;
+const FAR = /^(Bow|Crossbow|Wand|Sceptre|Staff)$/;
+const KINDS = /^(axe|mace|sword|bow|crossbow|dagger|claw|flail|spear|wand|sceptre|quarterstaff|staff)$/;
+// true: the weapon fits; false: it does not; null: not a weapon condition.
+export function weaponFits(condition: string, cls: string): boolean | null {
+  const m = /^(?:with|while wielding|while using)\s+(?:an?\s+)?(.+)$/i.exec(condition.trim());
+  const w = m ? m[1].toLowerCase().replace(/staves$/, 'staff').replace(/s$/, '') : '';
+  const one = ONE.test(cls);
+  const melee = !FAR.test(cls);
+  if (w === 'one handed weapon') return one;
+  if (w === 'one handed melee weapon') return one && melee;
+  if (w === 'two handed weapon') return !one;
+  if (w === 'two handed melee weapon') return !one && melee;
+  if (w === 'melee weapon') return melee;
+  return KINDS.test(w) ? new RegExp(`^(One Hand |Two Hand )?${w === 'quarterstaff' ? 'warstaff' : w}$`, 'i').test(cls) : null;
+}
+function byWeapon(r: LineResult, cls: string | null | undefined): LineResult {
+  const fits = cls && r.status === 'condition' ? weaponFits(r.condition ?? '', cls) : null;
+  if (fits === null) return r;
+  return fits ? { ...r, status: 'counted', condition: undefined, why: 'true for your weapon' } : { ...r, status: 'other', why: 'needs another weapon' };
+}
+
 export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTable | null): ModPool {
   const out: ModPool = { lines: [], nodes: 0, missing: 0, items: 0, patch: tree ? tree.patch : null, table: !!table, noTree: !c.tree, noGear: !c.gear };
   if (!table) return out;
@@ -34,7 +57,7 @@ export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTabl
     if (!n) out.missing++;
     else {
       out.nodes++;
-      for (const s of n[5]) out.lines.push({ ...classifyLine(s, table), source: 'tree', from: n[4] });
+      for (const s of n[5]) out.lines.push({ ...byWeapon(classifyLine(s, table), c.weaponClass), source: 'tree', from: n[4] });
     }
   }
   const ws = c.offence?.weaponSet ?? 1;
@@ -42,7 +65,7 @@ export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTabl
     if (!gearCounts(g.slot, ws)) continue;
     out.items++;
     const weapon = /^Weapon/.test(g.slot);
-    for (const l of g.lines) out.lines.push({ ...classifyLine(l.text, table, weapon), source: 'gear', from: g.name || g.slot });
+    for (const l of g.lines) out.lines.push({ ...byWeapon(classifyLine(l.text, table, weapon), c.weaponClass), source: 'gear', from: g.name || g.slot });
   }
   return out;
 }

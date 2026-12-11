@@ -63,7 +63,7 @@ describe('O7c Jerry lines from the 0.21.49 import', () => {
     expect(v.notes.join(' ')).toContain('1 line not about damage');
     expect(v.notes.join(' ')).toContain('1 defence line belongs to the Defence tab');
     expect(v.unknown).toEqual([]);
-    expect([v.hit[0], v.hit[1]]).toEqual(['Hit with flat added damage from tree and gear: ', '348.0']);
+    expect([v.hit[0], v.hit[1]]).toEqual(['Hit with passive tree and gear: ', '348.0']);
     expect(v.hit[2]).toContain('was 300.0');
     expect(buildSourcesView(USE, SET, pool(), [L.b1], A, { ws: WS, skills: SKILLS }).hit[1]).toBe('364.0');
   });

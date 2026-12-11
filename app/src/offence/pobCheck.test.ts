@@ -50,7 +50,7 @@ describe('O8a: the states of the check', () => {
       ['Hit DPS', '156.2', '0.0', 'not the same skill'],
     ]);
     expect(v.missing).toEqual([
-      'increased and more damage from tree and gear on weapon attacks',
+
       'critical hits',
       "Path of Building's enemy: this import is from before 0.21.50, so its enemy settings were not read. Import again.",
     ]);

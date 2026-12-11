@@ -150,7 +150,7 @@ describe('HIT1: the attack time a skill adds', () => {
     expect(h.freeRate).toBeCloseTo(0.8417, 3);
     expect(h.addedMs).toBe(650);
     const slow = skillHit({ ...LEAP_DATA, speed: -30 }, 9, WS!, {}, 650);
-    expect(slow.freeRate).toBeCloseTo(RATE * 0.7, 9);
+    expect(slow.freeRate).toBeCloseTo(1 / (1 / (WS!.attackRate * 0.7) + 0.65), 9);
     const held = skillHit({ ...LEAP_DATA, cooldown: 2 }, 9, WS!, {}, 650);
     expect([held.freeRate > held.rate, held.rate]).toEqual([true, 0.5]);
   });
@@ -179,7 +179,7 @@ describe('HIT1: the attack time a skill adds', () => {
 });
 
 describe('HIT1: one row for each support on a weapon attack', () => {
-  const rows = view.rows.slice(1);
+  const rows = view.rows.slice(1, -1);
   it('lists the imported supports, the missing one last', () => {
     expect(use.status).toBe('attack');
     expect(rows.map((r) => r.gem)).toEqual(NAMES);
@@ -238,7 +238,7 @@ describe('HIT1: one row for each support on a weapon attack', () => {
       A,
       'one',
     )!;
-    expect(none.rows).toHaveLength(1);
+    expect(none.rows).toHaveLength(2);
     expect(Number(view.before.replace(/,/g, '')) / Number(none.before.replace(/,/g, ''))).toBeCloseTo(
       1.35,
       2,

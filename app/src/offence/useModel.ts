@@ -14,7 +14,7 @@ export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
-export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number }
+export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean } // HIT2: final = the rate already has the speed lines in it
 export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>> } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
@@ -81,7 +81,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const hits = (one: boolean): number => repeats * parts.reduce((t, p) => t + enemiesHit(p.reach, p.count, assumptions, one) * p.damageMult, 0);
   const hitsPerUse = { one: hits(true), pack: hits(false) };
   const baseRate = weapon ? weapon.rate : skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
-  const usesPerSecond = Math.max(0, baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
+  const usesPerSecond = Math.max(0, weapon?.final ? baseRate : baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
   const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
   const dot = weapon ? [] : skillDot(skill, level, rules, set);
   return {

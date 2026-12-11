@@ -57,10 +57,10 @@ const IMPORT_AGAIN =
   "Path of Building's enemy: this import is from before 0.21.50, so its enemy settings were not read. Import again.";
 const DOT = ' \u00b7 ';
 
-// The missing lines of a weapon attack: its supports, the tree and gear increases, and critical hits.
+// The missing lines of a weapon attack: its supports and critical hits (the tree and gear lines are counted since HIT2).
 export function attackMissing(supports: string[]): string[] {
   const out = supports.length ? [`supports on weapon attacks (${supports.join(', ')})`] : [];
-  return [...out, 'increased and more damage from tree and gear on weapon attacks', 'critical hits'];
+  return [...out, 'critical hits'];
 }
 // The missing lines of a spell, from its card's not-counted text. The check itself applies the enemy.
 export function spellMissing(notCounted: string): string[] {

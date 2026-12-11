@@ -6,7 +6,7 @@ import { lineUsed, pickAdded, pickPool } from './modPool';
 import type { Added } from './modPool';
 import type { ModPool, PoolLine, PoolSource } from './modPool';
 import type { SkillData } from '../skillDataLib';
-import { addedAttackMs, skillHit } from './skillMaths';
+import { atkPick, atkRun } from './treeGear';
 import type { MainUse } from './skillMaths';
 import type { WeaponStats } from './weapon';
 import { HIT_TYPES } from './supportMaths';
@@ -111,10 +111,12 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
   let hit: SourcesView['hit'] = ['For weapon attacks the hit with tree and gear is not worked out yet; the table shows what applies to this skill.', '', ''];
   const entry = atk ? atk.skills.skills.find((s) => s.name === skill.name) : undefined;
     if (kind === 'attack' && atk && entry) {
-      const ms = addedAttackMs(skill, entry.part, use.level);
-    const base = skillHit(entry, use.level, atk.ws, {}, ms);
-      const more = skillHit(entry, use.level, atk.ws, pickAdded(pool.lines, skill.types, kind, ticked), ms);
-      hit = ['Hit with flat added damage from tree and gear: ', n1(more.avgHit), ` average (was ${n1(base.avgHit)} from the weapon and skill alone); ${fmt(more.rate, 2)} a second gives ${n1(more.dps)} DPS (was ${n1(base.dps)}). Increased and more damage lines are in the table but not in this number yet.`];
+      const rules = set?.rules ?? [];
+    const c = { lines: pool.lines, ticked, rules };
+    const now = atkRun(use, atkPick(use, entry, atk.ws, c), rules, a); // HIT2
+    const was = atkRun(use, atkPick(use, entry, atk.ws, c, false), rules, a);
+  
+      hit = ['Hit with passive tree and gear: ', n1(now.perHit), ` average (was ${n1(was.perHit)} with the weapon, skill and supports alone); ${fmt(now.usesPerSecond, 3)} a second gives ${n1(now.perSecond.one)} DPS (was ${n1(was.perSecond.one)}), before critical hits and the enemy.`];
     }
     if (use.result && set) {
     const r = evaluate({ skill, level: use.level, supports: use.supports, pool: pickPool(pool.lines, skill.types, kind, ticked) }, a, set.rules);
