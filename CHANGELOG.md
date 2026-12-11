@@ -6,8 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.56] - 2026-12-11
+
 ### Fixed
-- Combust and Herald of Ash on the 1.0 gem data (ASH10, version stays 0.21.55): from 1.0 Infernal Cry's Combust hits with your weapon (a damage multiplier, 61% at level 3, all of its physical as fire, with the attack lines of the tree and gear), so it is back on the Other damage card as a hit for each corpse instead of silently missing; with no weapon numbers it says it is not worked out yet. Herald of Ash from 1.0 ignites as though it dealt 30% to 49% of the overkill as fire, so the Damage over time card lists its burn again, with that share and its rate from the rules file (6.6% of the overkill a second at level 4). The 0.5 gem data works as before
+- Added Attack Time from 1.0 and the release of 0.21.56 (ATK10): from 1.0 Total Attack Time became Added Attack Time, which goes on the weapon's time before attack speed, and some skills got a minimum use time. The 1.0 gem data has no number for it yet, so the app reads the patch notes' numbers from data/patch/added-attack-time.json (patchFrom 1.0.0; Rolling Slam not worked out yet); a gem data stat wins once there is one, and 0.5 gem data works as before. Jerry's Leap Slam on 1.0: 0.93 a second (2.05 without it, 0.88 on 0.5); Forge Hammer gets its 0.3 s. Carries ASH10 too
+- Combust and Herald of Ash on the 1.0 gem data (ASH10): from 1.0 Infernal Cry's Combust hits with your weapon (a damage multiplier, 61% at level 3, all of its physical as fire, with the attack lines of the tree and gear), so it is back on the Other damage card as a hit for each corpse instead of silently missing; with no weapon numbers it says it is not worked out yet. Herald of Ash from 1.0 ignites as though it dealt 30% to 49% of the overkill as fire, so the Damage over time card lists its burn again, with that share and its rate from the rules file (6.6% of the overkill a second at level 4). The 0.5 gem data works as before
 
 ## [0.21.55] - 2026-12-11
 
