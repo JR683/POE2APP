@@ -65,6 +65,11 @@ export function pickPool(lines: PoolLine[], types: string[], kind: SkillKind, ti
   return p;
 }
 
+// DX3a: the mods for a hit that is neither a spell nor an attack (a warcry's own hit): lines that name no spell or attack.
+export function pickPlain(lines: PoolLine[], types: string[], ticked: string[] = []): PoolMods {
+  return pickPool(lines.filter((l) => !l.mod?.use), types, 'spell', ticked);
+}
+
 // O7c: flat added attack damage by type.
 export type Added = Partial<Record<HitType, { min: number; max: number }>>;
 export function pickAdded(lines: PoolLine[], types: string[], kind: SkillKind, ticked: string[] = []): Added {

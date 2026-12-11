@@ -1,6 +1,6 @@
 // O6b: the gem rule registry (data/gems/gem-rules.json). Each rule says what a support stat id does to a hit, for a patch range.
 // No imports, so Node scripts (check-gems.mjs) can run this file directly. Shapes match gemDataLib.ts.
-export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'ignore'] as const;
+export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'gainAs', 'empowerPer', 'empowerCap', 'aftershock', 'cooldownInc', 'morePerPower', 'ignore'] as const;
 export type GemEffect = (typeof EFFECTS)[number];
 export const CONFIDENCE = ['confirmed', 'community-tested', 'unverified'] as const;
 export interface RuleRef { title: string; url: string; accessed: string }
@@ -18,6 +18,12 @@ export function effectMath(effect: GemEffect, value: number, base: number): numb
   if (effect === 'more' || effect === 'inc' || effect === 'speedMore' || effect === 'speedInc' || effect === 'critChanceMore' || effect === 'critMultiMore') return base * (1 + value / 100);
   if (effect === 'projectiles' || effect === 'chains' || effect === 'extraUse' || effect === 'critMultiAdd') return base + value;
   if (effect === 'extraArea') return base + 2 * value;
+  if (effect === 'gainAs') return (base * value) / 100;
+  if (effect === 'empowerPer') return value > 0 ? Math.floor(base / value) : 0;
+  if (effect === 'empowerCap') return Math.min(base, value);
+  if (effect === 'aftershock') return base + value;
+  if (effect === 'cooldownInc') return base / (1 + value / 100);
+  if (effect === 'morePerPower') return 1 + (value * base) / 100;
   return base;
 }
 
@@ -114,8 +120,8 @@ export function coverage(gems: GemsLike, rules: GemRule[]): Coverage {
   return c;
 }
 // Rule stat ids that no support uses any more (renamed or removed by a game patch).
-export function vanishedStats(gems: GemsLike, rules: GemRule[]): string[] {
-  const seen = new Set(gems.supports.flatMap((s) => [...s.stats.map((x) => x.stat), ...s.flags]));
+export function vanishedStats(gems: GemsLike, rules: GemRule[], skillStats: string[] = []): string[] {
+  const seen = new Set([...skillStats, ...gems.supports.flatMap((s) => [...s.stats.map((x) => x.stat), ...s.flags])]);
   return [...new Set(rules.flatMap((r) => r.stats))].filter((s) => !seen.has(s)).sort();
 }
 // The gem check ledger: checked (fingerprint still matches), changed (the gem changed since it was checked) or gone.

@@ -40,7 +40,7 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
         s.notCounted.push({ source: support.name, stat, reason: 'no gem rule for this stat yet' });
         continue;
       }
-      if (r.effect === 'ignore') continue;
+      if (r.effect === 'ignore' || r.effect === 'cooldownInc') continue;
       const use = r.params?.use;
       if (typeof use === 'string' && use !== kind) continue;
       const f = (k: FactorKind): void => void s.factors.push({ name: stat, source: support.name, kind: k, ruleId: r.id, value });

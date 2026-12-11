@@ -13,7 +13,7 @@ export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number }
-export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods } // O7b: pool = tree and gear mods
+export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>> } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
@@ -38,6 +38,8 @@ const statAt = (sk: ActiveEntry, set: string | undefined, stat: string, level: n
   return v === undefined ? 0 : valueAt(v, level);
 };
 
+// DX3a: gain as: pct of the whole base hit is gained as one more type (a warcry's uptime is already in pct), then that type's mods apply.
+const gained = (base: Partial<Record<HitType, number>>, pct = 0): number => (HIT_TYPES.reduce((n, t) => n + (base[t] ?? 0), 0) * pct) / 100;
 // How many enemies one hit of a part reaches in each scenario.
 export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boolean): number {
   const n = Math.max(1, Math.floor(a.pack));
@@ -49,7 +51,7 @@ export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boo
 }
 
 export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }, rules: GemRule[] = []): UseResult {
-  const { skill, level, set, weapon, pool } = setup;
+  const { skill, level, set, weapon, pool, gainAs } = setup;
   const kind: SkillKind = weapon || skill.types.includes('Attack') ? 'attack' : 'spell';
   const sum = sumSupports(setup.supports, skill.types, kind, rules);
   const base = weapon ? weapon.byType : skillBaseHit(skill, level, set);
@@ -57,7 +59,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   let baseHit = 0;
   let perHit = 0;
   for (const t of HIT_TYPES) {
-    const b = base[t];
+    const b = (base[t] ?? 0) + gained(base, gainAs?.[t]);
     if (!b) continue;
     baseHit += b;
     hitByType[t] = b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + (sum.inc[t] + (pool ? pool.inc[t] : 0)) / 100);
