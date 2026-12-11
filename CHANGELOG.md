@@ -6,6 +6,15 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.46] - 2026-12-11
+
+### Fixed
+- Passive tree: reads GGG's 1.0.0 passive tree export. 1.0 removed the global list of connections, so the tree page showed every node with no lines between them. The tree now takes each straight link from the node's own out list and each curved one, with its orbit centre, from its connections list. Links from a class start to an ascendancy start stay hidden, and the older export shape is still read. The new classes and ascendancies (Duelist, Shadow, Master at Arms, Knight, Assassin, Infiltrator) need no change. Run node scripts\fetch-game-data.mjs, or wait for the hourly update, to rebuild the saved tree. New app/src/treeConnections.test.ts (TREE10A, version 0.21.46).
+
+### Changed
+- Game data fetch: a new passive tree is not used when it has no connections between nodes, or 20% or more fewer than the saved tree, so a change in the export's shape can no longer replace a good tree with one that has no lines. The saved tree is kept and the run says why (TREE10A, version 0.21.46).
+
+
 ## [0.21.45] - 2026-12-11
 
 ### Added

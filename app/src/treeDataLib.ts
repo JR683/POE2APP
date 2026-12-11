@@ -64,6 +64,26 @@ function rectOf(frames: Obj, key: string): [number, number, number, number] | nu
   return x === null || y === null || w === null || h === null ? null : [x, y, w, h];
 }
 
+// TREE10A: the connections of an export as {from, to, orbitX, orbitY} objects. Up to 0.5 that is the global edges list. From 1.0 the list is gone:
+// every link is in node.out, and node.connections adds the orbit centre for the curved ones (an entry with orbit 0 has no centre and is a straight link).
+export function edgeList(raw: unknown): unknown[] {
+  const d = obj(raw);
+  if (Array.isArray(d.edges) && d.edges.length > 0) return d.edges;
+  const nodes = obj(d.nodes);
+  const out: unknown[] = [];
+  for (const [key, value] of Object.entries(nodes)) {
+    const v = obj(value);
+    const arcs = new Map<string, Obj>();
+    for (const c of Array.isArray(v.connections) ? v.connections : []) arcs.set(String(obj(c).to), obj(c));
+    const to = new Set([...(Array.isArray(v.out) ? v.out : []).map(String), ...arcs.keys()]);
+    for (const t of to) {
+      if (nodes[t] === undefined) continue;
+      out.push({ from: key, to: t, orbitX: arcs.get(t)?.orbitX, orbitY: arcs.get(t)?.orbitY });
+    }
+  }
+  return out;
+}
+
 // Turns GGG's export (data.json) plus the three sprite-sheet tables into the small tree.json the app loads.
 export function trimTree(raw: unknown, sprites: { skills?: unknown; frame?: unknown; jewel?: unknown }, stamp: { patch: string | null; commit: string | null }): TreeData {
   const d = obj(raw);
@@ -116,7 +136,7 @@ export function trimTree(raw: unknown, sprites: { skills?: unknown; frame?: unkn
     if (r) frames[key.split(':').slice(1).join(':')] = [r[0], r[1] + frame.h, r[2], r[3]];
   }
   const edges: TreeEdge[] = [];
-  for (const e of Array.isArray(d.edges) ? d.edges : []) {
+  for (const e of edgeList(d)) {
     const o = obj(e);
     if (o.from === 'root' || o.to === 'root') continue;
     const a = Number(o.from), b = Number(o.to);
@@ -158,6 +178,14 @@ export const TREE_GUARD_DROP = 0.2;
 export function treeGuardReason(savedNodes: number | null, nextNodes: number): string | null {
   if (savedNodes === null || savedNodes <= 0) return null;
   if (nextNodes < savedNodes * (1 - TREE_GUARD_DROP)) return `${Math.round((1 - nextNodes / savedNodes) * 100)}% fewer nodes`;
+  return null;
+}
+
+// TREE10A: a new tree with no connections (the export changed shape) or far fewer than the saved one must not replace it.
+export function treeEdgesGuardReason(savedEdges: number | null, nextEdges: number): string | null {
+  if (nextEdges <= 0) return 'it has no connections between nodes';
+  if (savedEdges === null || savedEdges <= 0) return null;
+  if (nextEdges < savedEdges * (1 - TREE_GUARD_DROP)) return `${Math.round((1 - nextEdges / savedEdges) * 100)}% fewer connections`;
   return null;
 }
 

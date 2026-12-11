@@ -88,3 +88,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.43 | 2026-12-11 | Build Planner gear notes show the full item inline (BPICONS1b, version 0.21.4... | npm run build | PASS: build ok, js 531 kB, 1 new test file passes | Harness |
 | 0.21.44 | 2026-12-11 | Game Log: how to connect a Client.txt the browser will not open (GLOGFIX1, ve... | npm run build | PASS: build ok, js 532 kB, 1 new test file passes | Harness |
 | 0.21.45 | 2026-12-11 | Side rail: the gold winged figure now sits at the bottom of the left side rai... | npm run build | PASS: build ok, js 532 kB, 1 new test file passes | Harness |
+| 0.21.46 | 2026-12-11 | Passive tree: reads GGG's 1.0.0 passive tree export. 1.0 removed the global l... | npm run build | PASS: build ok, js 534 kB, 1 new test file passes | Harness |

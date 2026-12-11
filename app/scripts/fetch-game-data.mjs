@@ -6,7 +6,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
+import { TREE_COMMITS_URL, parseTree, parseTreeCommit, treeDataUrl, treeEdgesGuardReason, treeGuardReason, treeSpriteJsonUrl, trimTree } from '../src/treeDataLib.ts';
 import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, parseExportVersion, parseGameIndex, trimBases, guardReason, hiddenSplits, modsUrl, readSplits, weaponImplicits } from '../src/gameDataLib.ts';
 
 import { SKILL_COMMITS_URL, SKILL_FILES, itemSkillsGuardReason, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, skillsUpToDate, trimSkills } from '../src/skillDataLib.ts';
@@ -146,7 +146,7 @@ async function updateTree() {
     if (!stamp.patch && savedTree) stamp = { patch: savedTree.patch === 'unknown' ? null : savedTree.patch, commit: stamp.commit ?? savedTree.commit };
     const tree = trimTree(raw, sprites, stamp);
     if (tree.nodes.length === 0) throw new Error('no tree nodes were found in the export');
-    const refused = treeGuardReason(savedTree ? savedTree.nodes.length : null, tree.nodes.length);
+    const refused = treeGuardReason(savedTree ? savedTree.nodes.length : null, tree.nodes.length) ?? treeEdgesGuardReason(savedTree ? savedTree.edges.length : null, tree.edges.length);
     if (refused) {
       console.error('fetch-game-data: the new tree was not used (' + refused + '); the saved tree was kept');
       return savedTree ? savedTree.nodes.length : 0;
