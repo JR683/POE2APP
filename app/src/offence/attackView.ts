@@ -20,7 +20,7 @@ import { holdersOf, list } from './otherView';
 import { pickAdded } from './modPool';
 import { gainOn, uptime } from './providers';
 import type { ProviderUse } from './providers';
-import { supportRows } from './atkSupports';
+import { AFTERSHOCK_TICK, supportRows } from './atkSupports';
 import { addedAttackMs } from './skillMaths';
 import { atkPick, timeText, treeRow } from './treeGear';
 import { critOf, critRow, critText } from './crit';
@@ -237,7 +237,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     const first = use.supports.slice(0, n);
     return evaluate({ skill, level: use.level, supports: first, weapon: { byType, rate: h.rate } }, asm, b.set.rules).perHit;
   };
-  const sup = supportRows(use, b.set.rules, hitAt);
+  const aftOn = b.pick.ticks.includes(AFTERSHOCK_TICK); // HIT5
+  const sup = supportRows(use, b.set.rules, hitAt, aftOn);
   const withPower = (power: number): Run => {
     const pu = providersAt(b, power);
     const gain = gainOn(
@@ -247,7 +248,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     );
     const aft = pu.find((u) => u.after?.on && skill.types.includes('Slam'))?.after;
     const r = run(gain);
-    return { pu, gain, r: aft ? repeated(r, effectMath('aftershock', aft.extra, 1)) : r };
+    const k = (aft ? effectMath('aftershock', aft.extra, 1) : 1) + (aftOn ? sup.aftershock / 100 : 0); // HIT5: the chance of Aftershock II adds to the aftershocks
+    return { pu, gain, r: k !== 1 ? repeated(r, k) : r };
   };
   const one = withPower(enemyPower(b));
   const cur = scenario === 'pack' ? withPower(normalPower(b.set)) : one;
@@ -321,10 +323,11 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const aftershock = slamAfter
     ? `${slamAfter.source}'s aftershock (off until you tick "${slamAfter.after?.condition}")`
     : '';
+  const aftSup = sup.aftershock > 0 && !aftOn ? `${list(sup.aftershockFrom)}'s aftershock chance (off until you tick "${AFTERSHOCK_TICK}")` : '';
   const lost = vs && vs.skipped.length ? `${list(vs.skipped)} (do not work on this ${word})` : '';
   const unread = b.pool.lines.filter((l) => l.status === 'unknown').length; // HIT2
   const tree = unread ? `${unread} tree and gear lines not read yet (see Where the damage comes from)` : '';
-  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, tree, cr ? '' : 'critical hits', lost]
+  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, aftSup, tree, cr ? '' : 'critical hits', lost]
     .filter(Boolean)
     .join(DOT);
   const gains = Object.entries(cur.gain)

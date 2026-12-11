@@ -8,17 +8,23 @@ import { fxOf } from './supportsView';
 import type { Fx } from './supportsView';
 import { fmt } from './view';
 
+// HIT5: the tick that counts the aftershock chance of a support (Path of Building does not count it).
+export const AFTERSHOCK_TICK = 'count aftershocks';
 export interface SupportRow {
   gem: string;
   kind: string;
   sub: string;
   fx: Fx[];
   hit: string;
+  tick?: { line: string; on: boolean }; // HIT5
+  pob?: boolean; // HIT5: Path of Building does not count this
   off: boolean;
 }
 export interface SupportRows {
   rows: SupportRow[];
   open: string[]; // the supports with a stat that is not worked out yet (or not in the gem data)
+  aftershock: number; // HIT5: the chance of an aftershock from the supports, in percent
+  aftershockFrom: string[];
 }
 
 const DASH = '\u2014';
@@ -38,10 +44,12 @@ const plain = (stat: string): string => {
 };
 
 // hitAt(n): the average hit with the first n supports. rules: the gem rules of the patch.
-export function supportRows(use: MainUse, rules: GemRule[], hitAt: (n: number) => number): SupportRows {
+export function supportRows(use: MainUse, rules: GemRule[], hitAt: (n: number) => number, aftershockOn = false): SupportRows {
   const types = use.skill?.types ?? [];
   const rows: SupportRow[] = [];
   const open: string[] = [];
+  let aftershock = 0;
+  const aftershockFrom: string[] = [];
   use.supports.forEach((u, i) => {
     const name = u.support.name;
     const sub = `support, level ${u.level}`;
@@ -54,11 +62,18 @@ export function supportRows(use: MainUse, rules: GemRule[], hitAt: (n: number) =
     const chips: Fx[] = [];
     for (const f of s.factors) {
       const r = rules.find((x) => x.id === f.ruleId);
-      if (r && !r.effect.startsWith('crit')) chips.push(fxOf(r, f.value, 'attack'));
+      if (r && !r.effect.startsWith('crit') && r.effect !== 'aftershockChance') chips.push(fxOf(r, f.value, 'attack'));
     }
     const bad = s.notCounted.map((n) => ({ text: `${plain(n.stat)}: not worked out yet`, tone: 'nc' }) as Fx);
     if (bad.length) open.push(name);
-    if (chips.length === 0 && bad.length === 0) {
+    const aftFx: Fx[] = [];
+    if (s.aftershock > 0) {
+      aftershock += s.aftershock;
+      aftershockFrom.push(name);
+      const chance = String(Number(s.aftershock.toFixed(1)));
+      aftFx.push({ text: `${chance}% chance a slam repeats, ${aftershockOn ? 'counted as another full hit' : 'off until ticked'}`, tone: aftershockOn ? 'more' : 'nc' });
+    }
+    if (chips.length === 0 && bad.length === 0 && aftFx.length === 0) {
       const all = [...u.support.stats.map((x) => x.stat), ...u.support.flags];
       const notes = [
         ...new Set(all.map((x) => classifyStat(rules, x)?.note).filter((x): x is string => !!x)),
@@ -68,14 +83,15 @@ export function supportRows(use: MainUse, rules: GemRule[], hitAt: (n: number) =
       rows.push({ gem: name, kind: '', sub: sub + why, fx, hit: fmt(hitAt(i + 1), 1), off: false });
       return;
     }
-    const counted = chips.length > 0;
+    const counted = chips.length > 0 || (aftFx.length > 0 && aftershockOn);
     rows.push({
       gem: name,
       kind: '',
       sub,
-      fx: [...chips, ...bad],
+      fx: [...chips, ...aftFx, ...bad],
       hit: counted ? fmt(hitAt(i + 1), 1) : DASH,
       off: !counted,
+      ...(aftFx.length ? { tick: { line: AFTERSHOCK_TICK, on: aftershockOn }, pob: true } : {}),
     });
   });
   for (const name of use.missing) {
@@ -83,5 +99,5 @@ export function supportRows(use: MainUse, rules: GemRule[], hitAt: (n: number) =
     rows.push({ gem: name, kind: '', sub: 'support', fx, hit: DASH, off: true });
     open.push(name);
   }
-  return { rows, open };
+  return { rows, open, aftershock, aftershockFrom };
 }

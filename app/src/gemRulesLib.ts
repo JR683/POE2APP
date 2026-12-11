@@ -1,6 +1,6 @@
 // O6b: the gem rule registry (data/gems/gem-rules.json). Each rule says what a support stat id does to a hit, for a patch range.
 // No imports, so Node scripts (check-gems.mjs) can run this file directly. Shapes match gemDataLib.ts.
-export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'gainAs', 'empowerPer', 'empowerCap', 'aftershock', 'cooldownInc', 'morePerPower', 'curseRes', 'curseArmour', 'curseCap', 'curseMore', 'dotBase', 'ailmentChance', 'ignore', 'later', 'noDamage', 'penetrate'] as const;
+export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'gainAs', 'empowerPer', 'empowerCap', 'aftershock', 'cooldownInc', 'morePerPower', 'curseRes', 'curseArmour', 'curseCap', 'curseMore', 'dotBase', 'ailmentChance', 'ignore', 'later', 'noDamage', 'penetrate', 'aftershockChance'] as const;
 export type GemEffect = (typeof EFFECTS)[number];
 export const CONFIDENCE = ['confirmed', 'community-tested', 'unverified'] as const;
 export interface RuleRef { title: string; url: string; accessed: string }

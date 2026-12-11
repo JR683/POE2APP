@@ -57,13 +57,14 @@ export default function GemChecks(p: Props) {
     weapon: p.ws?.damage,
   });
   const use = damageUse(p.offence, p.set).use;
-  const attack = !!attackView(
+  const av = attackView(
     use,
     b,
     { skills: p.skills ?? null, ws: p.ws ?? null, cls: p.cls ?? null },
     'one',
   );
-  const v = gemChecks(b, use.name, attack, device);
+  const attack = !!av;
+  const v = gemChecks(b, use.name, attack, device, av?.open); // HIT5
   return (
     <div className="o8">
       <div className="o8-h">

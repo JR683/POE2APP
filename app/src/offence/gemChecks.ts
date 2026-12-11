@@ -102,17 +102,19 @@ function merge(group: Raw[]): GemRow[] {
 }
 
 // The Gem checks block for the shown skill. attack: the shown skill is a weapon attack (its supports are not counted).
-export function gemChecks(b: Basis, name: string, attack: boolean, device: VerifiedEntry[]): GemChecksView {
+export function gemChecks(b: Basis, name: string, attack: boolean, device: VerifiedEntry[], open?: string[]): GemChecksView {
   const set = b.set;
   const entries = mergeChecks(set.verified, device).entries;
   const g = b.o.groups.find((x) => x.name === name);
   const groups: Raw[][] = [[raw(set, entries, name, gemId(set, g?.gemId, name), 'skill')]];
   const sups = g?.supports ?? [];
-  if (sups.length && attack) {
+  if (sups.length && attack && !open) {
     const why = 'supports on weapon attacks are not counted yet';
     groups.push(sups.map((s) => ({ name: s, id: supportId(set, s), kind: 'supports', status: 'nc', why })));
   } else if (sups.length) {
-    groups.push(sups.map((s) => raw(set, entries, s, supportId(set, s), 'supports')));
+    // HIT5: on a weapon attack only the supports the card lists as not worked out yet are not counted here.
+    const part = 'part of this support is not worked out yet, or it is not in the gem data';
+    groups.push(sups.map((s) => (open?.includes(s) ? { name: s, id: supportId(set, s), kind: 'supports', status: 'nc' as const, why: part } : raw(set, entries, s, supportId(set, s), 'supports'))));
   }
   for (const u of providersAt(b, enemyPower(b))) groups.push([providerRow(b, u, entries)]);
   const found = cursesFor(b.o, set).curses;

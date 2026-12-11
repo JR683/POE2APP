@@ -194,7 +194,7 @@ describe('HIT1: one row for each support on a weapon attack', () => {
   });
   it('Crater and Aftershock II: not worked out yet, dimmed', () => {
     expect(rows[1].fx.map((f) => f.text)).toEqual(['fissures on landing: not worked out yet']);
-    expect(rows[2].fx.map((f) => f.text)).toEqual(['aftershock chance: not worked out yet']);
+    expect(rows[2].fx.map((f) => f.text)).toEqual(['35% chance a slam repeats, off until ticked']); // HIT5
     expect([rows[1].hit, rows[1].off, rows[2].hit, rows[2].off]).toEqual(['\u2014', true, '\u2014', true]);
   });
   it('a covered support is counted, the hit after it rises', () => {
@@ -216,12 +216,12 @@ describe('HIT1: one row for each support on a weapon attack', () => {
     ]);
   });
   it('the open supports are named, and the Path of Building check waits for them', () => {
-    expect(view.open).toEqual(['Crater', 'Aftershock II', 'Concussive Runes']);
+    expect(view.open).toEqual(['Crater', 'Concussive Runes']);
     expect(view.notCounted).toContain(
-      'supports not worked out yet (Crater, Aftershock II and Concussive Runes)',
+      'supports not worked out yet (Crater and Concussive Runes)',
     );
     expect(attackMissing(view.open)[0]).toBe(
-      'supports on weapon attacks (Crater, Aftershock II, Concussive Runes)',
+      'supports on weapon attacks (Crater, Concussive Runes)',
     );
     expect(view.sub).toContain('Each support gem has its own row.');
   });
@@ -274,7 +274,7 @@ describe('HIT1: the stun support and the drawing', () => {
     ]) {
       expect(h).toContain(t);
     }
-    expect(h).toContain('supports on weapon attacks (Crater, Aftershock II, Concussive Runes)');
+    expect(h).toContain('supports on weapon attacks (Crater, Concussive Runes)');
   });
   it('the weapon card says why it shows its weapon set', () => {
     const sub = (o: Offence) => buildOffenceView({ offence: o }, BASES, INDEX, PACK).weapon.sub;
