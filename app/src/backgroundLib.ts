@@ -2,8 +2,8 @@ import { NAV } from './navItems';
 
 export const ART_COUNT = 14;
 export const ART_CREDIT = 'Artwork © Grinding Gear Games';
-// 6, 8, 13 and 14 are spares: they only show in timer or shuffle mode, or when picked.
-export const PANEL_ART: Record<string, number> = { dashboard: 5, item: 12, builds: 1, tree: 7, skills: 2, market: 3, character: 10, loot: 4, recs: 9, settings: 11 };
+// 6, 8 and 14 are spares: they only show in timer or shuffle mode, or when picked.
+export const PANEL_ART: Record<string, number> = { dashboard: 5, item: 12, builds: 1, tree: 7, skills: 2, market: 3, character: 10, loot: 4, glog: 13, recs: 9, settings: 11 };
 export const ART_ORDER = [5, 6, 8, 13, 14, 12, 1, 7, 2, 3, 10, 4, 9, 11];
 export const INTERVALS = [30, 60, 300];
 

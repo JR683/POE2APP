@@ -22,7 +22,7 @@ const page = (data = d) => renderToStaticMarkup(createElement(LootView, { data, 
 describe('LOOT1b Loot Tracker page', () => {
   it('draws variant B: session bar, add form, drops by map, totals, top drops and backup', () => {
     const html = page();
-    for (const t of ['Saved in this browser only', 'Session running', 'Evening maps', '0:31:00', 'Quick add:', 'Chaos Orb', 'Map 1', 'Map 2', '310 ex', '2.21 div', '600 ex', 'Top drops', 'Save a backup file', 'Load backup', 'arrives with the game log work', '>Q<']) expect(html).toContain(t);
+    for (const t of ['Saved in this browser only', 'Session running', 'Evening maps', '0:31:00', 'Quick add:', 'Chaos Orb', 'Map 1', 'Map 2', '310 ex', '2.21 div', '600 ex', 'Top drops', 'Save a backup file', 'Load backup', 'Maps from the game log', '>Q<']) expect(html).toContain(t);
     expect(html).not.toContain('Pick Client.txt');
   });
   it('shows plain empty states with no session', () => {

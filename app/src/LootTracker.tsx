@@ -7,6 +7,9 @@ import { formatAmount as f } from './marketLib';
 import { usePricesVersion } from './PriceSync';
 import { addDrop, backupText, dropCount, duration, exPerDivine, fromDivine, loadLoot, lootPrices, mapTotal, mergeLoot, newMap, perHour, readBackup, removeDrop, renameSession, saveLoot, sessionMs, sessionTotal, startSession, stopSession, suggest, topDrops } from './lootLib';
 import type { LootData, LootPrice } from './lootLib';
+import { LootMapSwitch } from './GameLog';
+import { setGlogSettings, useGameLog } from './gameLogFile';
+import { LOOT_EVENT } from './gameLogLib';
 
 const QUICK = ['Exalted Orb', 'Divine Orb', 'Chaos Orb', 'Vaal Orb'];
 const clock = (t: number): string => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -15,6 +18,7 @@ interface Props { data: LootData; now: number; rate: number | null; prices: Map<
 
 export function LootView({ data, now, rate, prices, onChange }: Props) {
   const icons = useIconIndex();
+  const glog = useGameLog();
   const [name, setName] = useState('');
   const [qty, setQty] = useState('1');
   const [value, setValue] = useState('');
@@ -146,7 +150,10 @@ export function LootView({ data, now, rate, prices, onChange }: Props) {
             <h4 className="lt-h4">Top drops</h4>
             {top.length ? <ol className="lt-top">{top.map((d, i) => <li key={d.name}><span className="lt-rank">{i + 1}</span>{icon(d.name, d.unique)}<small className="muted">{'\u00D7'}{d.qty}</small><b>{f(d.ex)} ex</b></li>)}</ol> : <p className="soon">None yet.</p>}
           </section>
-          <p className="def-hint">Splitting a session into maps from your own Client.txt arrives with the game log work. For now, press + New map.</p>
+          <section className="card def-card gl-loot">
+            <h3>Maps from the game log</h3>
+            <LootMapSwitch live={glog} set={(v) => setGlogSettings({ lootMaps: v })} />
+          </section>
           <p className="def-hint">Everything here is saved in this browser only. Clearing the browser data removes it, so keep a backup file.</p>
           <div className="plan-bar">
             <button type="button" className="off-btn quiet" onClick={save}>Save a backup file</button>
@@ -176,6 +183,11 @@ export default function LootTracker() {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [!!data.current]);
+  useEffect(() => {
+    const reload = () => setData(loadLoot());
+    window.addEventListener(LOOT_EVENT, reload);
+    return () => window.removeEventListener(LOOT_EVENT, reload);
+  }, []);
   const change = (next: LootData) => { setData(next); saveLoot(next); setNow(Date.now()); };
   return <LootView data={data} now={now} rate={rate} prices={prices} onChange={change} />;
 }

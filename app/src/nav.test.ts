@@ -8,7 +8,7 @@ import { DEFAULT_NAV, NAV } from './navItems';
 
 describe('sidebar', () => {
   it('lists the mockup sections in order and opens on Dashboard', () => {
-    expect(NAV.map((n) => n.label)).toEqual(['Dashboard', 'Item Analyzer', 'Build Planner', 'Passive Tree', 'Skill & Supports', 'Market Intel', 'Character', 'Loot Tracker', 'Recommendations', 'Settings']);
+    expect(NAV.map((n) => n.label)).toEqual(['Dashboard', 'Item Analyzer', 'Build Planner', 'Passive Tree', 'Skill & Supports', 'Market Intel', 'Character', 'Loot Tracker', 'Game Log', 'Recommendations', 'Settings']);
     expect(DEFAULT_NAV).toBe('dashboard');
     const html = renderToStaticMarkup(createElement(Sidebar, { active: 'dashboard', onSelect: () => undefined }));
     expect(html).toContain('POE2');

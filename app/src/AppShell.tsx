@@ -21,6 +21,7 @@ import { APP_VERSION, GGG_NOTICE } from './version';
 const TreeView = lazy(() => import('./tree/TreeView'));
 const BuildPlanner = lazy(() => import('./BuildPlanner'));
 const LootTracker = lazy(() => import('./LootTracker'));
+const GameLog = lazy(() => import('./GameLog'));
 
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
@@ -61,6 +62,10 @@ export default function App() {
           ) : active === 'loot' ? (
             <Suspense fallback={<section className="card"><p className="soon">Loading the Loot Tracker...</p></section>}>
               <LootTracker />
+            </Suspense>
+          ) : active === 'glog' ? (
+            <Suspense fallback={<section className="card"><p className="soon">Loading the Game Log...</p></section>}>
+              <GameLog />
             </Suspense>
           ) : active === 'market' ? (
             <MarketView />

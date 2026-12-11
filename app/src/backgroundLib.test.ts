@@ -23,9 +23,9 @@ describe('BG-1 and BG-2 art backgrounds', () => {
     for (const n of ART_ORDER) expect(names).toEqual(expect.arrayContaining([artUrl(n).slice(6), thumbUrl(n).slice(6)]));
     expect(sw).not.toMatch(/art\/bg/);
   });
-  it('gives every sidebar panel its own picture; 6, 8, 13 and 14 are spares; the order holds all 14', () => {
+  it('gives every sidebar panel its own picture; 6, 8 and 14 are spares; the order holds all 14', () => {
     expect(Object.keys(PANEL_ART).sort()).toEqual(NAV.map((n) => n.id).sort());
-    expect(new Set(Object.values(PANEL_ART)).size).toBe(10);
+    expect(new Set(Object.values(PANEL_ART)).size).toBe(11);
     expect([...ART_ORDER].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     expect([artLabel(5), artLabel(11), artLabel(6), artLabel(8)]).toEqual(['Dashboard', 'Settings', 'Dashboard (spare)', 'Dashboard (spare)']);
   });
