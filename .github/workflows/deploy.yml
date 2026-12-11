@@ -68,6 +68,9 @@ jobs:
         continue-on-error: true
         env:
           POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+      - run: node scripts/check-gems.mjs
+        working-directory: app
+        continue-on-error: true
       - run: node scripts/fetch-tree-art.mjs
         working-directory: app
         continue-on-error: true

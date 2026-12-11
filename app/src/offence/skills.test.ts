@@ -22,9 +22,14 @@ describe('O1a skills, weapon and offence stats from the build', () => {
     const o = findOffence(build(1, 'false', 'true'));
     expect(o.main).toBe(1);
     expect(o.groups).toEqual([
-      { name: 'Harbinger of Madness', level: 18, supports: ['Freeze'], supportIds: ['Metadata/Items/Gems/SupportGemFreeze'], gemId: 'Metadata/Items/Gems/SkillGemHarbinger', enabled: true, set1: false, set2: true, slot: 'Weapon 1 Swap', source: "Item:14:Sadist's Mercy, Flanged Mace", sourceRarity: null },
-      { name: 'Shred', level: 5, supports: ['Rage III'], supportIds: ['Metadata/Items/Gems/SupportGemRage'], gemId: 'Metadata/Items/Gems/SkillGemShred', enabled: false, set1: true, set2: true, slot: null, source: null, sourceRarity: null },
+      { name: 'Harbinger of Madness', level: 18, supports: ['Freeze'], supportIds: ['Metadata/Items/Gems/SupportGemFreeze'], supportLevels: [1], gemId: 'Metadata/Items/Gems/SkillGemHarbinger', enabled: true, set1: false, set2: true, slot: 'Weapon 1 Swap', source: "Item:14:Sadist's Mercy, Flanged Mace", sourceRarity: null },
+      { name: 'Shred', level: 5, supports: ['Rage III'], supportIds: ['Metadata/Items/Gems/SupportGemRage'], supportLevels: [1], gemId: 'Metadata/Items/Gems/SkillGemShred', enabled: false, set1: true, set2: true, slot: null, source: null, sourceRarity: null },
     ]);
+  });
+  it('keeps support gem levels (O6c); a level that is not a number reads as 1', () => {
+    const o = findOffence(build(1, 'false', 'true').replace('level="1" nameSpec="Freeze"', 'level="3" nameSpec="Freeze"'));
+    expect(o.groups.map((g) => g.supportLevels)).toEqual([[3], [1]]);
+    expect(cleanOffence({ groups: [{ name: 'a', supportLevels: [2, 'x', -1] }] })?.groups[0].supportLevels).toEqual([2, 1, 1]);
   });
   it('takes the main hand weapon of the weapon set the main skill uses, with tags and other variants dropped', () => {
     const o = findOffence(build(1, 'false', 'true'));
@@ -55,7 +60,7 @@ describe('O1a skills, weapon and offence stats from the build', () => {
   it('cleans a saved character: unknown fields, long text and bad numbers go; a character saved before 0.21.0 has none', () => {
     const o = cleanOffence({ main: 2, weaponSet: 3, code: 'AAAA', groups: [{ name: 'x'.repeat(90), level: 'a', supports: ['Freeze', 5], xml: '<a/>' }, null], weapon: { slot: 'Weapon 1', name: 'W', base: 'B', rarity: 'RARE', quality: 5, lines: ['a', 7, 'y'.repeat(200)], extra: 1 }, stats: { Speed: 1.5, Life: 9, TotalDPS: Infinity } });
     expect(o).toEqual({
-      main: 2, weaponSet: 1, groups: [{ name: 'x'.repeat(60), level: 0, supports: ['Freeze'], supportIds: [], gemId: null, enabled: true, set1: true, set2: true, slot: null, source: null, sourceRarity: null }],
+      main: 2, weaponSet: 1, groups: [{ name: 'x'.repeat(60), level: 0, supports: ['Freeze'], supportIds: [], supportLevels: [], gemId: null, enabled: true, set1: true, set2: true, slot: null, source: null, sourceRarity: null }],
       weapon: { slot: 'Weapon 1', name: 'W', base: 'B', rarity: 'RARE', quality: 5, lines: ['a', 'y'.repeat(140)] }, offhand: null, stats: { Speed: 1.5 },
     });
     expect([cleanOffence(undefined), cleanOffence({ groups: 'no' })]).toEqual([undefined, undefined]);

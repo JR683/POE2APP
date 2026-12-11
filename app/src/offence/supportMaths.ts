@@ -1,0 +1,68 @@
+// O6c: what the support gems of one skill do, read through the gem rules (data/gems/gem-rules.json). Every stat a rule does not cover
+// is listed in notCounted with its support, never silently zero. Pure: plain data in, plain data out.
+import { supportFits } from '../gemDataLib';
+import type { PerLevel, SupportEntry } from '../gemDataLib';
+import { classifyStat, CONFIDENCE } from '../gemRulesLib';
+import type { GemRule } from '../gemRulesLib';
+
+export type HitType = 'physical' | 'fire' | 'cold' | 'lightning' | 'chaos';
+export const HIT_TYPES: HitType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
+export type SkillKind = 'spell' | 'attack';
+export type FactorKind = 'perHit' | 'hits' | 'rate' | 'later';
+export interface Factor { name: string; source: string; kind: FactorKind; ruleId: string; value: number }
+export interface NotCounted { source: string; stat: string; reason: string }
+export interface SupportUse { support: SupportEntry; level: number }
+export interface SupportSum {
+  more: Record<HitType, number>; inc: Record<HitType, number>; speedMore: number; speedInc: number;
+  projectiles: number; chains: number; extraAreas: number; extraUses: number; noCrit: boolean;
+  factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; ruleIds: string[]; confidence: GemRule['confidence'] | null; // null: no rule was used
+}
+
+export const valueAt = (v: PerLevel, level: number): number => (Array.isArray(v) ? v[Math.min(Math.max(Math.floor(level), 1), v.length) - 1] ?? 0 : v);
+const typesOf = (r: GemRule): HitType[] => (typeof r.params?.types === 'string' ? (r.params.types.split(',') as HitType[]) : HIT_TYPES);
+const each = (n: number): Record<HitType, number> => ({ physical: n, fire: n, cold: n, lightning: n, chaos: n });
+// The weakest confidence of the rules used (confirmed is the strongest).
+export const weakest = (list: GemRule['confidence'][]): GemRule['confidence'] => list.reduce((a, b) => (CONFIDENCE.indexOf(b) > CONFIDENCE.indexOf(a) ? b : a), 'confirmed' as GemRule['confidence']);
+
+// Adds up the supports that fit the skill (skill types from the gem data). A support that does not fit is listed and not used.
+export function sumSupports(list: SupportUse[], skillTypes: string[], kind: SkillKind, rules: GemRule[]): SupportSum {
+  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, extraAreas: 0, extraUses: 0, noCrit: false, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
+  const used: GemRule['confidence'][] = [];
+  for (const { support, level } of list) {
+    if (!supportFits(support, skillTypes)) {
+      s.notFitting.push(support.name);
+      continue;
+    }
+    const items = [...support.stats.map((x) => ({ stat: x.stat, value: valueAt(x.values, level) })), ...support.flags.map((f) => ({ stat: f, value: 1 }))];
+    for (const { stat, value } of items) {
+      const r = classifyStat(rules, stat);
+      if (!r) {
+        s.notCounted.push({ source: support.name, stat, reason: 'no gem rule for this stat yet' });
+        continue;
+      }
+      if (r.effect === 'ignore') continue;
+      const use = r.params?.use;
+      if (typeof use === 'string' && use !== kind) continue;
+      const f = (k: FactorKind): void => void s.factors.push({ name: stat, source: support.name, kind: k, ruleId: r.id, value });
+      if (r.effect === 'more') for (const t of typesOf(r)) s.more[t] *= 1 + value / 100;
+      else if (r.effect === 'inc') for (const t of typesOf(r)) s.inc[t] += value;
+      else if (r.effect === 'speedMore') s.speedMore *= 1 + value / 100;
+      else if (r.effect === 'speedInc') s.speedInc += value;
+      else if (r.effect === 'projectiles') s.projectiles += value;
+      else if (r.effect === 'chains') s.chains += value;
+      else if (r.effect === 'extraArea') s.extraAreas += 2 * value;
+      else if (r.effect === 'extraUse') s.extraUses += value;
+      else if (r.effect === 'noCrit') s.noCrit = true;
+      else {
+        f('later');
+        s.notCounted.push({ source: support.name, stat, reason: 'critical hits are not in the average hit yet' });
+        continue;
+      }
+      f(r.effect === 'more' || r.effect === 'inc' ? 'perHit' : r.effect === 'speedMore' || r.effect === 'speedInc' ? 'rate' : r.effect === 'noCrit' ? 'later' : 'hits');
+      if (!s.ruleIds.includes(r.id)) s.ruleIds.push(r.id);
+      used.push(r.confidence);
+    }
+  }
+  s.confidence = used.length ? weakest(used) : null;
+  return s;
+}

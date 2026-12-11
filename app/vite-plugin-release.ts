@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) return;
-  if (url.pathname.endsWith('/icons/items/index.json') || url.pathname.includes('/prices/') || url.pathname.includes('/game/') || url.pathname.includes('/patch/') || url.pathname.includes('/mechanics/')) return;
+  if (url.pathname.endsWith('/icons/items/index.json') || url.pathname.includes('/prices/') || url.pathname.includes('/game/') || url.pathname.includes('/patch/') || url.pathname.includes('/gems/') || url.pathname.includes('/mechanics/')) return;
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => caches.match(new URL('index.html', self.registration.scope).href)),

@@ -5,6 +5,7 @@ import { activeWeaponSet } from '../defence/mods';
 export interface OffenceSkill {
   name: string; level: number; supports: string[]; enabled: boolean; set1: boolean; set2: boolean; slot: string | null; source: string | null;
   gemId?: string | null; supportIds?: string[]; sourceRarity?: string | null; // P09a: gem item ids (for the .build file); supportIds line up with supports
+  supportLevels?: number[]; // O6c: support gem levels, lined up with supports; empty when imported before O6c (read as level 1)
 }
 export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
 export interface Offence {
@@ -45,10 +46,10 @@ function findGroups(xml: string): OffenceSkill[] {
   for (const g of text.matchAll(/<Skill\b([^>]*)>([\s\S]*?)<\/Skill>/g)) {
     const gems = [...g[2].matchAll(/<Gem\b([^>]*)>/g)].map((m) => m[1]);
     const active = gems.find((x) => !isSupport(x) && attr(x, 'nameSpec'));
-    const sup = gems.filter((x) => isSupport(x) && attr(x, 'enabled') !== 'false').map((x) => ({ n: (attr(x, 'nameSpec') ?? '').slice(0, 60), id: (attr(x, 'gemId') ?? '').slice(0, 120) })).filter((s) => s.n).slice(0, MAX_SUPPORTS);
+    const sup = gems.filter((x) => isSupport(x) && attr(x, 'enabled') !== 'false').map((x) => ({ n: (attr(x, 'nameSpec') ?? '').slice(0, 60), id: (attr(x, 'gemId') ?? '').slice(0, 120), lv: Number(attr(x, 'level')) || 1 })).filter((s) => s.n).slice(0, MAX_SUPPORTS);
     out.push({
       name: (active ? attr(active, 'nameSpec') : '')!.slice(0, 60), level: Number(active ? attr(active, 'level') : 0) || 0,
-      supports: sup.map((s) => s.n), supportIds: sup.map((s) => s.id), gemId: active ? (attr(active, 'gemId') ?? '').slice(0, 120) || null : null,
+      supports: sup.map((s) => s.n), supportIds: sup.map((s) => s.id), supportLevels: sup.map((s) => s.lv), gemId: active ? (attr(active, 'gemId') ?? '').slice(0, 120) || null : null,
       enabled: attr(g[1], 'enabled') !== 'false', set1: attr(g[1], 'set1') !== 'false', set2: attr(g[1], 'set2') !== 'false',
       slot: (attr(g[1], 'slot') ?? '').slice(0, 40) || null, source: (attr(g[1], 'source') ?? '').slice(0, 80) || null, sourceRarity: rarityOf(xml, attr(g[1], 'source') ?? ''),
     });
@@ -119,6 +120,7 @@ function cleanBase(raw: unknown): Omit<Offence, 'offhand'> | undefined {
       name: text(g.name, 60), level: Number.isFinite(g.level) ? Number(g.level) : 0,
       supports: Array.isArray(g.supports) ? g.supports.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 60)) : [],
       supportIds: Array.isArray(g.supportIds) ? g.supportIds.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 120)) : [], gemId: opt(g.gemId, 120), sourceRarity: opt(g.sourceRarity, 12),
+      supportLevels: Array.isArray(g.supportLevels) ? g.supportLevels.slice(0, MAX_SUPPORTS).map((n) => (Number.isFinite(n) && Number(n) > 0 ? Number(n) : 1)) : [],
       enabled: g.enabled !== false, set1: g.set1 !== false, set2: g.set2 !== false, slot: opt(g.slot, 40), source: opt(g.source, 80),
     })),
     weapon: w && typeof w === 'object' && Array.isArray(w.lines)

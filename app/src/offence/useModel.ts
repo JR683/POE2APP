@@ -1,0 +1,84 @@
+// O6c: the use model. One use of a skill (a cast or an attack) is a list of hit parts; each part reaches some enemies.
+// Two scenarios are always worked out: one enemy, and a pack of N enemies in every area (default 3).
+// Spells take their hit and cast time from the gem data; weapon attacks pass in the O5b weapon hit and attack rate, so those numbers stay.
+import type { ActiveEntry, PerLevel } from '../gemDataLib';
+import type { GemRule } from '../gemRulesLib';
+import { HIT_TYPES, sumSupports, valueAt } from './supportMaths';
+import type { Factor, HitType, NotCounted, SkillKind, SupportUse } from './supportMaths';
+
+export const DEFAULT_PACK = 3;
+export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
+export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
+export interface Assumptions { pack: number; allProjectilesHit: boolean }
+export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number }
+export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit }
+export interface Scenarios { one: number; pack: number }
+export interface UseResult {
+  skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
+  parts: HitPart[]; repeats: number; hitsPerUse: Scenarios; usesPerSecond: number; perUse: Scenarios; perSecond: Scenarios;
+  factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; noCrit: boolean; ruleIds: string[]; confidence: GemRule['confidence'] | null; assumptions: Assumptions;
+}
+
+const DMG = /^(?:spell|secondary)_(minimum|maximum)_base_(physical|fire|cold|lightning|chaos)_damage$/;
+// The average hit of a skill's stat set at a gem level, by damage type, from its own base damage stats.
+export function skillBaseHit(sk: ActiveEntry, level: number, set?: string): Partial<Record<HitType, number>> {
+  const s = sk.sets.find((x) => x.label === set) ?? sk.sets[0];
+  const out: Partial<Record<HitType, number>> = {};
+  for (const st of s ? s.stats : []) {
+    const m = DMG.exec(st.stat);
+    if (m) out[m[2] as HitType] = (out[m[2] as HitType] ?? 0) + valueAt(st.values as PerLevel, level) / 2;
+  }
+  return out;
+}
+const statAt = (sk: ActiveEntry, set: string | undefined, stat: string, level: number): number => {
+  const s = sk.sets.find((x) => x.label === set) ?? sk.sets[0];
+  const v = s?.stats.find((x) => x.stat === stat)?.values;
+  return v === undefined ? 0 : valueAt(v, level);
+};
+
+// How many enemies one hit of a part reaches in each scenario.
+export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boolean): number {
+  const n = Math.max(1, Math.floor(a.pack));
+  if (reach === 'target') return count;
+  if (reach === 'area') return count * (one ? 1 : n);
+  if (reach === 'adjacent') return one ? 0 : count * n;
+  if (reach === 'others') return one ? 0 : Math.min(count, n - 1);
+  return one ? (a.allProjectilesHit ? count : 1) : a.allProjectilesHit ? count * n : Math.min(count, n);
+}
+
+export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }, rules: GemRule[] = []): UseResult {
+  const { skill, level, set, weapon } = setup;
+  const kind: SkillKind = weapon || skill.types.includes('Attack') ? 'attack' : 'spell';
+  const sum = sumSupports(setup.supports, skill.types, kind, rules);
+  const base = weapon ? weapon.byType : skillBaseHit(skill, level, set);
+  const hitByType: Partial<Record<HitType, number>> = {};
+  let baseHit = 0;
+  let perHit = 0;
+  for (const t of HIT_TYPES) {
+    const b = base[t];
+    if (!b) continue;
+    baseHit += b;
+    hitByType[t] = b * sum.more[t] * Math.max(0, 1 + sum.inc[t] / 100);
+    perHit += hitByType[t] ?? 0;
+  }
+  const s = skill.sets.find((x) => x.label === set) ?? skill.sets[0];
+  const flags = s ? s.flags : [];
+  const isProj = flags.includes('projectile') || flags.includes('base_is_projectile');
+  const projectiles = isProj ? Math.max(1, statAt(skill, set, 'base_number_of_projectiles', level)) + sum.projectiles : 1;
+  const mainReach: Reach = isProj ? 'projectile' : flags.includes('area') || flags.includes('is_area_damage') ? 'area' : 'target';
+  const parts: HitPart[] = [{ label: skill.name, source: skill.name, count: projectiles, damageMult: 1, reach: mainReach }];
+  const chains = statAt(skill, set, 'number_of_chains', level) + sum.chains;
+  if (isProj && chains > 0) parts.push({ label: 'Chains', source: 'chains', count: chains, damageMult: 1, reach: 'others' });
+  if (sum.extraAreas > 0) parts.push({ label: 'Extra areas', source: 'supports', count: sum.extraAreas, damageMult: 1, reach: 'adjacent' });
+  const repeats = 1 + sum.extraUses;
+  const hits = (one: boolean): number => repeats * parts.reduce((t, p) => t + enemiesHit(p.reach, p.count, assumptions, one) * p.damageMult, 0);
+  const hitsPerUse = { one: hits(true), pack: hits(false) };
+  const baseRate = weapon ? weapon.rate : skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
+  const usesPerSecond = Math.max(0, baseRate * sum.speedMore * (1 + sum.speedInc / 100));
+  const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
+  return {
+    skill: skill.name, kind, baseHit, perHit, hitByType, parts, repeats, hitsPerUse, usesPerSecond, perUse,
+    perSecond: { one: perUse.one * usesPerSecond, pack: perUse.pack * usesPerSecond },
+    factors: sum.factors, notCounted: sum.notCounted, notFitting: sum.notFitting, noCrit: sum.noCrit, ruleIds: sum.ruleIds, confidence: sum.confidence, assumptions,
+  };
+}
