@@ -53,7 +53,7 @@ describe("O3 rolow: Path of Building exports 0 DPS, and the app says so", () => 
   });
   it("shows the weapon's own number: 215-320, 1.86 a second, 10.48%, 497.6 DPS, with the Bonded lines listed and not counted", () => {
     const w = v.weapon;
-    expect([w.kind, w.title, w.chip, w.sub]).toEqual(['ok', "Weapon: Sadist's Mercy", '◐ Community-tested', 'Flanged Mace (weapon set 2, the set of the main skill), quality 20%']);
+    expect([w.kind, w.title, w.chip, w.sub]).toEqual(['ok', "Weapon: Sadist's Mercy", '◐ Community-tested', 'Flanged Mace (weapon set 2, the set Path of Building has active; Harbinger of Madness is switched on in both sets), quality 20%']);
     expect(w.rows).toEqual([{ label: 'Physical damage', value: '215–320' }, { label: 'Attacks per second', value: '1.86' }, { label: 'Critical hit chance', value: '10.48%' }]);
     expect(w.tiles.map((t) => [t.label, t.value])).toEqual([['Physical DPS', '497.6'], ['Elemental DPS', '0.0'], ['Total DPS', '497.6']]);
     expect([w.used, w.other, w.bonded.length, w.notCounted]).toEqual([3, 3, 2, []]);

@@ -104,13 +104,20 @@ function weaponView(o: Offence | undefined, bases: ItemBase[], index: GameIndex 
   ];
   const other = Math.max(0, w.lines.length - s.used.length);
   return {
-    kind: 'ok', reason: null, title: `Weapon: ${w.name}`, sub: `${w.base} (weapon set ${o.weaponSet}, the set ${o.pobMain === undefined ? 'of the main skill' : `${o.groups[o.main - 1]?.name ?? 'the picked skill'} uses`}), quality ${w.quality}%`, chip: CONF_LABEL[s.confidence], rows,
+    kind: 'ok', reason: null, title: `Weapon: ${w.name}`, sub: `${w.base} (weapon set ${o.weaponSet}, the set ${o.pobMain === undefined ? setWhy(o) : `${o.groups[o.main - 1]?.name ?? 'the picked skill'} uses`}), quality ${w.quality}%`, chip: CONF_LABEL[s.confidence], rows,
     tiles: [{ label: 'Physical DPS', value: fmt(s.physicalDps, 1), sub: '' }, { label: 'Elemental DPS', value: fmt(s.elementalDps, 1), sub: '' }, { label: 'Total DPS', value: fmt(s.totalDps, 1), sub: '' }],
     note: `The number on the item, before the skill, supports, passive tree and enemy. Read from this weapon only: ${s.used.length} lines used, ${other} not about the weapon's own damage.`,
     maths, bonded: s.notCounted.filter((l) => /^Bonded:/i.test(l)), notCounted: s.notCounted.filter((l) => !/^Bonded:/i.test(l)), used: s.used.length, other,
   };
 }
 
+// HIT1: why the weapon card shows this weapon set, from the main skill's own switches (the rule the import uses).
+function setWhy(o: Offence): string {
+  const g = o.groups[o.main - 1];
+  if (!g || !g.name || (!g.set1 && !g.set2)) return 'Path of Building has active';
+  if (g.set1 && g.set2) return `Path of Building has active; ${g.name} is switched on in both sets`;
+  return `${g.name} is only switched on in`;
+}
 export function buildOffenceView(c: { offence?: Offence } | null, bases: ItemBase[], index: GameIndex | null, pack: MechanicsPack | null, patch?: string): OffenceView {
   const o = c?.offence;
   return {

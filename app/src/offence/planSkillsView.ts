@@ -7,7 +7,7 @@ import { classifyStat } from '../gemRulesLib';
 import type { SkillData } from '../skillDataLib';
 import { weaponBaseOf } from './bases';
 import type { GemSet } from './gemLoader';
-import { skillHit } from './skillMaths';
+import { addedAttackMs, skillHit } from './skillMaths';
 import { valueAt } from './supportMaths';
 import type { Offence, OffenceSkill } from './skills';
 import { fmt } from './view';
@@ -105,7 +105,8 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     else if (!entry.weapons.includes(cls)) why = `This skill does not use your weapon (${w.base}).`;
     else if (s.level < 1) why = 'No gem level in the plan.';
     if (why || !entry || !ws || !w) { out.set(s.id, { stats: null, why, supports }); continue; }
-    const h = skillHit(entry, s.level, ws);
+    const ownSk = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk : undefined;
+    const h = skillHit(entry, s.level, ws, {}, addedAttackMs(ownSk, entry.part, s.level));
     const gemTypes = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk.types ?? [] : [];
     const cries = pb && gemTypes.length ? criesOn(pb, gemTypes, h.rate) : null;
     const types = WEAPON_DMG.filter((t) => h.ranges[t]);

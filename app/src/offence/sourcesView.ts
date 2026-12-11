@@ -6,7 +6,7 @@ import { lineUsed, pickAdded, pickPool } from './modPool';
 import type { Added } from './modPool';
 import type { ModPool, PoolLine, PoolSource } from './modPool';
 import type { SkillData } from '../skillDataLib';
-import { skillHit } from './skillMaths';
+import { addedAttackMs, skillHit } from './skillMaths';
 import type { MainUse } from './skillMaths';
 import type { WeaponStats } from './weapon';
 import { HIT_TYPES } from './supportMaths';
@@ -111,8 +111,9 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
   let hit: SourcesView['hit'] = ['For weapon attacks the hit with tree and gear is not worked out yet; the table shows what applies to this skill.', '', ''];
   const entry = atk ? atk.skills.skills.find((s) => s.name === skill.name) : undefined;
     if (kind === 'attack' && atk && entry) {
-      const base = skillHit(entry, use.level, atk.ws);
-      const more = skillHit(entry, use.level, atk.ws, pickAdded(pool.lines, skill.types, kind, ticked));
+      const ms = addedAttackMs(skill, entry.part, use.level);
+    const base = skillHit(entry, use.level, atk.ws, {}, ms);
+      const more = skillHit(entry, use.level, atk.ws, pickAdded(pool.lines, skill.types, kind, ticked), ms);
       hit = ['Hit with flat added damage from tree and gear: ', n1(more.avgHit), ` average (was ${n1(base.avgHit)} from the weapon and skill alone); ${fmt(more.rate, 2)} a second gives ${n1(more.dps)} DPS (was ${n1(base.dps)}). Increased and more damage lines are in the table but not in this number yet.`];
     }
     if (use.result && set) {

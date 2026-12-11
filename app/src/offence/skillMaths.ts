@@ -18,12 +18,13 @@ export interface SkillHit {
   name: string; part: string; level: number; mult: number; speedMult: number; cooldown: number;
   ranges: Partial<Record<WeaponDmg, { min: number; max: number }>>; avgHit: number;
   freeRate: number; // uses a second with no cooldown
+  addedMs: number; // HIT1: attack time the skill adds to the weapon's own, in ms (0 for most skills)
   rate: number; // uses a second, held back by the cooldown when there is one
   dps: number;
 }
 
 // added: flat damage added to the attack (from tree and gear), taken with the weapon hit before the skill multiplier.
-export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}): SkillHit {
+export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}, addedMs = 0): SkillHit {
   const mult = levelValue(s.mult, level);
   const speedMult = levelValue(s.speed, level);
   const cooldown = levelValue(s.cooldown, level);
@@ -37,11 +38,19 @@ export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Pa
     ranges[t] = { min: d.min * mult, max: d.max * mult };
     avgHit += ((d.min + d.max) / 2) * mult;
   }
-  const freeRate = Math.max(0, w.attackRate * (1 + speedMult / 100));
+  // HIT1: a skill that adds attack time of its own (Leap Slam adds 650 ms) works on 1 / (the weapon's time + that), as Path of Building does.
+  const swing = addedMs > 0 && w.attackRate > 0 ? 1 / (1 / w.attackRate + addedMs / 1000) : w.attackRate;
+  const freeRate = Math.max(0, swing * (1 + speedMult / 100));
   const rate = cooldown > 0 ? Math.min(freeRate, 1 / cooldown) : freeRate;
-  return { name: s.name, part: s.part, level, mult, speedMult, cooldown, ranges, avgHit, freeRate, rate, dps: avgHit * rate };
+  return { name: s.name, part: s.part, level, mult, speedMult, cooldown, ranges, avgHit, freeRate, addedMs, rate, dps: avgHit * rate };
 }
 
+// HIT1: the attack time a skill adds, in ms, from its stat set in the gem data (total_attack_time_+_ms). 0 when it has none.
+export function addedAttackMs(skill: ActiveEntry | null | undefined, part: string, level: number): number {
+  const s = skill?.sets.find((x) => x.label === part) ?? skill?.sets[0];
+  const v = s?.stats.find((x) => x.stat === 'total_attack_time_+_ms')?.values;
+  return v === undefined ? 0 : Math.max(0, levelValue(v, level));
+}
 export interface AltSkill { index: number; supports: string[]; hit: SkillHit }
 // The other skills of the build that the app can work out: switched on in the weapon set of the main skill, needing a weapon type the
 // equipped weapon is, with skill data and a gem level. Best DPS first. Never the main skill itself.
@@ -71,7 +80,7 @@ export function mainSkillUse(o: Offence | undefined, set: GemSet | null | undefi
   const gem = gemOf(g.gemId, g.name, false);
   const skill = (gem && skills.skills.find((s) => s.effect === gem.effect)) || skills.skills.find((s) => s.name === g.name) || null;
   if (!skill) return { ...base, status: 'not-found' };
-  if (skill.types.includes('Attack')) return { ...base, status: 'attack', skill };
+  // HIT1: a weapon attack gets its supports too, below.
   const supports: SupportUse[] = [];
   const missing: string[] = [];
   g.supports.forEach((name, i) => {
@@ -81,6 +90,7 @@ export function mainSkillUse(o: Offence | undefined, set: GemSet | null | undefi
     else missing.push(name);
   });
   const run = (list: SupportUse[]): UseResult => evaluate({ skill, level: g.level, supports: list }, a, set.rules);
+  if (skill.types.includes('Attack')) return { ...base, status: 'attack', skill, supports, missing };
   return { ...base, status: 'ok', skill, supports, missing, result: run(supports), steps: supports.map((_, i) => run(supports.slice(0, i + 1)).perHit) };
 }
 

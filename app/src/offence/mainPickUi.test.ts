@@ -49,7 +49,7 @@ describe('MS1: drawn on the Offence tab', () => {
     expect(h).toContain('Forge Hammer (level 10, main in Path of Building)');
     expect(h).toContain('Blasphemy (level 14)');
     expect(h).toContain('Main skill: Forge Hammer');
-    expect(h).toContain('(weapon set 2, the set of the main skill)');
+    expect(h).toContain('(weapon set 2, the set Forge Hammer is only switched on in)');
     expect(h).not.toContain('ms-dim');
     expect(h).not.toContain('(picked here)');
     expect(h).toContain('<h3>Where the damage comes from</h3>');

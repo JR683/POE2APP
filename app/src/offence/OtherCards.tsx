@@ -303,8 +303,8 @@ export default function OtherPanel(p: PanelProps) {
   );
   const o = otherView(b, !!a);
   const use = damageUse(p.offence, p.set).use;
-  const grp = p.offence.groups.find((g) => g.name === use.name);
-  const missing = attackMissing(grp?.supports ?? []);
+  // HIT1: only the supports not worked out yet keep a match from being claimed.
+  const missing = attackMissing(a ? a.open : []);
   const ctx = { level: p.level, tables: p.tables, armourK: armourKOf(p.pack ?? null), picker: true };
   const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, missing, ...ctx }) : null;
   return (

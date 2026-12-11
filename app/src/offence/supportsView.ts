@@ -31,7 +31,7 @@ function scopeOf(r: GemRule): string {
   return (t === 'fire,cold,lightning' ? 'elemental' : t === 'physical,fire,cold,lightning' ? 'non-chaos' : t.split(',').join(' and ')) + ' ';
 }
 // One chip for one counted stat, in the words of the mockup.
-function fxOf(r: GemRule, v: number, speed: string): Fx {
+export function fxOf(r: GemRule, v: number, speed: string): Fx {
   if (r.effect === 'more') return { text: `${signed(v)}% more ${scopeOf(r)}damage`, tone: v < 0 ? 'less' : 'more' };
   if (r.effect === 'inc') return { text: `${signed(v)}% increased ${scopeOf(r)}damage`, tone: v < 0 ? 'less' : 'more' };
   if (r.effect === 'speedInc') return { text: `${signed(v)}% ${speed} speed`, tone: 'speed' };
