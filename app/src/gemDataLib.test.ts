@@ -58,7 +58,7 @@ describe('O6a gem data', () => {
     expect(gems.counts).toEqual({ gems: 3, supports: 2, skills: 1 });
     expect([gems.dataPatch, gems.commit, gems.gemsCommit, skills.fingerprint]).toEqual(['0.5.5.10', 'abc1234', 'def5678', gems.fingerprint]);
     expect(Object.keys(gems.prints).sort()).toEqual(gems.gems.map((g) => g.id).sort());
-    const moved = trimGems({ ...IN, supportTexts: [SUP.replace('-30 }', '-35 ')] }).gems;
+    const moved = trimGems({ ...IN, supportTexts: [SUP.replace('-30 }', '-35 }')] }).gems;
     expect(moved.prints['Metadata/Items/Gems/SupportGemSpellCascade']).not.toBe(gems.prints['Metadata/Items/Gems/SupportGemSpellCascade']);
     expect(fingerprint({ a: 1, b: 2 })).toBe(fingerprint({ b: 2, a: 1 }));
     expect(parseGemData(JSON.stringify(gems))).toEqual(gems);

@@ -160,6 +160,14 @@ export function parseGemData(text: string): GemData | null {
   }
 }
 export const gemsUpToDate = (saved: GemData | null, commit: string | null, gemsCommit: string | null): boolean => !!saved && !!commit && !!gemsCommit && saved.commit === commit && saved.gemsCommit === gemsCommit;
+// O6b: the gems added, removed or changed (per-gem fingerprint) between two saved gems.json files, as sorted names.
+export function diffGems(before: Pick<GemData, 'gems' | 'prints'>, after: Pick<GemData, 'gems' | 'prints'>): { added: string[]; removed: string[]; changed: string[] } {
+  const names = new Map([...before.gems, ...after.gems].map((g) => [g.id, g.name]));
+  const pick = (ids: string[]): string[] => [...new Set(ids.map((id) => names.get(id) ?? id))].sort();
+  const was = before.prints;
+  const now = after.prints;
+  return { added: pick(Object.keys(now).filter((id) => !(id in was))), removed: pick(Object.keys(was).filter((id) => !(id in now))), changed: pick(Object.keys(now).filter((id) => id in was && was[id] !== now[id])) };
+}
 // An empty gem list, or one more than 20% shorter than the saved one, is not used.
 export function gemsGuardReason(saved: number | null, next: number): string | null {
   if (next === 0) return 'no gems were found in Gems.lua';
