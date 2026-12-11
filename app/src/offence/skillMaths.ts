@@ -5,6 +5,11 @@ import type { SkillData, SkillEntry } from '../skillDataLib';
 import type { Offence } from './skills';
 import { WEAPON_DMG } from './weapon';
 import type { WeaponDmg, WeaponStats } from './weapon';
+import type { ActiveEntry } from '../gemDataLib';
+import type { GemSet } from './gemLoader';
+import type { SupportUse } from './supportMaths';
+import { DEFAULT_PACK, evaluate } from './useModel';
+import type { Assumptions, UseResult } from './useModel';
 
 export interface SkillHit {
   name: string; part: string; level: number; mult: number; speedMult: number; cooldown: number;
@@ -44,6 +49,33 @@ export function altSkills(o: Offence, data: SkillData | null, weaponClass: strin
     out.push({ index, supports: g.supports, hit: skillHit(entry, g.level, w) });
   });
   return out.sort((a, b) => b.hit.dps - a.hit.dps);
+}
+
+// O6d: the main skill through the use model (useModel.ts), the first caller of the new engine: the Offence tab's supports card.
+// Spells only; a weapon attack keeps the O5b numbers above until supports on attacks arrive. Gems are found by gem id, then by name.
+export type MainUseStatus = 'ok' | 'no-gem-data' | 'no-skill' | 'not-found' | 'attack';
+export interface MainUse { status: MainUseStatus; name: string; level: number; skill: ActiveEntry | null; supports: SupportUse[]; missing: string[]; result: UseResult | null; steps: number[] }
+export function mainSkillUse(o: Offence | undefined, set: GemSet | null | undefined, a: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }): MainUse {
+  const g = o?.groups[o.main - 1];
+  const base: MainUse = { status: 'no-skill', name: g?.name ?? '', level: g?.level ?? 0, skill: null, supports: [], missing: [], result: null, steps: [] };
+  if (!g || !g.name) return base;
+  if (!set?.gems || !set.skills) return { ...base, status: 'no-gem-data' };
+  const { gems, skills } = set;
+  const gemOf = (id: string | null | undefined, name: string, support: boolean) => gems.gems.find((x) => !!id && x.id === id) ?? gems.gems.find((x) => x.name === name && x.support === support);
+  const gem = gemOf(g.gemId, g.name, false);
+  const skill = (gem && skills.skills.find((s) => s.effect === gem.effect)) || skills.skills.find((s) => s.name === g.name) || null;
+  if (!skill) return { ...base, status: 'not-found' };
+  if (skill.types.includes('Attack')) return { ...base, status: 'attack', skill };
+  const supports: SupportUse[] = [];
+  const missing: string[] = [];
+  g.supports.forEach((name, i) => {
+    const sg = gemOf(g.supportIds?.[i], name, true);
+    const support = sg ? gems.supports.find((s) => s.effect === sg.effect) : undefined;
+    if (support) supports.push({ support, level: g.supportLevels?.[i] || 1 });
+    else missing.push(name);
+  });
+  const run = (list: SupportUse[]): UseResult => evaluate({ skill, level: g.level, supports: list }, a, set.rules);
+  return { ...base, status: 'ok', skill, supports, missing, result: run(supports), steps: supports.map((_, i) => run(supports.slice(0, i + 1)).perHit) };
 }
 
 // Our own site's copy of the skill data. Never throws: no data is null.
