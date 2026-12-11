@@ -6,6 +6,15 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.47] - 2026-12-11
+
+### Added
+- Build Planner: a build made for another tree version than the app's tree data now gets a plain warning when the plan is made, even when no passive is missing. Between versions some passive ids are reused for a different passive, so an older build could produce a plan, and a .build file, with passives you never picked. The warning says which two tree versions differ and to switch the build to the current tree in Path of Building 2, save, and import it again. It stays quiet when the versions match or one is not known (TREE10B, version 0.21.47). New app/src/treeDrift.test.ts.
+
+### Changed
+- Build Planner: the amber older-than-the-game bar from the Dashboard and Character pages now also shows at the top of this page, with and without a plan.
+
+
 ## [0.21.46] - 2026-12-11
 
 ### Fixed

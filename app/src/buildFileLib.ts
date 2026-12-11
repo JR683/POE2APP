@@ -46,6 +46,15 @@ export function missingWords(ids: number[], count: number, from: string | null |
   return `${n} allocated passive${n === 1 ? '' : 's'}${which} ${n === 1 ? 'is' : 'are'} not on this tree (patch ${now ?? 'unknown'}) and left out of the file. Your Path of Building 2 build ${pob}. In Path of Building 2, switch the build to the current tree version and save, then import it again on the Character page.`;
 }
 
+// TREE10B: a build made for another tree version than the tree data. Most passive ids stay the same between versions, but some are reused for a
+// different passive, so a plan can look fine and still be wrong. Major and minor only (PoB writes 0_5, the tree patch is 1.0.0). Empty when it matches or is unknown.
+export function treeDrift(from: string | null | undefined, now: string | null): string {
+  const pick = (v: string | null | undefined): string | null => { const m = /^(\d+)[._](\d+)/.exec(v ?? ''); return m ? `${m[1]}.${m[2]}` : null; };
+  const a = pick(from), b = pick(now);
+  if (!a || !b || a === b) return '';
+  return `Your Path of Building 2 build uses tree ${a} and the app's tree data is ${b}. Some passives were moved or replaced between the two, so some of the ones listed here may not be the ones you picked. In Path of Building 2, switch the build to the current tree version and save, then import it again on the Character page.`;
+}
+
 // The plan for a character: every allocated passive (with the attribute choice as a note) and every gem skill with its supports.
 export function planFromCharacter(c: Character | null, tree: TreeData | null): PlanResult {
   if (!c) return noPlan('Import your character first (Character page).');
@@ -80,6 +89,8 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
   }
   const warnings: string[] = [];
   if (missing > 0) warnings.push(missingWords(lostNodes(c, tree), missing, c.treeVersion, tree.patch));
+  const drift = treeDrift(c.treeVersion, tree.patch);
+  if (drift) warnings.push(drift);
   if (!skills.length && (c.offence?.groups ?? []).some((g) => !g.source)) warnings.push('This character was imported before skill ids were kept, so the file has no skills. Import it again on the Character page.');
   const worn = wornOf(c.gear);
   const asc = c.ascendancy || '';

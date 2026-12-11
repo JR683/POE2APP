@@ -7,6 +7,7 @@ import { filePreview, importMessage, loadPlan, passiveGroups, planCounts, planFi
 import { parseTree } from './treeDataLib';
 import type { TreeData } from './treeDataLib';
 import { treeFileUrl } from './tree/treeLib';
+import BuildBanner from './BuildBanner';
 import GearNotes from './GearNotes';
 import { useIconIndex } from './ItemIcon';
 import { SkillRow, usePlanGame } from './PlanSkills';
@@ -98,6 +99,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
       <div className="def plan"><section className="card def-card">
         <h2>Build Planner</h2>
         <p className="def-sub">{SUB}</p>
+        <BuildBanner character={character} />
         {fresh?.problem ? <p className="def-hint">{fresh.problem}</p> : null}
         <div className="plan-bar"><button type="button" className="off-btn" disabled={!fresh?.plan} onClick={start}>Make a plan from my character</button>{importer}</div>
         {reportLine}
@@ -119,6 +121,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
           <button type="button" className="off-btn" disabled={!fresh?.plan} onClick={() => (again || c.notes === 0 ? start() : setAgain(true))}>{again ? 'Press again to drop your notes' : 'Start again from my character'}</button>
           {importer}
         </div>
+        <BuildBanner character={character} />
         {made ? <p className="def-hint">{made}</p> : null}
         {reportLine}
         {saved ? null : <p className="def-hint">This browser would not save the plan. Export it before you leave the page.</p>}
