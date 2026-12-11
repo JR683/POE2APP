@@ -7,6 +7,7 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Added
+- Damage engine groundwork (O7b1, no screen yet): one mod pool from the allocated passives (their text from GGG's tree export) and the worn gear (no flasks or charms, only the weapon set in use; weapon lines the weapon card counts stay there) feeds the use model, so increased damage, more damage and speed from the tree and gear change the hit and uses a second. Condition ticks are saved on this device. app/src/offence/sourcesView.ts turns it into the bar and table of the approved O7 card. New: app/src/offence/modPool.ts, app/src/offence/sourcesView.ts, app/src/offence/sources.fixture.ts, app/src/offence/modPool.test.ts. Edits: app/src/offence/useModel.ts, CHANGELOG.md.
 - Damage engine groundwork (O7a, no screen yet): passive tree and gear text lines become damage mods through a data table of line templates, data/gems/mod-lines.json (increased and more damage by damage type, spell or attack and skill type; cast and attack speed). Lines with a condition (if, while, when, against, with and so on) are split out and stay off until ticked; critical hits, penetration, damage gained as extra, gem levels and per-stat lines are read but wait for later steps; lines the table does not know are kept as unknown so they can be listed. New 1.0 wording is a data edit. New: data/gems/mod-lines.json, app/src/modLinesLib.ts, app/src/modLinesLib.test.ts. Edits: CHANGELOG.md.
 
 ## [0.21.47] - 2026-12-11

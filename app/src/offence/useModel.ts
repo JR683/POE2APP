@@ -5,13 +5,14 @@ import type { ActiveEntry, PerLevel } from '../gemDataLib';
 import type { GemRule } from '../gemRulesLib';
 import { HIT_TYPES, sumSupports, valueAt } from './supportMaths';
 import type { Factor, HitType, NotCounted, SkillKind, SupportUse } from './supportMaths';
+import type { PoolMods } from './modPool';
 
 export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean }
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number }
-export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit }
+export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
@@ -47,7 +48,7 @@ export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boo
 }
 
 export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }, rules: GemRule[] = []): UseResult {
-  const { skill, level, set, weapon } = setup;
+  const { skill, level, set, weapon, pool } = setup;
   const kind: SkillKind = weapon || skill.types.includes('Attack') ? 'attack' : 'spell';
   const sum = sumSupports(setup.supports, skill.types, kind, rules);
   const base = weapon ? weapon.byType : skillBaseHit(skill, level, set);
@@ -58,7 +59,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
     const b = base[t];
     if (!b) continue;
     baseHit += b;
-    hitByType[t] = b * sum.more[t] * Math.max(0, 1 + sum.inc[t] / 100);
+    hitByType[t] = b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + (sum.inc[t] + (pool ? pool.inc[t] : 0)) / 100);
     perHit += hitByType[t] ?? 0;
   }
   const s = skill.sets.find((x) => x.label === set) ?? skill.sets[0];
@@ -74,7 +75,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const hits = (one: boolean): number => repeats * parts.reduce((t, p) => t + enemiesHit(p.reach, p.count, assumptions, one) * p.damageMult, 0);
   const hitsPerUse = { one: hits(true), pack: hits(false) };
   const baseRate = weapon ? weapon.rate : skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
-  const usesPerSecond = Math.max(0, baseRate * sum.speedMore * (1 + sum.speedInc / 100));
+  const usesPerSecond = Math.max(0, baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
   const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
   return {
     skill: skill.name, kind, baseHit, perHit, hitByType, parts, repeats, hitsPerUse, usesPerSecond, perUse,

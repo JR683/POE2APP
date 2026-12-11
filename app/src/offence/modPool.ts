@@ -1,0 +1,100 @@
+// O7b: one mod pool from the allocated passive nodes (their text from GGG's tree export) and the worn gear, read through the line
+// templates (modLinesLib.ts). Weapon lines that the weapon card counts stay there; flasks, charms and the unused weapon set are left out.
+// Conditional lines count only when ticked; the ticks are saved in this browser only (localStorage key poe2app.conditions).
+import { classifyLine, modApplies } from '../modLinesLib';
+import type { LineResult, ModTable } from '../modLinesLib';
+import { parseTree } from '../treeDataLib';
+import type { CharacterTree, TreeData } from '../treeDataLib';
+import type { GearItem } from '../gear';
+import type { HitType, SkillKind } from './supportMaths';
+
+export type PoolSource = 'tree' | 'gear';
+export interface PoolLine extends LineResult { source: PoolSource; from: string }
+export interface ModPool { lines: PoolLine[]; nodes: number; missing: number; items: number; patch: string | null; table: boolean; noTree: boolean; noGear: boolean }
+export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number }
+export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 } }
+
+export const CONDITIONS_KEY = 'poe2app.conditions';
+const each = (n: number): Record<HitType, number> => ({ physical: n, fire: n, cold: n, lightning: n, chaos: n });
+
+// The gear slots that count: no flasks or charms, and only the weapon set the main skill uses.
+export function gearCounts(slot: string, weaponSet: 1 | 2): boolean {
+  if (/^(Flask|Charm)/.test(slot)) return false;
+  if (/^Weapon \d Swap$/.test(slot)) return weaponSet === 2;
+  if (/^Weapon \d$/.test(slot)) return weaponSet === 1;
+  return true;
+}
+
+export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTable | null): ModPool {
+  const out: ModPool = { lines: [], nodes: 0, missing: 0, items: 0, patch: tree ? tree.patch : null, table: !!table, noTree: !c.tree, noGear: !c.gear };
+  if (!table) return out;
+  const byId = new Map((tree ? tree.nodes : []).map((n) => [n[0], n] as const));
+  for (const id of tree && c.tree ? c.tree.nodes : []) {
+    const n = byId.get(id);
+    if (!n) out.missing++;
+    else {
+      out.nodes++;
+      for (const s of n[5]) out.lines.push({ ...classifyLine(s, table), source: 'tree', from: n[4] });
+    }
+  }
+  const ws = c.offence?.weaponSet ?? 1;
+  for (const g of c.gear ?? []) {
+    if (!gearCounts(g.slot, ws)) continue;
+    out.items++;
+    const weapon = /^Weapon/.test(g.slot);
+    for (const l of g.lines) out.lines.push({ ...classifyLine(l.text, table, weapon), source: 'gear', from: g.name || g.slot });
+  }
+  return out;
+}
+
+// Does this line count for the skill: a counted line, or a ticked conditional line, that reaches the skill (spell or attack, skill types).
+export function lineUsed(l: PoolLine, types: string[], kind: SkillKind, ticked: string[]): boolean {
+  return !!l.mod && (l.status === 'counted' || (l.status === 'condition' && ticked.includes(l.line))) && modApplies(l.mod, types, kind);
+}
+
+// The mods for one skill: increased adds up, more multiplies, speed adds up.
+export function pickPool(lines: PoolLine[], types: string[], kind: SkillKind, ticked: string[] = []): PoolMods {
+  const p: PoolMods = { inc: each(0), more: each(1), speedInc: 0 };
+  for (const l of lines) {
+    const m = l.mod;
+    if (!m || !lineUsed(l, types, kind, ticked)) continue;
+    if (m.kind === 'inc') for (const t of m.types) p.inc[t] += m.value;
+    else if (m.kind === 'more') for (const t of m.types) p.more[t] *= 1 + m.value / 100;
+    else p.speedInc += m.value;
+  }
+  return p;
+}
+
+interface KeyStore { getItem(key: string): string | null; setItem(key: string, value: string): void }
+function browserStore(): KeyStore | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+export function loadTicks(store: KeyStore | null = browserStore()): string[] {
+  try {
+    const v: unknown = JSON.parse(store?.getItem(CONDITIONS_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 200).map((x) => x.slice(0, 200)) : [];
+  } catch {
+    return [];
+  }
+}
+export function saveTicks(list: string[], store: KeyStore | null = browserStore()): void {
+  try {
+    store?.setItem(CONDITIONS_KEY, JSON.stringify(list.slice(0, 200)));
+  } catch {
+    // Storage full or blocked: the ticks last until the page closes.
+  }
+}
+
+// Our own site's tree.json, the same file the Passive tree page reads. Never throws: no tree is null.
+export async function loadTree(fetchFn: (u: string, i?: { cache?: 'no-cache' }) => Promise<{ ok: boolean; text: () => Promise<string> }> = (u, i) => fetch(u, i)): Promise<TreeData | null> {
+  try {
+    const r = await fetchFn('game/tree.json', { cache: 'no-cache' });
+    return r.ok ? parseTree(await r.text()) : null;
+  } catch {
+    return null;
+  }
+}
