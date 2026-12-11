@@ -5,6 +5,9 @@ import type { GemRule } from '../gemRulesLib';
 import { HIT_TYPES, valueAt } from './supportMaths';
 import type { HitType } from './supportMaths';
 import type { PoolMods } from './modPool';
+import { findSkill } from './curses';
+import type { GemSet } from './gemLoader';
+import type { Offence } from './skills';
 
 export interface Range { min: number; max: number }
 export type Ranges = Partial<Record<HitType, Range>>;
@@ -130,6 +133,31 @@ function partInto(u: ProviderUse, p: ActiveEntry, level: number, ctx: Ctx): void
   const hit = scaled(r, ctx.pool(p.types, false));
   const note = mp && power === undefined ? `${mp.v}% more for each point of corpse power is not counted until the power is set` : '';
   u.events.push({ source: u.source, label: p.name, per: 'corpse', min: hit.min * k, max: hit.max * k, pobCounts: counts(mp?.r), note });
+}
+
+// Cooldown recovery from the supports of a group, read through the rules.
+function recoveryOf(g: Offence['groups'][number], set: GemSet): number {
+  let n = 0;
+  g.supports.forEach((name, i) => {
+    const gem = set.gems?.gems.find((x) => x.id === g.supportIds?.[i]) ?? set.gems?.gems.find((x) => x.name === name && x.support);
+    const sup = set.gems?.supports.find((s) => s.effect === gem?.effect);
+    for (const st of sup?.stats ?? []) {
+      if (classifyStat(set.rules, st.stat)?.effect === 'cooldownInc') n += valueAt(st.values, g.supportLevels?.[i] || 1);
+    }
+  });
+  return n;
+}
+// Every other switched-on warcry and herald of the build, worked out.
+export function providersFor(o: Offence, set: GemSet, ctx: Omit<Ctx, 'rules'>): ProviderUse[] {
+  const out: ProviderUse[] = [];
+  o.groups.forEach((g, i) => {
+    if (i === o.main - 1 || !g.enabled || !(o.weaponSet === 1 ? g.set1 : g.set2)) return;
+    const f = findSkill(set, g.gemId, g.name);
+    if (!f || !(f.sk.types.includes('Warcry') || f.sk.types.includes('Herald'))) return;
+    const parts = (set.skills?.skills ?? []).filter((s) => f.gem.parts?.includes(s.effect));
+    out.push(providerUse(f.sk, g.level, recoveryOf(g, set), { ...ctx, rules: set.rules }, parts));
+  });
+  return out;
 }
 
 // One cry or herald. cdr: cooldown recovery from its supports. parts: skills its gem grants.
