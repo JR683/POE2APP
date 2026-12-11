@@ -6,11 +6,12 @@ import type { GemRule } from '../gemRulesLib';
 import { HIT_TYPES, sumSupports, valueAt } from './supportMaths';
 import type { Factor, HitType, NotCounted, SkillKind, SupportUse } from './supportMaths';
 import type { PoolMods } from './modPool';
+import type { EnemyChoice } from './enemy';
 
 export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
-export interface Assumptions { pack: number; allProjectilesHit: boolean }
+export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number }
 export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }

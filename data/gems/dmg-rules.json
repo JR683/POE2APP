@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "dmg-rules",
+  "builtAt": "2026-12-11",
+  "refs": {"pob2-data": {"title": "Path of Building 2 data files (monster data (c) Grinding Gear Games)", "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2", "accessed": "2026-12-11"}},
+  "sources": [{"ref": "pob2-data", "claim": "Presets as Path of Building 2's Configuration tab sets them (ConfigOptions.lua, Data/Bosses.lua); rare is the app's own; not checked in game"}],
+  "defaultEnemy": "pinnacle",
+  "maxEnemyLevel": 85,
+  "enemy": [
+    {"id": "normal", "label": "Normal enemy", "pob": "None", "patchFrom": "0.1.0", "eleRes": 0, "chaosRes": 0, "unique": false, "power": 1, "level": null, "armourMult": 1, "evasionMult": 1, "curseMore": 0, "takenMore": 0, "confidence": "unverified"},
+    {"id": "rare", "label": "Rare enemy", "patchFrom": "0.1.0", "eleRes": 0, "chaosRes": 0, "unique": false, "power": 10, "level": null, "armourMult": 1, "evasionMult": 1, "curseMore": 0, "takenMore": 0, "confidence": "unverified"},
+    {"id": "boss", "label": "Standard boss", "pob": "Boss", "patchFrom": "0.1.0", "eleRes": 30, "chaosRes": 0, "unique": true, "power": 20, "level": null, "armourMult": 1, "evasionMult": 1, "curseMore": -50, "takenMore": 0, "confidence": "unverified"},
+    {"id": "pinnacle", "label": "Boss (guardian or pinnacle)", "pob": "Pinnacle", "patchFrom": "0.1.0", "eleRes": 50, "chaosRes": 0, "unique": true, "power": 20, "level": 82, "armourMult": 1.5, "evasionMult": 1.2491, "curseMore": -50, "takenMore": 0, "confidence": "unverified"},
+    {"id": "uber", "label": "Uber pinnacle boss", "pob": "Uber", "patchFrom": "0.1.0", "eleRes": 50, "chaosRes": 0, "unique": true, "power": 20, "level": 82, "armourMult": 1.25, "evasionMult": 1.1657, "curseMore": -50, "takenMore": -70, "confidence": "unverified"}
+  ]
+}

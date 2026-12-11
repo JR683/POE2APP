@@ -7,6 +7,7 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Added
+- Enemy model (DX2, no screen yet, version stays 0.21.50): the enemy presets (normal, rare, standard boss, pinnacle boss, uber) are rules in data/gems/dmg-rules.json by patch, with Path of Building's defaults (pinnacle boss, level 82 at least, +50% elemental resistance, power 20, curses half as strong); the import keeps PoB's enemy options (boss kind, level, warcry power, resistances); resistance, curse and damage-taken maths, including the curse level cap, are ready for the cards (DX4). New: dmg-rules.json, enemy.ts, enemy.test.ts.
 - Minion data and game tables are fetched (DX1b, no screen yet, version stays 0.21.50): the 32 minion types and 53 minion skills from Path of Building 2's Minions.lua and minion.lua, and the level tables and game constants from Misc.lua, saved as data/game/minions.json and constants.json with a stamp, the 20% guard and a size check, restored by the hourly deploy. Gem data also keeps which minion types a skill summons (parser 3, one refetch). Jerry runs the fetch script once. New: minionDataLib.ts, minionData.test.ts.
 
 ## [0.21.50] - 2026-12-11

@@ -1,6 +1,7 @@
 // O1a: what the character import keeps for the coming DPS engine: the skill groups, the main skill's weapon lines and the
 // offence numbers Path of Building worked out for its main skill. Text and numbers only, never the code. Nothing is shown yet.
 import { activeWeaponSet } from '../defence/mods';
+import type { OffenceEnemy } from './enemy';
 
 export interface ExtraGem { name: string; level: number; gemId: string | null } // IMPORTFIX1: an active gem after the first one in a socket group, like the curse in Blasphemy
 export interface OffenceSkill {
@@ -13,6 +14,7 @@ export interface OffenceWeapon { slot: string; name: string; base: string; rarit
 export interface Offence {
   main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number>;
   offhand: OffenceWeapon | null; // O1b: the off hand item (a shield or a second weapon), so dual wield can be worked out
+  enemy?: OffenceEnemy; // DX2: PoB's enemy options (boss kind, level, warcry power, resistances), when the build has them
 }
 
 // PoB2 PlayerStat names for the main skill (they are 0 when Path of Building did not work the main skill out).
@@ -94,6 +96,33 @@ function findWeapon(xml: string, hand: 1 | 2 = 1): { weaponSet: 1 | 2; weapon: O
   return { weaponSet, weapon: { slot, name: (rows[1] ?? '').slice(0, 60), base: (rows[named ? 2 : 1] ?? '').slice(0, 60), rarity: rarity.slice(0, 12), quality, lines } };
 }
 
+// DX2: the enemy options of the active Configuration set.
+const ENEMY_INPUTS: Record<string, string> = { enemyLevel: 'level', multiplierWarcryPower: 'power', enemyFireResist: 'fire', enemyColdResist: 'cold', enemyLightningResist: 'lightning', enemyChaosResist: 'chaos' };
+function findEnemy(xml: string): OffenceEnemy | undefined {
+  const cfg = /<Config\b([^>]*)>([\s\S]*?)<\/Config>/.exec(xml);
+  if (!cfg) return undefined;
+  const sets = [...cfg[2].matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)];
+  const set = sets.find((m) => attr(m[1], 'id') === attr(cfg[1], 'activeConfigSet')) ?? sets[0];
+  const raw: Record<string, unknown> = { res: {} };
+  for (const m of (set ? set[2] : cfg[2]).matchAll(/<Input\b([^>]*?)\/>?>/g)) {
+    const name = attr(m[1], 'name') ?? '';
+    const n = attr(m[1], 'number');
+    if (name === 'enemyIsBoss') raw.boss = attr(m[1], 'string');
+    else if (name in ENEMY_INPUTS && n !== undefined) (['level', 'power'].includes(ENEMY_INPUTS[name]) ? raw : (raw.res as Record<string, unknown>))[ENEMY_INPUTS[name]] = Number(n);
+  }
+  return cleanEnemy(raw).enemy;
+}
+// A saved enemy block, cleaned. Nothing usable gives no field.
+function cleanEnemy(raw: unknown): { enemy?: OffenceEnemy } {
+  const e = raw as OffenceEnemy | null;
+  if (!e || typeof e !== 'object') return {};
+  const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1000 ? v : undefined);
+  const res: NonNullable<OffenceEnemy['res']> = {};
+  for (const k of ['fire', 'cold', 'lightning', 'chaos'] as const) if (num(e.res?.[k]) !== undefined) res[k] = num(e.res?.[k]);
+  const out: OffenceEnemy = { ...(typeof e.boss === 'string' && e.boss ? { boss: e.boss.slice(0, 20) } : {}), ...(num(e.level) ? { level: num(e.level) } : {}), ...(num(e.power) !== undefined ? { power: num(e.power) } : {}), ...(Object.keys(res).length ? { res } : {}) };
+  return Object.keys(out).length ? { enemy: out } : {};
+}
+
 export function findOffence(xml: string): Offence {
   const build = /<Build\b([^>]*)>/.exec(xml);
   const stats: Record<string, number> = {};
@@ -103,14 +132,15 @@ export function findOffence(xml: string): Offence {
     if (OFFENCE_STATS.includes(stat) && Number.isFinite(v) && !(stat in stats)) stats[stat] = v;
   }
   const off = findWeapon(xml, 2).weapon;
-  return { main: Number(build ? attr(build[1], 'mainSocketGroup') : 1) || 1, ...findWeapon(xml), offhand: off && { ...off, lines: off.lines.slice(0, 20) }, groups: findGroups(xml), stats };
+  const enemy = findEnemy(xml);
+  return { main: Number(build ? attr(build[1], 'mainSocketGroup') : 1) || 1, ...findWeapon(xml), offhand: off && { ...off, lines: off.lines.slice(0, 20) }, groups: findGroups(xml), stats, ...(enemy ? { enemy } : {}) };
 }
 
 // A saved character's offence data, cleaned: known fields only, short text, finite numbers. Missing means saved before 0.21.0.
 export function cleanOffence(raw: unknown): Offence | undefined {
   const o = cleanBase(raw);
   if (!o) return undefined;
-  return { ...o, offhand: cleanBase({ groups: [], weapon: (raw as Partial<Offence>).offhand })?.weapon ?? null };
+  return { ...o, offhand: cleanBase({ groups: [], weapon: (raw as Partial<Offence>).offhand })?.weapon ?? null, ...cleanEnemy((raw as Partial<Offence>).enemy) };
 }
 
 // IMPORTFIX1: the extra gems of a saved group, cleaned. Nothing or nothing usable gives no field, so older saved builds load as they were.

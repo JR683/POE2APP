@@ -4,10 +4,12 @@ import { parseGemData } from '../gemDataLib';
 import type { GemData, GemSkillData } from '../gemDataLib';
 import { checkGemRules, parseVerified, rulesFor } from '../gemRulesLib';
 import type { GemRule, GemRules, VerifiedEntry } from '../gemRulesLib';
+import { parseDmgRules } from './enemy';
+import type { DmgSet } from './enemy';
 
-export const GEM_FILES = { gems: 'game/gems.json', skills: 'game/gem-skills.json', rules: 'gems/gem-rules.json', verified: 'gems/verified.json' } as const;
+export const GEM_FILES = { gems: 'game/gems.json', skills: 'game/gem-skills.json', rules: 'gems/gem-rules.json', verified: 'gems/verified.json', dmg: 'gems/dmg-rules.json' } as const;
 export type GemFetch = (url: string, init?: { cache?: 'no-store' }) => Promise<{ ok: boolean; status?: number; text: () => Promise<string> }>;
-export interface GemSet { gems: GemData | null; skills: GemSkillData | null; rules: GemRule[]; verified: VerifiedEntry[]; errors: string[] }
+export interface GemSet { gems: GemData | null; skills: GemSkillData | null; rules: GemRule[]; verified: VerifiedEntry[]; errors: string[]; dmg?: DmgSet | null } // DX2: the enemy presets for the data patch
 
 // A saved gem-skills.json, or null when it is not one. Skills with a broken shape are dropped.
 export function parseGemSkills(text: string): GemSkillData | null {
@@ -53,5 +55,8 @@ export async function loadGemSet(fetchFn: GemFetch = (u, i) => fetch(u, i), now:
   } catch {
     errors.push('gems/verified.json is not valid JSON');
   }
-  return { gems, skills, rules, verified, errors };
+  const d = await get('dmg');
+  const dmg = d ? parseDmgRules(d, gems ? gems.dataPatch : null) : null;
+  if (dmg?.error) errors.push(dmg.error);
+  return { gems, skills, rules, verified, dmg: dmg?.set ?? null, errors };
 }
