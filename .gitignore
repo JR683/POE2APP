@@ -31,7 +31,7 @@ desktop.ini
 # (A leftover index.json from before is kept out of git too.)
 data/prices/*
 data/game/*
-data/icons/items/*
+# Item and gem icons (data/icons/items) are committed: the public site and the installed app show them.
 
 # Vitest cache
 .vitest/

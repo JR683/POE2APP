@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.41] - 2026-12-11
+
+### Added
+- Item and gem pictures now ship in the public site and the installed app (ICONS1, version 0.21.41): GitHub Pages shows the pictures instead of letter boxes. The 2,325 saved pictures (items, bases, families, uniques, skill and support gems, about 6.8 MB with their index) are committed under data/icons/items, and the app still asks no other site for them. They are still downloaded only on your own PC with node scripts\fetch-data.mjs --icons and never in the GitHub Action, so to publish new ones run that, then git add data/icons/items and push. The service worker does not precache them: it keeps each picture in its own cache the first time it is shown, and that cache survives updates, so shown pictures also work offline. The footer has a new credit line, Item and gem icons (c) Grinding Gear Games, beside the not-affiliated notice (kept). Removed: the .gitignore line for data/icons/items, the iconsAllowed gate in vite.config.ts and the copy-or-delete step in vite-plugin-release.ts (the build now only stops if the saved pictures do not reach dist); .webp is marked binary in .gitattributes. New: app/src/iconsPublic.test.ts. Edits: .gitignore, .gitattributes, app/vite.config.ts, app/vite-plugin-release.ts, app/src/nodeFs.d.ts, app/src/iconsLib.ts, app/src/iconsLib.test.ts, app/src/AppShell.tsx, app/src/SkillIcon.tsx, app/scripts/fetch-data.mjs, README.md, CHANGELOG.md, AGENTS.md; release.mjs bumps app/package.json, app/package-lock.json and BUILD-LOG.md.
+
 ## [0.21.40] - 2026-12-11
 
 ### Added

@@ -1,4 +1,4 @@
-// IC1: item icons saved once, for Jerry's own PC only: never downloaded in CI and never in the public build.
+// IC1: item icons saved once on Jerry's own PC and never downloaded in CI (ICONS1: the saved files are committed and ship in the public build).
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -68,7 +68,7 @@ describe('IC1 pictures on the page', () => {
   });
 });
 
-describe('IC1 personal use only: never fetched in CI, never in the public build', () => {
+describe('IC1 downloaded only on the maintainer PC, never fetched in CI', () => {
   it('allows icons only when neither GITHUB_ACTIONS nor CI is set', () => {
     expect(iconsAllowed({})).toBe(true);
     for (const env of [{ CI: 'true' }, { CI: '1' }, { GITHUB_ACTIONS: 'true' }, { CI: 'true', GITHUB_ACTIONS: 'true' }]) expect(iconsAllowed(env)).toBe(false);
@@ -79,13 +79,13 @@ describe('IC1 personal use only: never fetched in CI, never in the public build'
     expect(fetchScript).toContain('if (wantIcons) {');
     expect(fetchScript).toContain('existsSync(join(iconDir, file))');
     expect(fetchScript).toContain('mergeIconIndex');
-    expect(gitignore.split(/\r?\n/)).toContain('data/icons/items/*');
+    expect(gitignore.split(/\r?\n/)).not.toContain('data/icons/items/*');
   });
   it('leaves the deploy workflow without any icon step, so the hourly deploy never fetches or ships icons', () => {
     expect(deploy0).not.toContain('icons/items');
     expect(deploy0).not.toContain('actions/cache/');
   });
-  it('keeps the icon index out of the service worker cache, and asks for it only in a build made with icons', async () => {
+  it('goes to the network first in the service worker, and is asked for only in a build made with icons', async () => {
     expect(sw).toContain("endsWith('/icons/items/index.json')");
     const calls: string[] = [];
     const f = (async (u: string) => {

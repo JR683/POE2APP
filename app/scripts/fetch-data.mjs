@@ -47,7 +47,7 @@ const indexPath = join(dataDir, 'index.json');
 const etagPath = join(dataDir, 'etags.json');
 // IC1: icons only when Jerry asks for them with --icons, and only on his own PC: off on CI even with --icons.
 const wantIcons = args.includes('--icons') && iconsAllowed(process.env);
-if (args.includes('--icons') && !wantIcons) console.log('fetch-data: --icons is ignored on CI: icons are for the local personal build only');
+if (args.includes('--icons') && !wantIcons) console.log('fetch-data: --icons is ignored on CI: icons are downloaded only on the PC that commits them');
 const iconDir = join(appDir, '..', 'data', ...ICON_DIR.split('/'));
 const iconIndexPath = join(iconDir, 'index.json');
 // With --icons and no saved icons yet, every list is asked for in full (no ETag) so its icons can be read once.

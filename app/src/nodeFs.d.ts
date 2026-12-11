@@ -1,4 +1,4 @@
-// IC1: the few Node functions the build plugin and vite.config.ts use to keep saved item icons out of a CI build.
+// IC1: the few Node functions the build plugin and vite.config.ts use (ICONS1: to check that the saved item icons reach the build).
 // Declared here because the app has no @types/node and no new packages are installed.
 declare module 'node:fs' {
   export function existsSync(path: string): boolean;

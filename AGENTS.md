@@ -44,7 +44,7 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - poe.ninja: fetch only in the scheduled data script, at most once per hour, with User-Agent "poe2app/<version> (contact: https://github.com/JR683/POE2APP)", respect ETag and cache headers. The browser app reads our own saved JSON, never poe.ninja directly. Credit poe.ninja in the app and README.
 - Show this footer text in the app: "This product isn't affiliated with or endorsed by Grinding Gear Games in any way." Never use GGG logos.
 - Never hardcode a league or patch name. Every data file carries patch, league, and fetched-at time. The app shows how old it is.
-- Item and gem icons from web.poecdn.com and RePoE: local personal builds only, never in the public build; shared versions use generic art.
+- Item and gem icons (GGG art): fetched only on Jerry's PC with --icons, committed in data/icons/items, shipped with a credit line.
 
 ## Quality bar
 - Every feature has a short test on sample data. Explanations come from the app's numbers. If a price is unknown say so; never invent one.
@@ -80,4 +80,4 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [x] P15 Tauri wrapper: DROPPED (the app stays a web app)
 
 ## Current state
-Version 0.21.40. GLOG1 Game Log (GameLog.tsx, gameLogLib.ts, gameLogFile.ts); LOOT1 Loot Tracker (LootTracker.tsx, lootLib.ts); icons IC1, IC2, SK1 (iconsLib.ts, ItemIcon.tsx, SkillIcon.tsx); GN1 gear notes (gearBlocks.ts, GearNotes.tsx); VS cards (vs*.ts, bases.json splits); P09, P10 Build Planner (buildFileLib.ts, planStore.ts, BuildPlanner.tsx, gearRows.ts); O1a to O6d (app/src/offence, skillDataLib.ts, gemDataLib.ts, gemRulesLib.ts, itemVs*.ts, ItemVsCard.tsx); P08 tree (app/src/tree); D0 to D6 (app/src/defence, packs); P01 to P07, P28, P29, LAUNCH, BG, STYLE, POLISH and GH done.
+Version 0.21.41. GLOG1 Game Log (GameLog.tsx, gameLogLib.ts, gameLogFile.ts); LOOT1 Loot Tracker (LootTracker.tsx, lootLib.ts); icons IC1, IC2, SK1, ICONS1 (iconsLib.ts, ItemIcon.tsx, SkillIcon.tsx); GN1 gear notes (gearBlocks.ts, GearNotes.tsx); VS cards (vs*.ts, bases.json splits); P09, P10 Build Planner (buildFileLib.ts, planStore.ts, BuildPlanner.tsx, gearRows.ts); O1a to O6d (app/src/offence, skillDataLib.ts, gemDataLib.ts, gemRulesLib.ts, itemVs*.ts, ItemVsCard.tsx); P08 tree (app/src/tree); D0 to D6 (app/src/defence, packs); P01 to P07, P28, P29, LAUNCH, BG, STYLE, POLISH and GH done.

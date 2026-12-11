@@ -3,6 +3,8 @@
 // data/icons/items with an index.json of name to file. The app only ever loads ./icons/items/... from its own site.
 export const ICON_HOST = 'https://web.poecdn.com/';
 export const ICON_DIR = 'icons/items';
+// ICONS1: the credit line in the footer; the saved pictures are GGG's art and ship with the app.
+export const ICON_CREDIT = 'Item and gem icons © Grinding Gear Games';
 // IC2: RePoE's PoE2 export (the same one fetch-game-data.mjs reads): base, family and unique pictures, downloaded only with --icons on Jerry's PC.
 export const REPOE_HOST = 'https://repoe-fork.github.io/poe2/';
 export interface IconRef { name: string; url: string }
@@ -176,8 +178,8 @@ export function skillFor(index: IconIndex | null, name: string, support = false)
   return { kind: 'letter', letter: (k.charAt(0) || '?').toUpperCase(), color: c };
 }
 
-// IC1 (personal use): icons are downloaded and shipped only on Jerry's own PC. On a CI machine (GITHUB_ACTIONS or CI set) they stay off,
-// so the public GitHub Pages build never contains them. Shared versions show the lettered placeholder the app draws.
+// IC1: icons are downloaded only on Jerry's own PC (ICONS1: the saved files are committed in data/icons/items and ship in every build). On a CI machine (GITHUB_ACTIONS or CI set) the download stays off,
+// so the hourly deploy never calls GGG's picture server. A build without the folder shows the lettered placeholder the app draws.
 export function iconsAllowed(env: Record<string, string | undefined>): boolean {
   const on = (v: string | undefined): boolean => v !== undefined && v !== '' && v !== '0' && v.toLowerCase() !== 'false';
   return !on(env.GITHUB_ACTIONS) && !on(env.CI);

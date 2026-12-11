@@ -30,4 +30,5 @@ The app shows its version and a What's new view, checks for a newer version, and
 ## Credits and terms
 - Prices come from poe.ninja (https://poe.ninja). They are used under the guidelines at https://poe.ninja/docs/api: one fetch per hour from the GitHub Action, a User-Agent with this repo URL as contact, ETag requests, and never the builds or profiles API. This app is not affiliated with poe.ninja.
 - This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+- Item and gem icons are (c) Grinding Gear Games. They come from GGG's picture server (web.poecdn.com, at the addresses poe.ninja gives) and the RePoE PoE2 export (https://repoe-fork.github.io/poe2/). They are downloaded once, only on the maintainer's PC (fetch-data.mjs --icons), committed under data/icons/items and shipped with the app, so the app itself asks no other site for them.
 - Run the price script by hand only if you must: Set-Location D:\PROJECTS\POE2APP\app; $env:POE2APP_CONTACT='https://github.com/JR683/POE2APP'; node scripts\fetch-data.mjs --dry

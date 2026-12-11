@@ -1,5 +1,5 @@
 // SK1: a skill's picture (24px) before its name and a support's picture (16px) inside its chip, from the app's own saved copy (./icons/items/...).
-// No picture (the public site ships no GGG art): a skill gets a rounded letter box in its gem colour, a support stays a text-only chip.
+// No picture (not in the saved set, or it did not load): a skill gets a rounded letter box in its gem colour, a support stays a text-only chip.
 import { useState } from 'react';
 import { skillFor } from './iconsLib';
 import type { IconIndex } from './iconsLib';

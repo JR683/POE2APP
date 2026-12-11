@@ -11,6 +11,7 @@ import DataSettings from './DataSettings';
 import ArtBackground from './ArtBackground';
 import BackgroundSettings from './BackgroundSettings';
 import { ART_CREDIT } from './backgroundLib';
+import { ICON_CREDIT } from './iconsLib';
 import { TREE_ART_CREDIT } from './treeArtLib';
 import { useBackground } from './useBackground';
 import { DEFAULT_NAV, NAV } from './navItems';
@@ -85,6 +86,7 @@ export default function App() {
         <footer>
           <span>Version {APP_VERSION}</span>
           <span>{GGG_NOTICE}</span>
+          <span>{ICON_CREDIT}</span>
           {bg.settings.on ? <span>{ART_CREDIT}</span> : null}
           {active === 'tree' ? <span>{TREE_ART_CREDIT}</span> : null}
         </footer>
