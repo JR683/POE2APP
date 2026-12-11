@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Main skill picker library (MS1a, no screen yet, version stays 0.21.53): mainPick.ts keeps the skill picked in Show skill in this browser only (poe2app.mainSkill), lists every skill group of the import, finds the saved skill again (or says the import no longer has it), and builds the copy of the import the cards read for the picked skill, with the weapon set it uses; a skill picked this way is worked out as it is, with no fall back to another skill; the check against Path of Building says DIFFERENT MAIN SKILL when the pick is not its main skill; nothing is fetched
+
 ## [0.21.53] - 2026-12-11
 
 ### Added

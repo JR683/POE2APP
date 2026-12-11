@@ -93,6 +93,8 @@ export function damageUse(o: Offence | undefined, set: GemSet | null | undefined
   const g = o?.groups[o.main - 1];
   const worked = main.status === 'ok' || main.status === 'attack';
   const noDps = !!o && Object.keys(o.stats).length > 0 && !['TotalDPS', 'CombinedDPS', 'FullDPS'].some((k) => (o.stats[k] ?? 0) > 0);
+  // MS1: a skill picked in Show skill is worked out as it is, with no fall back to another skill.
+  if (o?.pobMain !== undefined) return { use: main, why: `Showing ${main.name}: the skill picked in Show skill on the Main skill card.` };
   if (!o || !g || (worked && !g.source && !noDps)) return { use: main, why: '' };
   for (const [i, x] of o.groups.entries()) {
     if (i === o.main - 1 || !x.enabled || x.source || !x.name || !(o.weaponSet === 1 ? x.set1 : x.set2)) continue;

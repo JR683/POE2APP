@@ -12,6 +12,7 @@ export interface OffenceSkill {
 }
 export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
 export interface Offence {
+  pobMain?: number; // MS1: set only on the copy the Show skill picker makes: Path of Building's own main skill (1-based)
   main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number>;
   offhand: OffenceWeapon | null; // O1b: the off hand item (a shield or a second weapon), so dual wield can be worked out
   enemy?: OffenceEnemy; // DX2: PoB's enemy options (boss kind, level, warcry power, resistances), when the build has them

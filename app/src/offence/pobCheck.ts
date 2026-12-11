@@ -11,7 +11,7 @@ import type { Fx } from './supportsView';
 import type { UseResult } from './useModel';
 import { fmt } from './view';
 
-export type CheckState = 'match' | 'differ' | 'cannot' | 'zero';
+export type CheckState = 'match' | 'differ' | 'cannot' | 'zero' | 'picked';
 export interface CheckRow {
   label: string;
   app: string;
@@ -83,21 +83,23 @@ function signed(p: number): string {
 
 // The check for one shown skill against what Path of Building exported for its main skill.
 export function pobCheck(i: CheckIn): PobCheck {
-  const pobName = i.o.groups[i.o.main - 1]?.name ?? '';
+  // MS1: when a skill is picked in Show skill, pobMain is Path of Building's own main skill and the numbers are not for the shown one.
+  const picked = i.o.pobMain !== undefined;
+  const pobName = i.o.groups[(i.o.pobMain ?? i.o.main) - 1]?.name ?? '';
   const st = i.o.stats;
   const pob = [st.AverageHit ?? 0, st.Speed ?? 0, st.TotalDPS ?? 0];
   const e = pobEnemy(i);
   const vs = e ? againstEnemy(i.r, e, cursesFor(i.o, i.set).curses, i.armourK ?? 0) : null;
   const app = [vs ? vs.perHit : i.r.perHit, i.r.usesPerSecond, vs ? vs.perSecond.one : i.r.perSecond.one];
   const missing = e ? [...i.missing] : [...i.missing, IMPORT_AGAIN];
-  const same = pobName === i.name;
+  const same = !picked && pobName === i.name;
   const tol = toleranceOf(i.set);
   const zero = pob.every((v) => !(v > 0));
   const diffs = app.map((v, k) => pct(v, pob[k]));
   const within = diffs.every((d, k) => pob[k] > 0 && Math.abs(d) <= tol);
-  const state = stateOf(same, zero, missing.length > 0, within);
+  const state: CheckState = picked ? 'picked' : stateOf(same, zero, missing.length > 0, within);
   const fxOf = (k: number): Fx => {
-    if (!same) return { text: 'not the same skill', tone: 'nc' };
+    if (!same) return { text: picked ? 'different main skill' : 'not the same skill', tone: 'nc' };
     if (!(pob[k] > 0)) return { text: 'Path of Building gave 0', tone: 'nc' };
     if (missing.length) return { text: 'cannot compare yet', tone: 'nc' };
     return Math.abs(diffs[k]) <= tol
@@ -120,6 +122,7 @@ export function pobCheck(i: CheckIn): PobCheck {
     differ: 'DIFFERS',
     zero: 'NOTHING TO COMPARE',
     cannot: 'CANNOT COMPARE YET',
+    picked: 'DIFFERENT MAIN SKILL',
   };
   const label = LABELS[state];
   const pick = i.picker ? ', not the enemy picked above' : '';
@@ -154,6 +157,11 @@ function stateOf(same: boolean, zero: boolean, missing: boolean, within: boolean
 }
 
 function textOf(state: CheckState, name: string, pobName: string, where: string, tol: number): string {
+  if (state === 'picked') {
+    const pob = pobName || 'no skill';
+    const you = `You picked ${name} here, but Path of Building's numbers are for ${pob}, the main skill there.`;
+    return `${you} To check ${name} against Path of Building, make it the main skill there and import again. Or pick ${pob} in Show skill.`;
+  }
   if (state === 'match') {
     return `The app's numbers for this exact setup match what Path of Building exported, ${where}.`;
   }
