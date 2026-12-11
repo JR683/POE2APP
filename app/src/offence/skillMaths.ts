@@ -3,7 +3,10 @@
 import { levelValue, parseSkills } from '../skillDataLib';
 import type { SkillData, SkillEntry } from '../skillDataLib';
 import type { Offence } from './skills';
-import { WEAPON_DMG } from './weapon';
+import { WEAPON_DMG, weaponStats } from './weapon';
+import { weaponBaseOf } from './bases';
+import type { GameIndex, ItemBase } from '../gameDataLib';
+import type { MechanicsPack } from '../defence/types';
 import type { WeaponDmg, WeaponStats } from './weapon';
 import type { ActiveEntry } from '../gemDataLib';
 import type { GemSet } from './gemLoader';
@@ -19,14 +22,17 @@ export interface SkillHit {
   dps: number;
 }
 
-export function skillHit(s: SkillEntry, level: number, w: WeaponStats): SkillHit {
+// added: flat damage added to the attack (from tree and gear), taken with the weapon hit before the skill multiplier.
+export function skillHit(s: SkillEntry, level: number, w: WeaponStats, added: Partial<Record<WeaponDmg, { min: number; max: number }>> = {}): SkillHit {
   const mult = levelValue(s.mult, level);
   const speedMult = levelValue(s.speed, level);
   const cooldown = levelValue(s.cooldown, level);
   const ranges: SkillHit['ranges'] = {};
   let avgHit = 0;
   for (const t of WEAPON_DMG) {
-    const d = w.damage[t];
+    const own = w.damage[t];
+        const add = added[t];
+        const d = own || add ? { min: (own?.min ?? 0) + (add?.min ?? 0), max: (own?.max ?? 0) + (add?.max ?? 0) } : undefined;
     if (!d) continue;
     ranges[t] = { min: d.min * mult, max: d.max * mult };
     avgHit += ((d.min + d.max) / 2) * mult;
@@ -76,6 +82,29 @@ export function mainSkillUse(o: Offence | undefined, set: GemSet | null | undefi
   });
   const run = (list: SupportUse[]): UseResult => evaluate({ skill, level: g.level, supports: list }, a, set.rules);
   return { ...base, status: 'ok', skill, supports, missing, result: run(supports), steps: supports.map((_, i) => run(supports.slice(0, i + 1)).perHit) };
+}
+
+// O7c: the main skill, unless it is an item skill or has no DPS: then the first gem damage skill the app can work out, with one line why.
+export interface DamagePick { use: MainUse; why: string }
+export function damageUse(o: Offence | undefined, set: GemSet | null | undefined, a: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }): DamagePick {
+  const main = mainSkillUse(o, set, a);
+  const g = o?.groups[o.main - 1];
+  const worked = main.status === 'ok' || main.status === 'attack';
+  const noDps = !!o && Object.keys(o.stats).length > 0 && !['TotalDPS', 'CombinedDPS', 'FullDPS'].some((k) => (o.stats[k] ?? 0) > 0);
+  if (!o || !g || (worked && !g.source && !noDps)) return { use: main, why: '' };
+  for (const [i, x] of o.groups.entries()) {
+    if (i === o.main - 1 || !x.enabled || x.source || !x.name || !(o.weaponSet === 1 ? x.set1 : x.set2)) continue;
+    const use = mainSkillUse({ ...o, main: i + 1 }, set, a);
+    if (use.status === 'ok' || use.status === 'attack') return { use, why: `Showing ${x.name}: your main skill in Path of Building (${g.name || 'none'}) has no DPS here, so this card uses the first damage skill the app can work out.` };
+  }
+  return { use: main, why: '' };
+}
+
+// O7c: the equipped weapon's numbers for the skill maths, or null when the weapon, its base or the rule pack is missing.
+export function weaponOf(o: Offence | undefined, bases: ItemBase[], index: GameIndex | null, pack: MechanicsPack | null, patch?: string): WeaponStats | null {
+  const w = o?.weapon;
+  const base = w ? weaponBaseOf(bases, w.base) : null;
+  return w && base && pack && index?.counts.weapons ? weaponStats(w, base, pack, patch) : null;
 }
 
 // Our own site's copy of the skill data. Never throws: no data is null.

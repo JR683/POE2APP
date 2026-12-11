@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.50] - 2026-12-11
+
+### Added
+- Version 0.21.50, Jerry's import lines read: flat added damage to attacks is counted and added to the weapon hit before the skill multiplier; Bonded lines, the ailment-count line and Ancestrally Boosted lines are tick boxes, off by default; leech lines and Defend with lines are set aside, not listed as not understood; when the main skill in Path of Building is an item skill or has no DPS, the damage cards show the first damage skill the app can work out and say why. New: app/src/lineFix.test.ts.
+
 ### Fixed
 - Gem data keeps what the parser dropped (DX1a, no screen yet, version stays 0.21.49): a stat set's own level numbers (Herald of Ice's explosion multiplier, about 74 skills, and set crit chances), the other skills a gem grants (Infernal Cry's Combust, banner effects, warcry shockwaves, crossbow ammo, minion commands; hidden part supports such as Blasphemy's curse aura are kept apart from the support gems), a scaled mark on stats that grow with the level's effectiveness, the flags the old parser lost after a named number, and any new named level number a later patch adds (so the 1.0 data refresh needs no code change). The gem data carries a parser number, so the next fetch rewrites gems.json and gem-skills.json once even when Path of Building did not change. New: app/src/gemParts.test.ts. Edits: app/src/gemDataLib.ts, CHANGELOG.md.
 

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Maths } from '../DefenceParts';
 import type { GemSet } from './gemLoader';
-import { mainSkillUse } from './skillMaths';
+import { damageUse } from './skillMaths';
 import type { Offence } from './skills';
 import { buildSupportsView } from './supportsView';
 import type { Scenario } from './supportsView';
@@ -15,7 +15,7 @@ export default function SupportsCard({ offence, set, initialScenario = 'one' }: 
   const [scenario, setScenario] = useState<Scenario>(initialScenario);
   const [pack, setPack] = useState(DEFAULT_PACK);
   const [allHit, setAllHit] = useState(false);
-  const v = buildSupportsView(mainSkillUse(offence, set, { pack, allProjectilesHit: allHit }), set, scenario);
+  const v = buildSupportsView(damageUse(offence, set, { pack, allProjectilesHit: allHit }).use, set, scenario);
   if (!v.show) return null;
   return (
     <section className="card def-card sup-card">

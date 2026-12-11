@@ -60,9 +60,24 @@ export function pickPool(lines: PoolLine[], types: string[], kind: SkillKind, ti
     if (!m || !lineUsed(l, types, kind, ticked)) continue;
     if (m.kind === 'inc') for (const t of m.types) p.inc[t] += m.value;
     else if (m.kind === 'more') for (const t of m.types) p.more[t] *= 1 + m.value / 100;
-    else p.speedInc += m.value;
+    else if (m.kind === 'speed') p.speedInc += m.value;
   }
   return p;
+}
+
+// O7c: flat added attack damage by type.
+export type Added = Partial<Record<HitType, { min: number; max: number }>>;
+export function pickAdded(lines: PoolLine[], types: string[], kind: SkillKind, ticked: string[] = []): Added {
+  const out: Added = {};
+  for (const l of lines) {
+    const m = l.mod;
+    if (!m || m.kind !== 'added' || !lineUsed(l, types, kind, ticked)) continue;
+    for (const t of m.types) {
+      const a = out[t] ?? { min: 0, max: 0 };
+      out[t] = { min: a.min + m.value, max: a.max + (m.max ?? m.value) };
+    }
+  }
+  return out;
 }
 
 interface KeyStore { getItem(key: string): string | null; setItem(key: string, value: string): void }

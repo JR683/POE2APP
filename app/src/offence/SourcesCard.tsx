@@ -6,17 +6,20 @@ import type { TreeData } from '../treeDataLib';
 import type { GemSet } from './gemLoader';
 import { buildModPool, loadTicks, saveTicks } from './modPool';
 import type { PoolInput } from './modPool';
-import { mainSkillUse } from './skillMaths';
+import type { SkillData } from '../skillDataLib';
+import { damageUse } from './skillMaths';
+import type { WeaponStats } from './weapon';
 import type { Offence } from './skills';
 import { buildSourcesView } from './sourcesView';
 import { DEFAULT_PACK } from './useModel';
 
-interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[] }
-export default function SourcesCard({ character, set, tree, table, initialTicks }: Props) {
+interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[]; ws?: WeaponStats | null; skills?: SkillData | null }
+export default function SourcesCard({ character, set, tree, table, initialTicks, ws, skills }: Props) {
   const [ticked, setTicked] = useState<string[]>(() => initialTicks ?? loadTicks());
   const a = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const pool = buildModPool(character, tree ?? null, table ?? null);
-  const v = buildSourcesView(mainSkillUse(character.offence, set, a), set, pool, ticked, a);
+  const pick = damageUse(character.offence, set, a);
+    const v = buildSourcesView(pick.use, set, pool, ticked, a, ws && skills ? { ws, skills } : undefined);
   if (!v.show) return null;
   const flip = (line: string): void => {
     const next = ticked.includes(line) ? ticked.filter((x) => x !== line) : [...ticked, line];
@@ -31,6 +34,7 @@ export default function SourcesCard({ character, set, tree, table, initialTicks 
         <span className="cf cf-unverified">{v.chip}</span>
       </div>
       <p className="def-hint">{v.sub}</p>
+      {pick.why ? <p className="def-hint src-note">{pick.why}</p> : null}
       {v.bar.length ? (
         <>
           <div className="src-bar">{v.bar.map((b) => <i key={b.tone} className={`src-${b.tone}`} style={{ width: `${b.width}%` }} />)}</div>

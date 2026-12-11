@@ -5,6 +5,9 @@
   "scaling": ["per", "for each"],
   "other": ["taken", "Minion", "Companion", "Totem", "Allies", "Ally", "Armour also applies", "Hits against you", "Recouped", "Projectile Speed", "Skill Effect Duration", "Thorns", "Mana Cost", "Life Cost", "Reservation", "Buildup", "Blinded by you", "Cooldown"],
   "damageWords": ["Damage", "Cast Speed", "Attack Speed", "Skill Speed", "Critical Hit", "additional Projectile"],
+  "notDamage": ["Leech"],
+  "defence": ["Defend with"],
+  "counted": [{ "words": "for each type of Elemental Ailment on Enemy", "times": 3 }],
   "templates": [
     { "id": "inc-all", "line": "#% increased Damage", "kind": "inc" },
     { "id": "inc-spell", "line": "#% increased Spell Damage", "kind": "inc", "use": "spell" },
@@ -55,6 +58,12 @@
     { "id": "added-fire", "line": "Adds # to # Fire Damage", "kind": "later", "why": "added damage", "local": true },
     { "id": "added-cold", "line": "Adds # to # Cold Damage", "kind": "later", "why": "added damage", "local": true },
     { "id": "added-lightning", "line": "Adds # to # Lightning Damage", "kind": "later", "why": "added damage", "local": true },
-    { "id": "added-chaos", "line": "Adds # to # Chaos Damage", "kind": "later", "why": "added damage", "local": true }
+    { "id": "added-chaos", "line": "Adds # to # Chaos Damage", "kind": "later", "why": "added damage", "local": true },
+    { "id": "added-attack-physical", "line": "Adds # to # Physical Damage to Attacks", "kind": "added", "types": "physical", "use": "attack" },
+    { "id": "added-attack-fire", "line": "Adds # to # Fire Damage to Attacks", "kind": "added", "types": "fire", "use": "attack" },
+    { "id": "added-attack-cold", "line": "Adds # to # Cold Damage to Attacks", "kind": "added", "types": "cold", "use": "attack" },
+    { "id": "added-attack-lightning", "line": "Adds # to # Lightning Damage to Attacks", "kind": "added", "types": "lightning", "use": "attack" },
+    { "id": "added-attack-chaos", "line": "Adds # to # Chaos Damage to Attacks", "kind": "added", "types": "chaos", "use": "attack" },
+    { "id": "inc-ancestral", "line": "Ancestrally Boosted Attacks deal #% increased Damage", "kind": "inc", "use": "attack", "cond": "Ancestrally Boosted" }
   ]
 }

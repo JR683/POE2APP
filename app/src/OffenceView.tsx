@@ -12,7 +12,7 @@ import { loadBases } from './offence/bases';
 import type { Offence } from './offence/skills';
 import { buildAltView } from './offence/altView';
 import type { AltItem, AltView } from './offence/altView';
-import { loadSkills } from './offence/skillMaths';
+import { loadSkills, weaponOf } from './offence/skillMaths';
 import { itemSkillRows } from './offence/itemSkillsView';
 import ItemSkillsCard from './ItemSkillsCard';
 import SupportsCard from './offence/SupportsCard';
@@ -162,13 +162,14 @@ export function OffenceBody({ character, set, game, packId = null, initialPick =
   const pack = pickPack(set, packId)?.pack ?? null;
   const v = buildOffenceView(character, game.bases, game.index, pack);
   const alt = buildAltView(v.main, character, game.bases, game.index, pack, game.skills ?? null);
+    const ws = weaponOf(character.offence, game.bases, game.index, pack);
   const chosen = alt.items.find((i) => i.name === pick) ?? null;
   const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} />}<WeaponCard w={v.weapon} /></div>
       <SupportsCard offence={character.offence} set={game.gems} />
-      <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} />
+      <SourcesCard character={character} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null} />
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills} />

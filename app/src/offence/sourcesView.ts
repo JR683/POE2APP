@@ -2,9 +2,13 @@
 // SourcesCard.tsx draws it. Gems alone come from mainSkillUse; the tree and gear lines come from the mod pool (modPool.ts).
 import { CONF_LABEL } from '../defenceUi';
 import type { GemSet } from './gemLoader';
-import { lineUsed, pickPool } from './modPool';
+import { lineUsed, pickAdded, pickPool } from './modPool';
+import type { Added } from './modPool';
 import type { ModPool, PoolLine, PoolSource } from './modPool';
+import type { SkillData } from '../skillDataLib';
+import { skillHit } from './skillMaths';
 import type { MainUse } from './skillMaths';
+import type { WeaponStats } from './weapon';
 import { HIT_TYPES } from './supportMaths';
 import type { HitType } from './supportMaths';
 import { evaluate } from './useModel';
@@ -45,7 +49,7 @@ function sumLines(lines: PoolLine[], w: Record<HitType, number>): Sums {
     const share = m.types.reduce((t, k) => t + w[k], 0);
     if (m.kind === 'inc') s.inc += m.value * share;
     else if (m.kind === 'more') s.more *= 1 + (m.value * share) / 100;
-    else s.speed += m.value;
+    else if (m.kind === 'speed') s.speed += m.value;
   }
   return s;
 }
@@ -55,7 +59,14 @@ const cells = (s: Sums, speedWord: string): Pick<SourceRow, 'inc' | 'more' | 'sp
   speed: s.speed ? `${pct(s.speed)} ${speedWord} speed` : DASH,
 });
 
-export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, pool: ModPool, ticked: string[], a: Assumptions): SourcesView {
+const addedText = (x: Added): string => Object.entries(x).map(([t, r]) => `+${tidy(r.min)}\u2013${tidy(r.max)} ${t}`).join(', ');
+type Cells = Pick<SourceRow, 'inc' | 'more' | 'speed'>;
+function withAdded(c: Cells, x: Added): Cells {
+  return Object.keys(x).length ? { ...c, speed: [c.speed === DASH ? '' : c.speed, addedText(x) + ' added to attacks'].filter(Boolean).join(DOT) } : c;
+}
+export interface AttackBasis { ws: WeaponStats; skills: SkillData }
+
+export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, pool: ModPool, ticked: string[], a: Assumptions, atk?: AttackBasis): SourcesView {
   const none: SourcesView = { show: false, chip: '', sub: '', bar: [], rows: [], total: { source: '', sub: '', inc: '', more: '', speed: '' }, conditions: [], unknown: [], later: '', hit: ['', '', ''], notes: [] };
   const skill = use.skill;
   if (!skill || (use.status !== 'ok' && use.status !== 'attack')) return none;
@@ -65,6 +76,8 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
   const used = pool.lines.filter((l) => lineUsed(l, skill.types, kind, ticked));
   const tree = sumLines(used.filter((l) => l.source === 'tree'), w);
   const gear = sumLines(used.filter((l) => l.source === 'gear'), w);
+    const addedTree = pickAdded(pool.lines.filter((l) => l.source === 'tree'), skill.types, kind, ticked);
+    const addedGear = pickAdded(pool.lines.filter((l) => l.source === 'gear'), skill.types, kind, ticked);
   const sup: Sums = { inc: 0, more: 1, speed: 0 };
   for (const f of use.result ? use.result.factors : []) {
     const r = set?.rules.find((x) => x.id === f.ruleId);
@@ -77,8 +90,8 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
   const rows: SourceRow[] = [
     { source: 'Skill gem', sub: `${skill.name} level ${use.level}`, inc: DASH, more: DASH, speed: use.result ? `${n1(use.result.baseHit)} base` : 'weapon hit, see the weapon card' },
     { source: 'Supports', sub: use.supports.map((x) => x.support.name).join(', ') || 'none', ...cells(sup, speedWord) },
-    { source: 'Passive tree', sub: pool.noTree ? 'not in this import' : `${pool.nodes} nodes${DOT}${count('tree', 'counted')} lines counted${DOT}${cond.filter((l) => l.source === 'tree').length} need a condition`, ...cells(tree, speedWord) },
-    { source: 'Gear', sub: pool.noGear ? 'not in this import' : `${pool.items} items${DOT}${count('gear', 'counted')} lines counted`, ...cells(gear, speedWord) },
+    { source: 'Passive tree', sub: pool.noTree ? 'not in this import' : `${pool.nodes} nodes${DOT}${count('tree', 'counted')} lines counted${DOT}${cond.filter((l) => l.source === 'tree').length} need a condition`, ...withAdded(cells(tree, speedWord), addedTree) },
+    { source: 'Gear', sub: pool.noGear ? 'not in this import' : `${pool.items} items${DOT}${count('gear', 'counted')} lines counted${DOT}${cond.filter((l) => l.source === 'gear').length} need a condition`, ...withAdded(cells(gear, speedWord), addedGear) },
   ];
   const all: Sums = { inc: sup.inc + tree.inc + gear.inc, more: sup.more * tree.more * gear.more, speed: sup.speed + tree.speed + gear.speed };
   const parts = ([['tree', 'Passive tree', tree.inc], ['gear', 'Gear', gear.inc]] as const).filter((p) => p[2] > 0);
@@ -88,10 +101,21 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
   if (pool.noTree) notes.push('This character was imported before the passive tree was kept: import it again on the Stats & import tab to count the tree.');
   if (pool.noGear) notes.push('This character was imported before gear lines were kept (0.21.22): import it again on the Stats & import tab to count gear.');
   if (pool.missing) notes.push(`${pool.missing} allocated passives are not in the app's tree (patch ${pool.patch ?? 'unknown'}): re-save the build on the current tree in Path of Building 2.`);
-  const later = new Map<string, number>();
+  const aside = (why: string): number => pool.lines.filter((l) => l.why === why).length;
+    const nd = aside('not about damage');
+    const df = aside('belongs to Defence');
+    if (nd) notes.push(`${nd} line${nd === 1 ? '' : 's'} not about damage (leech and the like), read and set aside.`);
+    if (df) notes.push(`${df} defence line${df === 1 ? '' : 's'} belong${df === 1 ? 's' : ''} to the Defence tab.`);
+    const later = new Map<string, number>();
   for (const l of pool.lines) if (l.status === 'later') later.set(l.why ?? '', (later.get(l.why ?? '') ?? 0) + 1);
   let hit: SourcesView['hit'] = ['For weapon attacks the hit with tree and gear is not worked out yet; the table shows what applies to this skill.', '', ''];
-  if (use.result && set) {
+  const entry = atk ? atk.skills.skills.find((s) => s.name === skill.name) : undefined;
+    if (kind === 'attack' && atk && entry) {
+      const base = skillHit(entry, use.level, atk.ws);
+      const more = skillHit(entry, use.level, atk.ws, pickAdded(pool.lines, skill.types, kind, ticked));
+      hit = ['Hit with flat added damage from tree and gear: ', n1(more.avgHit), ` average (was ${n1(base.avgHit)} from the weapon and skill alone); ${fmt(more.rate, 2)} a second gives ${n1(more.dps)} DPS (was ${n1(base.dps)}). Increased and more damage lines are in the table but not in this number yet.`];
+    }
+    if (use.result && set) {
     const r = evaluate({ skill, level: use.level, supports: use.supports, pool: pickPool(pool.lines, skill.types, kind, ticked) }, a, set.rules);
     hit = ['Hit with passive tree and gear: ', n1(r.perHit), ` average (was ${n1(use.result.perHit)} with gems only); one enemy ${n1(r.perSecond.one)} a second (was ${n1(use.result.perSecond.one)}).`];
   }
