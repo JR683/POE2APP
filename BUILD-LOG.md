@@ -80,3 +80,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.35 | 2026-12-10 | Item icons, saved once, for Jerry's own PC only (approved mockup P12-markets-... | npm run build | PASS: build ok, js 491 kB, 1 new test file passes | Harness |
 | 0.21.36 | 2026-12-10 | Base, family and unique item pictures, for Jerry's own PC only (approved mock... | npm run build | PASS: build ok, js 494 kB, 1 new test file passes | Harness |
 | 0.21.37 | 2026-12-10 | Skill and support gem pictures on the Build Planner's Gear notes card, for Je... | npm run build | PASS: build ok, js 496 kB, 1 new test file passes | Harness |
+| 0.21.38 | 2026-12-10 | Loot Tracker page, version 0.21.38 (approved mockup LOOT, variant B): a sessi... | npm run build | PASS: build ok, js 498 kB, 2 new test files pass | Harness |

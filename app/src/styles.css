@@ -492,3 +492,43 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .mk-name { display: inline-flex; align-items: center; gap: 10px; }
 .mk-name small { display: block; }
 @media (max-width: 720px) { .plan .gn-skill { margin-left: 10px; } .plan .gn-sups { margin-left: 8px; } }
+/* LOOT1: Loot Tracker page (approved mockup LOOT, variant B). */
+.loot .lt-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.loot .lt-head h2 { margin: 0; }
+.loot .lt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--gold-dim); border-radius: 4px; background: rgba(8,10,20,0.7); }
+.loot .lt-live { display: inline-flex; align-items: center; gap: 8px; font-family: 'Cinzel', serif; color: var(--gold-hi); }
+.loot .lt-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(61,220,132,0.7); }
+.loot .lt-grow { flex: 1; }
+.loot .lt-timer { font-variant-numeric: tabular-nums; color: #f3e6c4; font-size: 1.05rem; }
+.loot input, .loot select { padding: 6px 8px; background: #0a0f20; border: 1px solid var(--gold-dim); border-radius: 3px; color: var(--text); font: inherit; }
+.loot .lt-sname { width: 190px; }
+.loot .off-btn.lt-stop { border-color: #a0505a; color: #ffc2c8; background: linear-gradient(180deg, #3a1d22, #1f1013); }
+.loot .lt-h3r { font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); font-weight: 400; letter-spacing: 0; text-shadow: none; margin-right: auto; }
+.loot .lt-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.loot .lt-quick button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; color: var(--text); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.loot .lt-quick .item-ico-sm { width: 20px; height: 20px; font-size: 0.7rem; }
+.loot .lt-add { display: grid; grid-template-columns: minmax(0, 2.4fr) 90px minmax(0, 1.6fr) auto; gap: 10px; align-items: start; }
+.loot .lt-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-family: 'Cinzel', serif; font-size: 0.74rem; color: #c9c2ad; }
+.loot .lt-f select { font-family: system-ui, sans-serif; }
+.loot .lt-f input { width: 100%; box-sizing: border-box; font-family: system-ui, sans-serif; font-size: 0.95rem; }
+.loot .lt-f small { font-family: system-ui, sans-serif; }
+.loot .lt-val { display: flex; gap: 6px; }
+.loot .lt-add > .off-btn { margin-top: 18px; }
+.loot .lt-cwrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.loot .lt-t { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.loot .lt-t th, .loot .lt-t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.loot .lt-t .num { text-align: right; white-space: nowrap; }
+.loot .lt-grp td { background: rgba(212,175,90,0.08); font-family: 'Cinzel', serif; color: var(--gold); font-size: 0.8rem; }
+.loot .lt-r { float: right; color: #f3e6c4; font-family: system-ui, sans-serif; }
+.loot .lt-sm { display: block; color: var(--muted); font-size: 0.76rem; }
+.loot .lt-link { background: none; border: 0; padding: 0; color: #ffe6a8; font: inherit; font-size: 0.84rem; cursor: pointer; }
+.loot .tiles.lt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.loot .lt-h4 { margin: 12px 0 4px; font-family: 'Cinzel', serif; color: var(--gold); font-size: 0.85rem; }
+.loot .lt-top { list-style: none; margin: 0; padding: 0; }
+.loot .lt-top li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.loot .lt-top .mk-name { gap: 6px; min-width: 0; }
+.loot .lt-rank { width: 14px; flex: none; color: var(--gold); font-family: 'Cinzel', serif; }
+.loot .lt-top b { margin-left: auto; font-weight: 400; white-space: nowrap; }
+.loot .lt-file { position: relative; overflow: hidden; margin-top: 0; }
+.loot .lt-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 900px) { .loot .lt-cwrap, .loot .lt-add { grid-template-columns: minmax(0, 1fr); } .loot .lt-add > .off-btn { margin-top: 0; } }

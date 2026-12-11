@@ -54,7 +54,7 @@ export function useIconIndex(): IconIndex | null {
   return index;
 }
 
-export default function ItemIcon({ name, index, size = 'sm', base, unique, itemClass }: { name: string; index: IconIndex | null; size?: 'sm' | 'md'; base?: string; unique?: boolean; itemClass?: string }) {
+export default function ItemIcon({ name, index, size = 'sm', base, unique, itemClass, onBroken }: { name: string; index: IconIndex | null; size?: 'sm' | 'md'; base?: string; unique?: boolean; itemClass?: string; onBroken?: () => void }) {
   const [broken, setBroken] = useState(false);
   const pick = iconFor(broken ? null : index, { name, base, unique, itemClass });
   if (pick.kind === 'unique') {
@@ -66,5 +66,5 @@ export default function ItemIcon({ name, index, size = 'sm', base, unique, itemC
     );
   }
   if (pick.kind === 'letter') return <span className={`item-ico item-ico-${size} item-ico-none`} aria-hidden="true">{(name.trim().charAt(0) || '?').toUpperCase()}</span>;
-  return <img className={`item-ico item-ico-${size}`} src={pick.src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />;
+  return <img className={`item-ico item-ico-${size}`} src={pick.src} alt="" loading="lazy" decoding="async" onError={() => { setBroken(true); onBroken?.(); }} />;
 }

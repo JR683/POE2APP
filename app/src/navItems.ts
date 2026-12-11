@@ -15,7 +15,7 @@ export const NAV: NavItem[] = [
   { id: 'skills', label: 'Skill & Supports', icon: '\u25C9', ready: false, note: 'Skill and support gem analysis arrives later.' },
   { id: 'market', label: 'Market Intel', icon: '\u25A4', ready: true, note: 'Prices saved from poe.ninja and refreshed about once an hour.' },
   { id: 'character', label: 'Character', icon: '\u265F', ready: true, note: 'Paste a Path of Building 2 code to fill in the dashboard.' },
-  { id: 'loot', label: 'Loot Tracker', icon: '✦', ready: false, note: 'Manual entry only, or the Client.txt file you pick yourself. Arrives later.' },
+  { id: 'loot', label: 'Loot Tracker', icon: '✦', ready: true, note: 'Type in your drops by session and map; values from the saved prices; kept in this browser only.' },
   { id: 'recs', label: 'Recommendations', icon: '✧', ready: false, note: 'Explainable suggestions arrive in milestone M3.' },
   { id: 'settings', label: 'Settings', icon: '⚙', ready: true, note: '' },
 ];

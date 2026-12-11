@@ -66,15 +66,17 @@ Vite + React + TypeScript, Vitest tests, PWA (hand-written service worker, no pl
 - [x] D3a/D3b Defence view model, Defence tab, Dashboard card
 - [x] D5 item mods (passive tree not read)
 - [x] D6 recovery over time
-- [ ] O DPS engine (O1a to O4 done)
+- [ ] O DPS engine (O1a to O5b done; O6 support gems change damage; O7 passive tree feeds damage; O8 check skill damage vs PoB2, drop Unverified)
 - [x] P08 Passive tree viewer
 - [x] P09 Build planner and .build export
 - [x] P10 Item versus build
 - [ ] P11 Node advisor
+- [ ] G Gem system (after P11): browse all gems, supports that fit a skill, compare setups with the damage engine, fill Skill & Supports
 - [ ] P12 Price history
-- [ ] P13 Client.txt panel (optional)
+- [ ] P13 Game log (Client.txt panel merged in): campaign map, XP tracker, Ctrl+C price check, log extras
+- [x] LOOT1 Loot Tracker, manual entry; Client.txt map split comes with P13
 - [ ] P14 Batch check and 1.0 candidate
 - [x] P15 Tauri wrapper: DROPPED (the app stays a web app)
 
 ## Current state
-Version 0.21.37. IC1, IC2, SK1 icons (iconsLib.ts, ItemIcon.tsx, SkillIcon.tsx; local only; RePoE item and gem art, gold Q box); GN1 gear notes (gearBlocks.ts, GearNotes.tsx blocks, worn items); VS cards (vsJewels.ts sockets; vsWeapons.ts set/hand pick; vsOffhand.ts, vsOffhandCard.ts off hand); VS fixes (max res, skill levels, ring pick, itemKey; header-first weapon numbers; hidden splits: bases.json splits from RePoE mods), P09, P10 (Build Planner: buildFileLib.ts, planStore.ts, BuildPlanner.tsx, GearNotes.tsx, gearRows.ts, YourBuildsCard.tsx), O5a and O5b (skillDataLib.ts, data/game/skills.json; offence/skillMaths.ts, altView.ts, itemSkillsView.ts; vs build: itemVs*.ts, gear.ts, ItemVsCard.tsx, DefenceVsCard.tsx), P08 (tree: app/src/tree, data/game/tree.json, fetch-tree-art.mjs), D0 to D6 (app/src/defence, packs 1.0.0 and 0.5-ea), O1a to O4 (app/src/offence), P01 to P07, P28, P29 and the LAUNCH, BG, STYLE, POLISH and GH steps done.
+Version 0.21.38. LOOT1 Loot Tracker (LootTracker.tsx, lootLib.ts); icons IC1, IC2, SK1 (iconsLib.ts, ItemIcon.tsx, SkillIcon.tsx; local only; gold Q box); GN1 gear notes (gearBlocks.ts, GearNotes.tsx); VS cards (vs*.ts, bases.json splits); P09, P10 Build Planner (buildFileLib.ts, planStore.ts, BuildPlanner.tsx, gearRows.ts); O1a to O5b (app/src/offence, skillDataLib.ts, itemVs*.ts, ItemVsCard.tsx); P08 tree (app/src/tree); D0 to D6 (app/src/defence, packs); P01 to P07, P28, P29, LAUNCH, BG, STYLE, POLISH and GH done.

@@ -20,6 +20,7 @@ import { APP_VERSION, GGG_NOTICE } from './version';
 
 const TreeView = lazy(() => import('./tree/TreeView'));
 const BuildPlanner = lazy(() => import('./BuildPlanner'));
+const LootTracker = lazy(() => import('./LootTracker'));
 
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
@@ -56,6 +57,10 @@ export default function App() {
           ) : active === 'builds' ? (
             <Suspense fallback={<section className="card"><p className="soon">Loading the Build Planner{'\u2026'}</p></section>}>
               <BuildPlanner character={character} />
+            </Suspense>
+          ) : active === 'loot' ? (
+            <Suspense fallback={<section className="card"><p className="soon">Loading the Loot Tracker...</p></section>}>
+              <LootTracker />
             </Suspense>
           ) : active === 'market' ? (
             <MarketView />

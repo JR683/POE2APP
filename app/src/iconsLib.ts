@@ -87,6 +87,9 @@ export function iconFor(index: IconIndex | null, item: IconItem): IconPick {
   return { kind: 'letter', letter: (item.name.trim().charAt(0) || '?').toUpperCase() };
 }
 
+// LOOT1: the gear notes card's Unique tag, only beside a unique's own picture that loaded; otherwise the Q box's chip says Unique once.
+export const uniqueTag = (index: IconIndex | null, name: string, unique: boolean | undefined, broken: boolean): boolean => !!unique && !broken && iconFor(index, { name, unique: true }).kind === 'img';
+
 // IC2: a RePoE picture address from a dds path or a full address; '' unless it is a RePoE Art .webp.
 export const repoeUrl = (file: string): string => REPOE_HOST + file;
 export function repoeArtUrl(s: string): string {

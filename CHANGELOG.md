@@ -6,6 +6,15 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.38] - 2026-12-10
+
+### Added
+- Loot Tracker page, version 0.21.38 (approved mockup LOOT, variant B): a session bar (name, running time, + New map, Stop session); Add a drop with the item name suggested from the saved prices, how many, and the value each filled in from the saved prices and editable, in Exalted or Divine, plus Quick add +1 buttons; drops grouped by map with a remove button; a side panel with session value, value per hour, maps and drops (Exalted with Divine beside it) and the top drops; and past sessions you can open. Save a backup file downloads a JSON file and Load backup reads one you pick. Everything stays in this browser only. Splitting a session into maps from Client.txt comes later with the game log work, so there is no Client.txt button yet. The sidebar's Loot Tracker entry is now live. New: app/src/LootTracker.tsx, app/src/lootPage.test.ts. Edits: navItems.ts, AppShell.tsx, styles.css, AGENTS.md, README.md, CHANGELOG.md.
+- Loot Tracker groundwork (LOOT1a, no screen yet): app/src/lootLib.ts keeps sessions, maps and drops typed in by hand, in this browser only (localStorage key poe2app.loot, with version 1); adds up each map and session, value per hour (from one minute on) and the top drops; stores every value in Exalted each and shows Divine with the saved Exalted-per-Divine rate, never a guessed rate; prices item names and suggests them only from the app's own saved poe.ninja lists (uniques from the unique lists); and writes and reads a backup file (loading adds only the sessions it does not have; a running session comes in stopped). Nothing is fetched and no league or patch is named. New: app/src/lootLib.ts, app/src/lootLib.test.ts.
+
+### Fixed
+- Gear notes card: when a unique's own picture fails to load, the word Unique no longer shows twice (the gold Q box's own chip stays and the tag after the name hides). New uniqueTag in iconsLib.ts; ItemIcon.tsx gains an optional onBroken; GearNotes.tsx uses both.
+
 ## [0.21.37] - 2026-12-10
 
 ### Added
