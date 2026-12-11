@@ -12,8 +12,17 @@ import { valueAt } from './supportMaths';
 import type { Offence, OffenceSkill } from './skills';
 import { fmt } from './view';
 import { WEAPON_DMG, weaponStats } from './weapon';
+import { findSkill } from './curses';
+import { makeBasis } from './enemyPick';
+import type { EnemyPick } from './enemyPick';
+import type { ModPool } from './modPool';
+import { criesOn, kindStats, list } from './otherView';
+import type { TreeData } from '../treeDataLib';
+import type { ModTable } from '../modLinesLib';
 
-export interface PlanGame { bases: ItemBase[]; index: GameIndex | null; skills: SkillData | null; gems: GemSet | null; pack: MechanicsPack | null }
+export interface PlanGame { bases: ItemBase[]; index: GameIndex | null; skills: SkillData | null; gems: GemSet | null; pack: MechanicsPack | null; tree?: TreeData | null; mods?: ModTable | null }
+// DX4: the mod pool, the picked enemy and the level, for cries, heralds and curses.
+export interface PlanExtra { pool: ModPool; pick: EnemyPick; level?: number }
 export type SupMark = 'counted' | 'partly' | 'not' | 'nodmg' | 'nodata';
 export const MARK_TEXT: Record<SupMark, string> = { counted: 'counted on the Offence tab', partly: 'partly counted', not: 'not in the damage number yet', nodmg: 'no damage effect', nodata: 'no data for this support' };
 export interface SupLine { name: string; text: string; mark: SupMark }
@@ -69,15 +78,24 @@ export function supportLine(name: string, level: number, gems: GemSet | null): S
   return { name, text, mark: counted > 0 ? (unknown > 0 ? 'partly' : 'counted') : unknown > 0 || !said.length ? 'not' : 'nodmg' };
 }
 
-export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game: PlanGame | null): Map<string, PlanSkillView> {
+export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game: PlanGame | null, extra?: PlanExtra): Map<string, PlanSkillView> {
   const out = new Map<string, PlanSkillView>();
   const w = o?.weapon ?? null;
   const base = w && game ? weaponBaseOf(game.bases, w.base) : null;
   const ws = w && base && game?.pack && game.index?.counts.weapons ? weaponStats(w, base, game.pack) : null;
   const cls = w && game ? game.bases.find((b) => b.name === w.base)?.itemClass ?? null : null;
+  const set = game?.gems;
+  const pool = extra?.pool;
+  const pick = extra?.pick;
+  const pb = o && set && pool && pick ? makeBasis({ o, set, pool, pick, level: extra?.level, weapon: ws?.damage }) : null;
   for (const s of skills) {
     const g = o?.groups.find((x) => x.gemId === s.id) ?? o?.groups.find((x) => x.name === s.name) ?? o?.groups.find((x) => hasExtra(x, s));
     const supports = s.supports.map((x) => supportLine(x.name, (g ? g.supportLevels?.[g.supports.indexOf(x.name)] : undefined) ?? 1, game?.gems ?? null));
+    const kind = pb ? kindStats(pb, s.name, s.level) : null;
+    if (kind) {
+      out.set(s.id, { stats: kind, why: '', supports });
+      continue;
+    }
     const entry = game?.skills?.skills.find((x) => x.name === s.name);
     let why = '';
     if (!o) why = 'Import your character to see its numbers.';
@@ -88,6 +106,8 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     else if (s.level < 1) why = 'No gem level in the plan.';
     if (why || !entry || !ws || !w) { out.set(s.id, { stats: null, why, supports }); continue; }
     const h = skillHit(entry, s.level, ws);
+    const gemTypes = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk.types ?? [] : [];
+    const cries = pb && gemTypes.length ? criesOn(pb, gemTypes, h.rate) : null;
     const types = WEAPON_DMG.filter((t) => h.ranges[t]);
     const sum = (k: 'min' | 'max'): number => types.reduce((a, t) => a + h.ranges[t]![k], 0);
     const held = h.cooldown > 0 && h.rate < h.freeRate;
@@ -101,6 +121,13 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     ];
     const basis = `Worked out here from ${w.name} and the skill's damage at gem level ${s.level} (${fmt(h.mult * 100)}% of weapon damage). Not yet counted: supports, passive tree, enemy. Unverified.`;
     out.set(s.id, { stats: { summary: `Hit ${fmt(sum('min'))}${DASH}${fmt(sum('max'))}, DPS ${fmt(h.dps, 1)}`, rows, basis }, why: '', supports });
+    const more = cries?.names.length ? out.get(s.id)?.stats : null;
+    if (cries && more) {
+      const withIt = h.dps * (1 + cries.pct / 100);
+      more.summary += ` \u2192 ${fmt(withIt, 1)} with ${list(cries.names)}`;
+      const label = `Damage a second with ${list(cries.names)}`;
+      more.rows.push({ label, value: fmt(withIt, 1), sub: `${fmt(cries.pct, 1)}% more on average` });
+    }
   }
   for (const s of skills) {
     const v = out.get(s.id);
