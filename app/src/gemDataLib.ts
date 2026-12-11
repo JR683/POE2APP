@@ -8,17 +8,36 @@ export const gemFileUrl = (file: string): string => `https://raw.githubuserconte
 export const GEMS_COMMITS_URL = `https://api.github.com/repos/${GEM_SOURCE}/commits?path=src/Data/Gems.lua&per_page=1`;
 
 export type PerLevel = number | number[]; // one number when every level is the same, else one per level (level 1 first)
-export interface GemStat { stat: string; values: PerLevel }
+export interface GemStat { stat: string; values: PerLevel; scaled?: true } // DX1a: scaled = statInterpolation 3, a number scaled by the level's effectiveness, not a plain value
 // id is the gem item id an imported build keeps (Metadata/Items/Gems/...).
-export interface GemEntry { id: string; name: string; effect: string; support: boolean; gemType: string; tags: string[]; tier: number; req: [number, number, number]; maxLevel: number; weapons: string[] }
+export interface GemEntry { id: string; name: string; effect: string; support: boolean; gemType: string; tags: string[]; tier: number; req: [number, number, number]; maxLevel: number; weapons: string[]; parts?: string[] } // DX1a: parts = the other skills the gem grants (Combust)
 export interface SupportEntry { effect: string; name: string; family: string; requires: string[]; excludes: string[]; adds: string[]; stats: GemStat[]; flags: string[] }
-export interface SkillSet { label: string; flags: string[]; stats: GemStat[] }
+export interface SkillSet { label: string; flags: string[]; stats: GemStat[]; levels?: Record<string, PerLevel> } // DX1a: levels = the set's own level numbers (baseMultiplier)
 export interface ActiveEntry { effect: string; name: string; types: string[]; castTime: number | null; levels: Record<string, PerLevel>; sets: SkillSet[] }
-export interface GemStamp { schema: 1; source: string; commit: string | null; gemsCommit: string | null; dataPatch: string | null; fetchedAt: string; fingerprint: string }
-export interface GemData extends GemStamp { counts: { gems: number; supports: number; skills: number }; gems: GemEntry[]; supports: SupportEntry[]; prints: Record<string, string> }
+export interface GemStamp { schema: 1; source: string; commit: string | null; gemsCommit: string | null; dataPatch: string | null; fetchedAt: string; fingerprint: string; parser?: number }
+export interface GemData extends GemStamp { counts: { gems: number; supports: number; skills: number }; gems: GemEntry[]; supports: SupportEntry[]; prints: Record<string, string>; partSupports?: SupportEntry[] }
 export interface GemSkillData extends GemStamp { skills: ActiveEntry[] }
 
-const LEVEL_KEYS = ['critChance', 'baseMultiplier', 'attackSpeedMultiplier', 'attackTime', 'cooldown', 'storedUses'];
+// DX1a: the parser version. A saved file from another version is fetched again even when Path of Building did not change.
+export const GEM_PARSER = 2;
+// Named level numbers that are not about damage or speed (needs, costs, reservation, scaling); every other named number is kept,
+// so a number a later patch adds (an added attack time) is kept without a code change.
+const SKIP_KEYS = ['levelRequirement', 'actorLevel', 'spiritReservationFlat', 'manaMultiplier', 'reservationMultiplier', 'PvPDamageMultiplier'];
+// One level row: its plain numbers (one per stat), its named numbers (baseMultiplier = 1.44) and its statInterpolation list.
+export function splitRow(r: string): { nums: number[]; named: Record<string, number>; interp: number[] } {
+  const interp = (/statInterpolation = \{([^}]*)\}/.exec(r)?.[1] ?? '').split(',').map((x) => x.trim()).filter(Boolean).map(Number);
+  const rest = r.replace(/\w+ = \{[^}]*\},?/g, ' ');
+  const named: Record<string, number> = {};
+  for (const m of rest.matchAll(/(\w+) = (-?\d+(?:\.\d+)?(?:e-?\d+)?)/g)) if (!SKIP_KEYS.includes(m[1])) named[m[1]] = Number(m[2]);
+  const nums = rest.replace(/\w+ = -?[\d.]+(?:e-?\d+)?,?/g, ' ').split(',').map((x) => x.trim()).filter(Boolean).map(Number);
+  return { nums, named, interp };
+}
+// Named numbers of every level row, one PerLevel each (0 where a row does not have it).
+function namedLevels(list: Record<string, number>[]): Record<string, PerLevel> {
+  const out: Record<string, PerLevel> = {};
+  for (const k of [...new Set(list.flatMap((r) => Object.keys(r)))]) out[k] = flat(list.map((r) => r[k] ?? 0));
+  return out;
+}
 const num = (s: string | undefined): number | null => (s !== undefined && /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : null);
 const field = (b: string, key: string): string | undefined => new RegExp(`\\n\\t+${key} = "?([^",\\n]*)"?,`).exec(b)?.[1];
 const flat = (v: number[]): PerLevel => (v.length > 0 && v.every((x) => x === v[0]) ? v[0] : v);
@@ -38,13 +57,14 @@ function readSet(set: string): SkillSet {
   const s = '\n' + set + '\n';
   const stats: GemStat[] = [...(inner(s, 3, 'constantStats') ?? '').matchAll(/\{ "([^"]+)", (-?\d+(?:\.\d+)?) \}/g)].map((m) => ({ stat: m[1], values: Number(m[2]) }));
   const names = [...(inner(s, 3, 'stats') ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  const lv = rows(inner(s, 3, 'levels')).map((r) => r.split(/statInterpolation|actorLevel/)[0].split(',').map((x) => x.trim()).filter(Boolean).map(Number));
-  const width = lv.length ? Math.min(...lv.map((r) => r.length)) : 0;
+  const lv = rows(inner(s, 3, 'levels')).map(splitRow);
+  const width = lv.length ? Math.min(...lv.map((r) => r.nums.length)) : 0;
+  const levels = namedLevels(lv.map((r) => r.named));
   names.forEach((stat, i) => {
-    if (i < width && lv.every((r) => Number.isFinite(r[i]))) stats.push({ stat, values: flat(lv.map((r) => r[i])) });
+    if (i < width && lv.every((r) => Number.isFinite(r.nums[i]))) stats.push({ stat, values: flat(lv.map((r) => r.nums[i])), ...(lv[0].interp[i] === 3 ? { scaled: true as const } : {}) });
   });
   const flags = [...names.slice(width), ...[...(inner(s, 3, 'baseFlags') ?? '').matchAll(/(\w+) = true/g)].map((m) => m[1])];
-  return { label: /\n\t\t\tlabel = "([^"]*)"/.exec(s)?.[1] ?? '', flags, stats };
+  return { label: /\n\t\t\tlabel = "([^"]*)"/.exec(s)?.[1] ?? '', flags, stats, ...(Object.keys(levels).length ? { levels } : {}) };
 }
 function sets(b: string): SkillSet[] {
   const all = '\n' + (inner(b, 1, 'statSets') ?? '') + '\n';
@@ -61,8 +81,9 @@ export function parseGemsLua(text: string): GemEntry[] {
     if (!name || !effect) continue;
     const tags = [...(inner(b, 2, 'tags') ?? '').matchAll(/(\w+) = true/g)].map((t) => t[1]);
     const n = (k: string): number => num(field(b, k)) ?? 0;
+    const parts = [...b.matchAll(/\n\t+additionalGrantedEffectId\d+ = "([^"]+)"/g)].map((p) => p[1]);
     out.push({
-      id: m[1], name, effect, support: tags.includes('support') || field(b, 'gemType') === 'Support', gemType: field(b, 'gemType') ?? '', tags, tier: n('Tier'),
+      id: m[1], name, effect, ...(parts.length ? { parts } : {}), support: tags.includes('support') || field(b, 'gemType') === 'Support', gemType: field(b, 'gemType') ?? '', tags, tier: n('Tier'),
       req: [n('reqStr'), n('reqDex'), n('reqInt')], maxLevel: n('naturalMaxLevel'), weapons: (/weaponRequirements = "([^"]*)"/.exec(b)?.[1] ?? '').split(',').map((w) => w.trim()).filter(Boolean),
     });
   }
@@ -85,8 +106,9 @@ export function parseActiveLua(text: string): ActiveEntry[] {
     const name = field(b, 'name');
     if (!name || /\n\tsupport = true,/.test(b)) continue;
     const top = rows(inner(b, 1, 'levels'));
+    const named = namedLevels(top.map((r) => splitRow(r).named));
     const levels: Record<string, PerLevel> = {};
-    for (const k of LEVEL_KEYS) {
+    for (const k of Object.keys(named)) {
       const v = top.map((r) => num(new RegExp(`\\b${k} = (-?\\d+(?:\\.\\d+)?)`).exec(r)?.[1]));
       if (v.some((x) => x !== null)) levels[k] = flat(v.map((x) => x ?? 0));
     }
@@ -109,6 +131,8 @@ export function typesMatch(list: string[], types: string[]): boolean {
   }
   return st.some(Boolean);
 }
+// DX1a: a level number of one stat set (Herald of Ice's explosion multiplier), else the skill's own. Undefined when neither has it.
+export const setLevel = (skill: ActiveEntry, set: SkillSet | undefined, key: string): PerLevel | undefined => set?.levels?.[key] ?? skill.levels[key];
 export const supportFits = (s: SupportEntry, types: string[]): boolean => typesMatch(s.requires, types) && !(s.excludes.length > 0 && typesMatch(s.excludes, types));
 
 // A short stable hash (cyrb53) of a value with sorted keys: the same numbers give the same fingerprint.
@@ -132,18 +156,21 @@ export interface GemInput { gemsText: string; supportTexts: string[]; skillTexts
 export function trimGems(i: GemInput): { gems: GemData; skills: GemSkillData } {
   const gems = parseGemsLua(i.gemsText).filter((g, n, all) => all.findIndex((x) => x.id === g.id) === n).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   const wanted = new Set(gems.map((g) => g.effect));
-  const pick = <T extends { effect: string }>(lists: T[][]): T[] => {
+  const extra = new Set(gems.flatMap((g) => g.parts ?? []).filter((e) => !wanted.has(e))); // DX1a: part skills
+  const pick = <T extends { effect: string }>(lists: T[][], want: Set<string> = wanted): T[] => {
     const seen = new Map<string, T>();
-    for (const l of lists) for (const x of l) if (wanted.has(x.effect) && !seen.has(x.effect)) seen.set(x.effect, x);
+    for (const l of lists) for (const x of l) if (want.has(x.effect) && !seen.has(x.effect)) seen.set(x.effect, x);
     return [...seen.values()].sort((a, b) => a.effect.localeCompare(b.effect));
   };
   const supports = pick(i.supportTexts.map(parseSupportLua));
-  const skills = pick([...i.skillTexts, ...i.supportTexts].map(parseActiveLua));
-  const byEffect = new Map<string, unknown>([...supports, ...skills].map((x) => [x.effect, x]));
+  const skills = pick([...i.skillTexts, ...i.supportTexts].map(parseActiveLua), new Set([...wanted, ...extra]));
+  // DX1a: a part that is a hidden support (Blasphemy turns its curse into an aura) is kept apart from the support gems.
+  const partSupports = pick([...i.supportTexts, ...i.skillTexts].map(parseSupportLua), extra).filter((p) => !skills.some((s) => s.effect === p.effect));
+  const byEffect = new Map<string, unknown>([...supports, ...partSupports, ...skills].map((x) => [x.effect, x]));
   const prints: Record<string, string> = {};
-  for (const g of gems) prints[g.id] = fingerprint({ g, e: byEffect.get(g.effect) ?? null });
-  const base = { schema: 1 as const, source: GEM_SOURCE, commit: i.commit, gemsCommit: i.gemsCommit, dataPatch: i.dataPatch, fetchedAt: i.fetchedAt, fingerprint: fingerprint(prints) };
-  return { gems: { ...base, counts: { gems: gems.length, supports: supports.length, skills: skills.length }, gems, supports, prints }, skills: { ...base, skills } };
+  for (const g of gems) prints[g.id] = fingerprint({ g, e: byEffect.get(g.effect) ?? null, ...(g.parts ? { p: g.parts.map((id) => byEffect.get(id) ?? null) } : {}) });
+  const base = { schema: 1 as const, source: GEM_SOURCE, commit: i.commit, gemsCommit: i.gemsCommit, dataPatch: i.dataPatch, fetchedAt: i.fetchedAt, fingerprint: fingerprint(prints), parser: GEM_PARSER };
+  return { gems: { ...base, counts: { gems: gems.length, supports: supports.length, skills: skills.length }, gems, supports, prints, ...(partSupports.length ? { partSupports } : {}) }, skills: { ...base, skills } };
 }
 
 const isStamp = (j: Partial<GemStamp> | null): boolean => !!j && j.schema === 1 && typeof j.fetchedAt === 'string' && typeof j.fingerprint === 'string';
@@ -159,7 +186,7 @@ export function parseGemData(text: string): GemData | null {
     return null;
   }
 }
-export const gemsUpToDate = (saved: GemData | null, commit: string | null, gemsCommit: string | null): boolean => !!saved && !!commit && !!gemsCommit && saved.commit === commit && saved.gemsCommit === gemsCommit;
+export const gemsUpToDate = (saved: GemData | null, commit: string | null, gemsCommit: string | null): boolean => !!saved && !!commit && !!gemsCommit && saved.commit === commit && saved.gemsCommit === gemsCommit && saved.parser === GEM_PARSER;
 // O6b: the gems added, removed or changed (per-gem fingerprint) between two saved gems.json files, as sorted names.
 export function diffGems(before: Pick<GemData, 'gems' | 'prints'>, after: Pick<GemData, 'gems' | 'prints'>): { added: string[]; removed: string[]; changed: string[] } {
   const names = new Map([...before.gems, ...after.gems].map((g) => [g.id, g.name]));

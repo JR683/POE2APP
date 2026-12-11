@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Fixed
+- Gem data keeps what the parser dropped (DX1a, no screen yet, version stays 0.21.49): a stat set's own level numbers (Herald of Ice's explosion multiplier, about 74 skills, and set crit chances), the other skills a gem grants (Infernal Cry's Combust, banner effects, warcry shockwaves, crossbow ammo, minion commands; hidden part supports such as Blasphemy's curse aura are kept apart from the support gems), a scaled mark on stats that grow with the level's effectiveness, the flags the old parser lost after a named number, and any new named level number a later patch adds (so the 1.0 data refresh needs no code change). The gem data carries a parser number, so the next fetch rewrites gems.json and gem-skills.json once even when Path of Building did not change. New: app/src/gemParts.test.ts. Edits: app/src/gemDataLib.ts, CHANGELOG.md.
+
 ## [0.21.49] - 2026-12-11
 
 ### Added
