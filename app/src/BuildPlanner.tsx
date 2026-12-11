@@ -8,6 +8,10 @@ import { parseTree } from './treeDataLib';
 import type { TreeData } from './treeDataLib';
 import { treeFileUrl } from './tree/treeLib';
 import GearNotes from './GearNotes';
+import { useIconIndex } from './ItemIcon';
+import { SkillRow, usePlanGame } from './PlanSkills';
+import { planSkillsView } from './offence/planSkillsView';
+import type { PlanGame } from './offence/planSkillsView';
 
 const SUB = "A plan from your imported character, kept in this browser. Export it as a .build file for the game's own Build Planner.";
 export type PlanTree = TreeData | 'loading' | 'missing';
@@ -38,7 +42,8 @@ export default function BuildPlanner({ character }: { character: Character | nul
     fetchPlanTree().then((t) => { if (live) setTree(t ?? 'missing'); });
     return () => { live = false; };
   }, []);
-  return <PlannerBody character={character} tree={tree} initialPlan={loadPlan()} />;
+  const game = usePlanGame();
+  return <PlannerBody character={character} tree={tree} initialPlan={loadPlan()} game={game} />;
 }
 
 const MAX_FILE = 1000000; // a .build file is a few KB; anything bigger is not one
@@ -52,13 +57,14 @@ function NoteEdit({ label, value, onChange, onDone }: { label: string; value: st
   );
 }
 
-export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: { character: Character | null; tree: PlanTree; initialPlan: Plan | null; initialEdit?: string }) {
+export function PlannerBody({ character, tree, initialPlan, initialEdit = '', game = null }: { character: Character | null; tree: PlanTree; initialPlan: Plan | null; initialEdit?: string; game?: PlanGame | null }) {
   const [plan, setPlan] = useState<Plan | null>(initialPlan);
   const [made, setMade] = useState<string | null>(null);
   const [edit, setEdit] = useState(initialEdit);
   const [again, setAgain] = useState(false);
   const [saved, setSaved] = useState(true);
   const [report, setReport] = useState('');
+  const icons = useIconIndex();
   const fresh = useMemo(() => (character && typeof tree === 'object' ? planFromCharacter(character, tree) : null), [character, tree]);
   const change = (next: Plan) => { setPlan(next); setSaved(savePlan(next)); };
   const pick = async (file: File | undefined) => {
@@ -100,6 +106,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: 
   }
   const c = counts as NonNullable<typeof counts>;
   const groups = passiveGroups(plan).filter((g) => g.items.length);
+  const views = planSkillsView(plan.skills, character?.offence, game);
   const patchNote = typeof tree === 'object' && plan.patch && tree.patch !== 'unknown' && tree.patch !== plan.patch ? ` The tree is now patch ${tree.patch}; start again from your character to use it.` : '';
   return (
     <div className="def plan">
@@ -122,7 +129,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: 
           <div className="tile"><div className="k">Your notes</div><div className="big">{c.notes}</div><small>shown when you hover in game</small></div>
         </div>
       </section>
-      <div className="def-grid def-a1">
+      <div className="def-grid plan-stack">
         <section className="card def-card">
           <h3>Passives <small className="muted">{plan.passives.length} in the file</small></h3>
           {groups.map((g) => (
@@ -143,7 +150,7 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '' }: 
                 <thead><tr><th>Skill gem and supports</th><th className="r">Level</th></tr></thead>
                 <tbody>
                   {plan.skills.map((s) => (
-                    <tr key={s.id}><td><b>{s.name}</b><small className="plan-sup">{s.supports.map((x) => x.name).join(', ') || 'no supports'}</small>{addNote(`s:${s.id}`, `Note for ${s.name}`, s.note, (v) => change(withSkillNote(plan, s.id, v)))}</td><td className="r">{s.level || '–'}</td></tr>
+                    <tr key={s.id}><td><SkillRow s={s} v={views.get(s.id) ?? null} index={icons} note={addNote(`s:${s.id}`, `Note for ${s.name}`, s.note, (v) => change(withSkillNote(plan, s.id, v)))} /></td><td className="r">{s.level || '–'}</td></tr>
                   ))}
                   {plan.left.map((g) => (
                     <tr key={g.name} className="plan-off"><td><b>{g.name}</b><small className="muted"> from {g.from}, not in the file</small></td><td className="r">{'–'}</td></tr>

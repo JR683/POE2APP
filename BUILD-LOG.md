@@ -84,3 +84,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.39 | 2026-12-10 | Game Log page, version 0.21.39 (approved mockup GLOG, variant C): a new Game ... | npm run build | PASS: build ok, js 502 kB, 3 new test files pass | Harness |
 | 0.21.40 | 2026-12-11 | Supports change damage on the Offence tab, version 0.21.40 (approved mockup O... | npm run build | PASS: build ok, js 526 kB, 2 new test files pass | Harness |
 | 0.21.41 | 2026-12-11 | Item and gem pictures now ship in the public site and the installed app (ICON... | npm run build | PASS: build ok, js 528 kB, 1 new test file passes | Harness |
+| 0.21.42 | 2026-12-11 | Build Planner skills in the in-game look, with numbers (BPICONS1a, version 0.... | npm run build | PASS: build ok, js 529 kB, 1 new test file passes | Harness |

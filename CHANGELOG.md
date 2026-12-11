@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.42] - 2026-12-11
+
+### Added
+- Build Planner skills in the in-game look, with numbers (BPICONS1a, version 0.21.42, approved mockup look C with stats): each skill gem sits in a ring of its gem colour with its picture, supports as linked round pictures, and a Stats button. A weapon attack shows its hit and DPS; Stats opens damage by type, average hit, attack speed, crit, cooldown and DPS (existing engine, weapon and skill only, Unverified). Each support says what it does (small wording table) with an honest mark: counted on the Offence tab, partly counted, not in the damage number yet, no damage effect, or no data. The Skills card now sits under Passives. New: PlanSkills.tsx, offence/planSkillsView.ts, planSkills.test.ts. Edits: BuildPlanner.tsx, styles.css, CHANGELOG.md, AGENTS.md.
+
 ## [0.21.41] - 2026-12-11
 
 ### Added
