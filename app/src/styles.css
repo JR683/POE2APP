@@ -411,6 +411,20 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .def .src-cond input { margin-right: 6px; vertical-align: middle; }
 .def .src-hit { color: #f3e6c4; }
 .def .src-note { color: #e8b84a; }
+.def .dx-kind { display: inline-block; font-family: Cinzel, serif; font-size: 0.64rem; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid #4a6aa8; color: #b9cdfa; border-radius: 3px; padding: 0 6px; margin-right: 6px; vertical-align: 1px; }
+.def .dx-kind.cry { border-color: #b0603a; color: #ffc2a0; }
+.def .dx-kind.her { border-color: #4a8aa8; color: #a8e2fa; }
+.def .dx-kind.cur { border-color: #8a4aa8; color: #e0b0ff; }
+.def .dx-enemy { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 10px; font-size: 0.84rem; color: #d8cfae; }
+.def .dx-enemy .sup-seg { margin-left: 0; }
+.def .dx-enemy .sup-seg button { padding: 4px 10px; }
+.def .dx-pob { display: inline-block; font-size: 0.72rem; border: 1px dashed #4a6aa8; color: #b9cdfa; border-radius: 8px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
+.def .dx-note, .def .dx-legend { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+.def .dx-h { font-family: Cinzel, serif; font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); margin: 14px 0 4px; }
+.def .dx-nw { white-space: nowrap; }
+.def .dx-card label { white-space: nowrap; margin-right: 6px; }
+.def .dx-card .fx, .def .dx-card .dx-pob { white-space: normal; }
+@media (max-width: 720px) { .def .dx-card label, .def .dx-nw { white-space: normal; } .def .dx-stack thead { display: none; } .def .dx-stack, .def .dx-stack tbody, .def .dx-stack tr, .def .dx-stack td { display: block; } .def .dx-stack tr { padding: 8px 0; border-bottom: 1px solid var(--line); } .def .dx-stack td { border: 0; padding: 2px 0; text-align: left; white-space: normal; } .def .dx-stack td[data-l]::before { content: attr(data-l) ': '; color: var(--muted); } }
 @media (max-width: 720px) { .def .tiles.off-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .def .off-g .off-sup { display: none; } .def .off-g td small.off-under { display: block; white-space: normal; color: var(--muted); margin-top: 2px; } }
 /* Dashboard Character Overview: a value that does not fit beside its label moves under it, on one line, right-aligned */
 .ratings.stats li { flex-wrap: wrap; row-gap: 0; }

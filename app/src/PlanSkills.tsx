@@ -12,6 +12,8 @@ import { loadGemSet } from './offence/gemLoader';
 import { MARK_TEXT } from './offence/planSkillsView';
 import type { PlanGame, PlanSkillView } from './offence/planSkillsView';
 import { loadSkills } from './offence/skillMaths';
+import { loadTree } from './offence/modPool';
+import { loadModTable } from './modLinesLib';
 
 let gameOnce: Promise<Omit<PlanGame, 'pack'>> | null = null;
 // Our own saved game data and rule packs, once per page load.
@@ -20,7 +22,7 @@ export function usePlanGame(): PlanGame | null {
   const [g, setG] = useState<Omit<PlanGame, 'pack'> | null>(null);
   useEffect(() => {
     let alive = true;
-    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills(), loadGemSet()]).then(([bases, index, skills, gems]) => ({ bases, index, skills, gems }));
+    gameOnce ??= Promise.all([loadBases(), loadGameIndex(), loadSkills(), loadGemSet(), loadTree(), loadModTable()]).then(([bases, index, skills, gems, tree, mods]) => ({ bases, index, skills, gems, tree, mods }));
     gameOnce.then((d) => { if (alive) setG(d); });
     return () => { alive = false; };
   }, []);
