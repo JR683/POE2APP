@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Fixed
+- Combust and Herald of Ash on the 1.0 gem data (ASH10, version stays 0.21.55): from 1.0 Infernal Cry's Combust hits with your weapon (a damage multiplier, 61% at level 3, all of its physical as fire, with the attack lines of the tree and gear), so it is back on the Other damage card as a hit for each corpse instead of silently missing; with no weapon numbers it says it is not worked out yet. Herald of Ash from 1.0 ignites as though it dealt 30% to 49% of the overkill as fire, so the Damage over time card lists its burn again, with that share and its rate from the rules file (6.6% of the overkill a second at level 4). The 0.5 gem data works as before
+
 ## [0.21.55] - 2026-12-11
 
 ### Added

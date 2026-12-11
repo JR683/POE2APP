@@ -80,7 +80,7 @@ export function dotView(b: Basis, r: UseResult, name: string, c: DotCtx): DotVie
     .map((s) => ({ stat: s.stat, value: valueAt(s.values, lv) }));
   const ash = b.o.groups.find((x) => x.enabled && x.name === 'Herald of Ash');
   const ashSk = ash ? findSkill(b.set, ash.gemId, ash.name)?.sk : null;
-  const burn = ash && ashSk ? heraldBurn(ashSk, ash.level, b.set.rules) : null;
+  const burn = ash && ashSk ? heraldBurn(ashSk, ash.level, b.set.rules, ailmentRules(pack).ignite?.pct) : null; // ASH10: the rate for 1.0
   const level = b.enemy?.level ?? 80;
   const d: DotResult = dotFor({
     r,

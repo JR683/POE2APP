@@ -37,6 +37,7 @@ export interface HitAilment {
 export interface Burn {
   source: string;
   pctPerSec: number;
+  asFire?: number; // ASH10: from 1.0, the share of the overkill (%) the ignite is worked out from
   threshold: number;
   note: string;
 }
@@ -222,11 +223,28 @@ export function ailmentChances(
   return out;
 }
 
+// ASH10: from 1.0 Herald of Ash ignites as though it dealt a share of the overkill as fire: that share times the ignite rate of the rules file.
+function asFireBurn(sk: ActiveEntry, level: number, ignitePct?: number | null): Burn | null {
+  const stats = sk.sets.flatMap((s) => s.stats);
+  const st = stats.find((x) => /overkill_damage_as_fire/.test(x.stat));
+  if (st === undefined) return null;
+  const th = stats.find((x) => /overkill_threshold/.test(x.stat));
+  const share = valueAt(st.values, level);
+  const pct = ignitePct ? Number(((share * ignitePct) / 100).toFixed(2)) : 0;
+  const rate = ignitePct ? `${pct}% of the overkill a second` : 'the ignite rate is not in the rules file';
+  return {
+    source: sk.name,
+    pctPerSec: pct,
+    threshold: th ? valueAt(th.values, level) : 0,
+    asFire: share,
+    note: `ignites as though it dealt ${share}% of the overkill as fire, ${rate}: an ignite: does not stack with the ignite from your hit, the stronger one counts`,
+  };
+}
 // Herald of Ash: a burn of part of the overkill, an ignite, so it never stacks with the hit's own ignite (the stronger counts).
-export function heraldBurn(sk: ActiveEntry, level: number, rules: GemRule[]): Burn | null {
+export function heraldBurn(sk: ActiveEntry, level: number, rules: GemRule[], ignitePct?: number | null): Burn | null {
   const stats = sk.sets.flatMap((s) => s.stats);
   const st = stats.find((x) => classifyStat(rules, x.stat)?.effect === 'dotBase' && /overkill/.test(x.stat));
-  if (!st) return null;
+  if (!st) return asFireBurn(sk, level, ignitePct); // ASH10: the 1.0 stat
   const th = stats.find((x) => /overkill_threshold/.test(x.stat));
   const note = 'an ignite: does not stack with the ignite from your hit, the stronger one counts';
   return {

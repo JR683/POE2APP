@@ -119,6 +119,19 @@ function convertPhys(r: Ranges, to: HitType, pct: number): void {
   r[to] = { min: add.min + p.min * k, max: add.max + p.max * k };
   r.physical = { min: p.min * (1 - k), max: p.max * (1 - k) };
 }
+// ASH10: a weapon hit times a multiplier, with the physical converted as the stats say.
+function weaponRanges(stats: ActiveEntry['sets'][number]['stats'], mult: number, level: number, weapon: Ranges): Ranges {
+  const r: Ranges = {};
+  for (const t of HIT_TYPES) {
+    const w = weapon[t];
+    if (w) r[t] = { min: w.min * mult, max: w.max * mult };
+  }
+  for (const st of stats) {
+    const m = TO.exec(st.stat);
+    if (m) convertPhys(r, m[1] as HitType, valueAt(st.values, level));
+  }
+  return r;
+}
 // A herald that hits with your weapon: the weapon hit times its set's multiplier.
 function heraldInto(u: ProviderUse, sk: ActiveEntry, level: number, ctx: Ctx): void {
   const set = sk.sets.find((s) => s.levels?.baseMultiplier !== undefined && s.flags.includes('attack'));
@@ -142,11 +155,19 @@ function heraldInto(u: ProviderUse, sk: ActiveEntry, level: number, ctx: Ctx): v
 // A skill the gem grants (Combust): its own damage once for each corpse.
 function partInto(u: ProviderUse, p: ActiveEntry, level: number, ctx: Ctx): void {
   const r = statRanges(p, level);
+  // ASH10: from 1.0 Combust has no flat damage but a damage multiplier: it hits with your weapon, its physical converted as its stats say.
+  const mult = p.sets[0]?.levels?.baseMultiplier ?? p.levels.baseMultiplier;
+  const weaponPart = Object.keys(r).length === 0 && mult !== undefined;
+  if (weaponPart && !ctx.weapon) {
+    u.later.push(`${p.name} is not worked out yet (it needs your weapon's damage)`);
+    return;
+  }
+  if (weaponPart && mult !== undefined && ctx.weapon) Object.assign(r, weaponRanges(p.sets[0]?.stats ?? [], valueAt(mult, level), level, ctx.weapon));
   if (Object.keys(r).length === 0) return;
   const mp = ruled(p, level, ctx.rules, 'morePerPower')[0];
   const power = ctx.corpsePower;
   const k = mp && power !== undefined ? effectMath('morePerPower', mp.v, power) : 1;
-  const hit = scaled(r, ctx.pool(p.types, false));
+  const hit = scaled(r, ctx.pool(p.types, weaponPart)); // ASH10: a weapon part takes attack lines
   const note = mp && power === undefined ? `${mp.v}% more for each point of corpse power is not counted until the power is set` : '';
   u.events.push({ source: u.source, label: p.name, per: 'corpse', min: hit.min * k, max: hit.max * k, types: typesOf(r), pobCounts: counts(mp?.r), note });
 }
