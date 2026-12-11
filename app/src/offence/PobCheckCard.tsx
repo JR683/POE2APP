@@ -1,8 +1,17 @@
 // O8a: the check against Path of Building, drawn at the bottom of the main skill card. Everything comes from pobCheck.ts. Named PobCheckCard so Windows, which ignores case, never mixes it up with pobCheck.ts.
+import { useEffect } from 'react';
 import { CONF_LABEL } from '../defenceUi';
+import { addMatch, loadChecks, saveChecks } from './gemLedger';
 import type { PobCheck } from './pobCheck';
 
 export default function PobCheckPart({ v }: { v: PobCheck | null }) {
+  const s = v?.save ?? null;
+  const key = s ? `${s.patch}|${s.ids.join(',')}` : '';
+  useEffect(() => {
+    if (!s) return;
+    const day = new Date().toISOString().slice(0, 10);
+    saveChecks(addMatch(loadChecks(), s.ids, s.prints, s.how, day, s.patch).entries);
+  }, [key]);
   if (!v) return null;
   const conf = v.match ? 'community-tested' : 'unverified';
   return (
@@ -55,6 +64,11 @@ export default function PobCheckPart({ v }: { v: PobCheck | null }) {
             ))}
           </ul>
         </>
+      ) : null}
+      {s ? (
+        <p className="dx-note o8-saved">
+          Saved on this device: {s.ids.length} gems. Export them from Gem checks under Where the damage comes from.
+        </p>
       ) : null}
       <p className="dx-note">{v.note}</p>
     </div>

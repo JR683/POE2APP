@@ -3,6 +3,7 @@
 // against Path of Building's own enemy. A match is only claimed when every line of the build was counted.
 import { againstEnemy, cursesFor } from './curses';
 import { buildEnemy, choiceFrom } from './enemy';
+import { ledgerIds } from './gemChecks';
 import type { Enemy } from './enemy';
 import type { GemSet } from './gemLoader';
 import type { Offence } from './skills';
@@ -18,6 +19,12 @@ export interface CheckRow {
   diff: string;
   fx: Fx;
 }
+export interface CheckSave {
+  ids: string[];
+  prints: Record<string, string>;
+  patch: string;
+  how: string;
+}
 export interface PobCheck {
   state: CheckState;
   label: string;
@@ -28,6 +35,7 @@ export interface PobCheck {
   missing: string[];
   note: string;
   match: boolean;
+  save: CheckSave | null;
 }
 // The player level, the monster tables and the armour rule's K, from the Offence tab.
 export interface CheckCtx {
@@ -128,9 +136,16 @@ export function pobCheck(i: CheckIn): PobCheck {
     missing,
     note,
     match: state === 'match',
+    save: state === 'match' ? saveOf(i, tol) : null,
   };
 }
 
+// O8b: what a match saves on this device: the gems it covered, by fingerprint, and the data patch.
+function saveOf(i: CheckIn, tol: number): CheckSave {
+  const g = i.set.gems;
+  const how = `matched Path of Building within ${fmt(tol)}% (${i.name})`;
+  return { ids: ledgerIds(i.o, i.set, i.name), prints: g?.prints ?? {}, patch: g?.dataPatch ?? 'unknown', how };
+}
 function stateOf(same: boolean, zero: boolean, missing: boolean, within: boolean): CheckState {
   if (!same) return 'cannot';
   if (zero) return 'zero';
