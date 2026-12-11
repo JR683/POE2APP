@@ -28,7 +28,7 @@ export function NoticeBody({ index }: { index: GameIndex | null }) {
   return (
     <div className={`game-data-notice game-${g ? 'guard' : status}`} role={g || status === 'older' ? 'status' : undefined}>
       <p>
-        {g ? 'Item data kept at the last good copy: ' : 'Item data: '}patch {index.dataPatch}, {count.toLocaleString('en-US')} item bases{unique > 0 ? ` (${unique} only on uniques)` : ''}.
+        {g ? 'Item bases kept at the last good copy: ' : 'Item bases: '}patch {index.dataPatch} (the stamp of the item data source; the gem data comes from Path of Building and can be newer), {count.toLocaleString('en-US')} item bases{unique > 0 ? ` (${unique} only on uniques)` : ''}.
         {g ? ` The newest export${g.patch ? ` (patch ${g.patch})` : ''} looked incomplete or older (${g.bases.toLocaleString('en-US')} item bases${fewer > 0 ? `, ${fewer}% fewer` : ''}), so it was not used. Checked again every hour.` : ''}
         {status === 'older' ? ` The game is on patch ${index.currentPatch}, but the item data source has not published it yet, so new item bases are missing. The Item Analyzer will say "Base not found in the item data" for them. Checked again every hour.` : ''}
         {!g && status === 'current' ? ' Up to date with the current patch.' : ''}

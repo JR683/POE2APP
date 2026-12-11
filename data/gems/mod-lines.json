@@ -27,6 +27,12 @@
     { "id": "more-all", "line": "#% more Damage", "kind": "more" },
     { "id": "more-spell", "line": "#% more Spell Damage", "kind": "more", "use": "spell" },
     { "id": "more-attack", "line": "#% more Attack Damage", "kind": "more", "use": "attack" },
+    { "id": "more-physical", "line": "#% more Physical Damage", "kind": "more", "types": "physical" },
+    { "id": "more-fire", "line": "#% more Fire Damage", "kind": "more", "types": "fire" },
+    { "id": "more-cold", "line": "#% more Cold Damage", "kind": "more", "types": "cold" },
+    { "id": "more-lightning", "line": "#% more Lightning Damage", "kind": "more", "types": "lightning" },
+    { "id": "more-chaos", "line": "#% more Chaos Damage", "kind": "more", "types": "chaos" },
+    { "id": "more-elemental", "line": "#% more Elemental Damage", "kind": "more", "types": "fire,cold,lightning" },
     { "id": "speed-cast", "line": "#% increased Cast Speed", "kind": "speed", "use": "spell" },
     { "id": "speed-attack", "line": "#% increased Attack Speed", "kind": "speed", "use": "attack", "local": true },
     { "id": "speed-both", "line": "#% increased Attack and Cast Speed", "kind": "speed" },
@@ -66,6 +72,14 @@
     { "id": "added-attack-cold", "line": "Adds # to # Cold Damage to Attacks", "kind": "added", "types": "cold", "use": "attack" },
     { "id": "added-attack-lightning", "line": "Adds # to # Lightning Damage to Attacks", "kind": "added", "types": "lightning", "use": "attack" },
     { "id": "added-attack-chaos", "line": "Adds # to # Chaos Damage to Attacks", "kind": "added", "types": "chaos", "use": "attack" },
-    { "id": "inc-ancestral", "line": "Ancestrally Boosted Attacks deal #% increased Damage", "kind": "inc", "use": "attack", "cond": "Ancestrally Boosted" }
+    { "id": "inc-ancestral", "line": "Ancestrally Boosted Attacks deal #% increased Damage", "kind": "inc", "use": "attack", "cond": "Ancestrally Boosted" },
+    { "id": "curse-effect", "line": "#% increased Effect of Curses", "kind": "later", "why": "curse effect" },
+    { "id": "decay-amount", "line": "#% increased amount of Decay Inflicted", "kind": "later", "why": "Decay" },
+    { "id": "spell-projectiles", "line": "#% chance for Spell Skills to fire 2 additional Projectiles", "kind": "later", "why": "extra projectiles" },
+    { "id": "infusions-max", "line": "+# to maximum number of Elemental Infusions", "kind": "later", "why": "Elemental Infusions" },
+    { "id": "exposure-effect", "line": "#% increased Exposure Effect", "kind": "later", "why": "Exposure effect" },
+    { "id": "withered-magnitude", "line": "#% increased Withered Magnitude", "kind": "later", "why": "Withered magnitude" },
+    { "id": "power-charge-extra", "line": "#% chance when you gain a Power Charge to gain an additional Power Charge", "kind": "later", "why": "Power Charges" },
+    { "id": "puppet-master", "line": "#% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill", "kind": "later", "why": "Puppet Master" }
   ]
 }

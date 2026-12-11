@@ -75,7 +75,7 @@ export default function SyncBar() {
   } else if (!age || age.minutes === null) {
     dot = 'old';
     title = 'No usable prices yet';
-    sub = 'Press the button to get prices from GitHub.';
+    sub = onLiveSite ? 'The live site gets prices once an hour. Reload the page for newer ones.' : 'Press the button to get prices from GitHub.'; // STAMP10
   } else if (age.stale) {
     look = 'stale';
     dot = 'old';

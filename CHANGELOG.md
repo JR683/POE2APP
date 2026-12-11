@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Fixed
+- Three small 1.0 audit items (AUDIT10, version stays 0.21.56): the line table knows the 1.0 caster weapon lines (more Physical, Fire, Cold, Lightning, Chaos and Elemental Damage, and the new suffixes on wands, staves and sceptres: Effect of Curses, amount of Decay Inflicted, spell projectiles, Elemental Infusions, Exposure Effect, Withered Magnitude, Power Charges, Puppet Master); the four stat ids no 1.0 support uses any more stay only for 0.5 gem data (patchTo 1.0.0), so check-gems passes and 0.5 Herald of Ash still works; Market Intel on the live site no longer says "Press the button" where there is no button, and the data notice says its patch is the item data source's stamp, not the gem data's
+
 ## [0.21.56] - 2026-12-11
 
 ### Fixed

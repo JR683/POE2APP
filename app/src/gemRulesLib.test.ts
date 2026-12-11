@@ -16,7 +16,7 @@ describe('gem-rules.json (O6b)', () => {
   it('the shipped registry passes its own check', () => {
     expect(checkGemRules(REAL)).toEqual([]);
     expect(REAL.rules.length).toBeGreaterThan(15);
-    expect(REAL.rules.every((r) => r.confidence === 'unverified' && r.patchFrom === '0.1.0' && !r.patchTo)).toBe(true);
+    expect(REAL.rules.every((r) => r.confidence === 'unverified' && r.patchFrom === '0.1.0' && (!r.patchTo || r.patchTo === '1.0.0'))).toBe(true); // RULES10: the 0.5-only rules end at 1.0.0
   });
   it('the ledger starts empty and parses', () => {
     expect(parseVerified(JSON.parse(verifiedRaw))).toEqual([]);

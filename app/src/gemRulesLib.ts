@@ -129,7 +129,9 @@ export function coverage(gems: GemsLike, rules: GemRule[]): Coverage {
 // Rule stat ids that no support uses any more (renamed or removed by a game patch).
 export function vanishedStats(gems: GemsLike, rules: GemRule[], skillStats: string[] = []): string[] {
   const seen = new Set([...skillStats, ...gems.supports.flatMap((s) => [...s.stats.map((x) => x.stat), ...s.flags])]);
-  return [...new Set(rules.flatMap((r) => r.stats))].filter((s) => !seen.has(s)).sort();
+  // RULES10: a stat kept only in rules that end at a later patch (patchTo) is for older gem data, not vanished. The 1.0 gem data is still stamped 0.5.5.10.
+  const kept = (s: string): boolean => rules.filter((r) => r.stats.includes(s)).every((r) => !!r.patchTo);
+  return [...new Set(rules.flatMap((r) => r.stats))].filter((s) => !seen.has(s) && !kept(s)).sort();
 }
 // The gem check ledger: checked (fingerprint still matches), changed (the gem changed since it was checked) or gone.
 export type LedgerState = 'checked' | 'changed' | 'gone';
