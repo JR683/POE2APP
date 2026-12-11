@@ -91,3 +91,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.46 | 2026-12-11 | Passive tree: reads GGG's 1.0.0 passive tree export. 1.0 removed the global l... | npm run build | PASS: build ok, js 534 kB, 1 new test file passes | Harness |
 | 0.21.47 | 2026-12-11 | Build Planner: a build made for another tree version than the app's tree data... | npm run build | PASS: build ok, js 535 kB, 1 new test file passes | Harness |
 | 0.21.48 | 2026-12-11 | Passive tree and gear feed damage on the Offence tab, version 0.21.48 (approv... | npm run build | PASS: build ok, js 548 kB, 3 new test files pass | Harness |
+| 0.21.49 | 2026-12-11 | Import keeps every active gem of a socket group, version 0.21.49: before, onl... | npm run build | PASS: build ok, js 550 kB, 1 new test file passes | Harness |

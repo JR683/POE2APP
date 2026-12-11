@@ -2,10 +2,12 @@
 // offence numbers Path of Building worked out for its main skill. Text and numbers only, never the code. Nothing is shown yet.
 import { activeWeaponSet } from '../defence/mods';
 
+export interface ExtraGem { name: string; level: number; gemId: string | null } // IMPORTFIX1: an active gem after the first one in a socket group, like the curse in Blasphemy
 export interface OffenceSkill {
   name: string; level: number; supports: string[]; enabled: boolean; set1: boolean; set2: boolean; slot: string | null; source: string | null;
   gemId?: string | null; supportIds?: string[]; sourceRarity?: string | null; // P09a: gem item ids (for the .build file); supportIds line up with supports
   supportLevels?: number[]; // O6c: support gem levels, lined up with supports; empty when imported before O6c (read as level 1)
+  extras?: ExtraGem[]; // IMPORTFIX1: the other switched on active gems of the group; missing when there are none or when imported before 0.21.49
 }
 export interface OffenceWeapon { slot: string; name: string; base: string; rarity: string; quality: number; lines: string[] }
 export interface Offence {
@@ -21,6 +23,7 @@ export const OFFENCE_STATS = [
 const MAX_GROUPS = 40;
 const MAX_SUPPORTS = 12;
 const MAX_LINES = 40;
+const MAX_EXTRAS = 8;
 
 const unescapeXml = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
 const attr = (s: string, name: string): string | undefined => {
@@ -45,13 +48,17 @@ function findGroups(xml: string): OffenceSkill[] {
   const out: OffenceSkill[] = [];
   for (const g of text.matchAll(/<Skill\b([^>]*)>([\s\S]*?)<\/Skill>/g)) {
     const gems = [...g[2].matchAll(/<Gem\b([^>]*)>/g)].map((m) => m[1]);
-    const active = gems.find((x) => !isSupport(x) && attr(x, 'nameSpec'));
+    const actives = gems.filter((x) => !isSupport(x) && attr(x, 'nameSpec'));
+    const active = actives[0];
+    const extras = actives.slice(1).filter((x) => attr(x, 'enabled') !== 'false').slice(0, MAX_EXTRAS)
+      .map((x) => ({ name: (attr(x, 'nameSpec') ?? '').slice(0, 60), level: Number(attr(x, 'level')) || 0, gemId: (attr(x, 'gemId') ?? '').slice(0, 120) || null }));
     const sup = gems.filter((x) => isSupport(x) && attr(x, 'enabled') !== 'false').map((x) => ({ n: (attr(x, 'nameSpec') ?? '').slice(0, 60), id: (attr(x, 'gemId') ?? '').slice(0, 120), lv: Number(attr(x, 'level')) || 1 })).filter((s) => s.n).slice(0, MAX_SUPPORTS);
     out.push({
       name: (active ? attr(active, 'nameSpec') : '')!.slice(0, 60), level: Number(active ? attr(active, 'level') : 0) || 0,
       supports: sup.map((s) => s.n), supportIds: sup.map((s) => s.id), supportLevels: sup.map((s) => s.lv), gemId: active ? (attr(active, 'gemId') ?? '').slice(0, 120) || null : null,
       enabled: attr(g[1], 'enabled') !== 'false', set1: attr(g[1], 'set1') !== 'false', set2: attr(g[1], 'set2') !== 'false',
       slot: (attr(g[1], 'slot') ?? '').slice(0, 40) || null, source: (attr(g[1], 'source') ?? '').slice(0, 80) || null, sourceRarity: rarityOf(xml, attr(g[1], 'source') ?? ''),
+      ...(extras.length ? { extras } : {}),
     });
     if (out.length >= MAX_GROUPS) break;
   }
@@ -106,6 +113,18 @@ export function cleanOffence(raw: unknown): Offence | undefined {
   return { ...o, offhand: cleanBase({ groups: [], weapon: (raw as Partial<Offence>).offhand })?.weapon ?? null };
 }
 
+// IMPORTFIX1: the extra gems of a saved group, cleaned. Nothing or nothing usable gives no field, so older saved builds load as they were.
+function cleanExtras(raw: unknown): { extras?: ExtraGem[] } {
+  if (!Array.isArray(raw)) return {};
+  const list: ExtraGem[] = [];
+  for (const e of raw.slice(0, MAX_EXTRAS)) {
+    const x = e as Partial<ExtraGem> | null;
+    if (!x || typeof x !== 'object' || typeof x.name !== 'string' || !x.name) continue;
+    list.push({ name: x.name.slice(0, 60), level: Number.isFinite(x.level) ? Number(x.level) : 0, gemId: typeof x.gemId === 'string' && x.gemId ? x.gemId.slice(0, 120) : null });
+  }
+  return list.length ? { extras: list } : {};
+}
+
 function cleanBase(raw: unknown): Omit<Offence, 'offhand'> | undefined {
   const o = raw as Partial<Offence> | null;
   if (!o || typeof o !== 'object' || !Array.isArray(o.groups)) return undefined;
@@ -122,6 +141,7 @@ function cleanBase(raw: unknown): Omit<Offence, 'offhand'> | undefined {
       supportIds: Array.isArray(g.supportIds) ? g.supportIds.filter((s) => typeof s === 'string').slice(0, MAX_SUPPORTS).map((s) => text(s, 120)) : [], gemId: opt(g.gemId, 120), sourceRarity: opt(g.sourceRarity, 12),
       supportLevels: Array.isArray(g.supportLevels) ? g.supportLevels.slice(0, MAX_SUPPORTS).map((n) => (Number.isFinite(n) && Number(n) > 0 ? Number(n) : 1)) : [],
       enabled: g.enabled !== false, set1: g.set1 !== false, set2: g.set2 !== false, slot: opt(g.slot, 40), source: opt(g.source, 80),
+      ...cleanExtras(g.extras),
     })),
     weapon: w && typeof w === 'object' && Array.isArray(w.lines)
       ? { slot: text(w.slot, 20), name: text(w.name, 60), base: text(w.base, 60), rarity: text(w.rarity, 12), quality: Number.isFinite(w.quality) ? Number(w.quality) : 0, lines: w.lines.filter((l) => typeof l === 'string').slice(0, MAX_LINES).map((l) => text(l, 140)) }

@@ -9,7 +9,7 @@ import { weaponBaseOf } from './bases';
 import type { GemSet } from './gemLoader';
 import { skillHit } from './skillMaths';
 import { valueAt } from './supportMaths';
-import type { Offence } from './skills';
+import type { Offence, OffenceSkill } from './skills';
 import { fmt } from './view';
 import { WEAPON_DMG, weaponStats } from './weapon';
 
@@ -18,9 +18,19 @@ export type SupMark = 'counted' | 'partly' | 'not' | 'nodmg' | 'nodata';
 export const MARK_TEXT: Record<SupMark, string> = { counted: 'counted on the Offence tab', partly: 'partly counted', not: 'not in the damage number yet', nodmg: 'no damage effect', nodata: 'no data for this support' };
 export interface SupLine { name: string; text: string; mark: SupMark }
 export interface StatRow { label: string; value: string; sub: string }
-export interface PlanSkillView { stats: { summary: string; rows: StatRow[]; basis: string } | null; why: string; supports: SupLine[] }
+export interface PlanSkillView { stats: { summary: string; rows: StatRow[]; basis: string } | null; why: string; supports: SupLine[]; group?: string }
 
 const DASH = String.fromCharCode(8211);
+
+// IMPORTFIX1: the active gems that share one socket group with this skill (Blasphemy and its curse) say so. Empty for a skill alone in its group.
+const hasExtra = (g: OffenceSkill, s: PlanSkill): boolean => !!g.extras?.some((e) => e.gemId === s.id);
+function groupNote(s: PlanSkill, o: Offence | undefined): string {
+  const g = o?.groups.find((x) => x.gemId === s.id || hasExtra(x, s));
+  const names = g ? [g.name, ...(g.extras ?? []).map((e) => e.name)] : [];
+  const others = names.filter((n) => n !== s.name);
+  if (!g || !others.length || !names.includes(s.name)) return '';
+  return `Same socket group as ${others.join(', ')}.${g.name === s.name ? '' : " It shares the group's supports."}`;
+}
 const num = (n: number): string => String(Number(Math.abs(n).toFixed(2)));
 const signed = (v: number): string => (v < 0 ? '-' : '+') + num(v);
 // Wording table: {s} signed value, {m} N% more or less, {v} bare value. A stat not in it keeps the game's id.
@@ -66,7 +76,7 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
   const ws = w && base && game?.pack && game.index?.counts.weapons ? weaponStats(w, base, game.pack) : null;
   const cls = w && game ? game.bases.find((b) => b.name === w.base)?.itemClass ?? null : null;
   for (const s of skills) {
-    const g = o?.groups.find((x) => x.gemId === s.id) ?? o?.groups.find((x) => x.name === s.name);
+    const g = o?.groups.find((x) => x.gemId === s.id) ?? o?.groups.find((x) => x.name === s.name) ?? o?.groups.find((x) => hasExtra(x, s));
     const supports = s.supports.map((x) => supportLine(x.name, (g ? g.supportLevels?.[g.supports.indexOf(x.name)] : undefined) ?? 1, game?.gems ?? null));
     const entry = game?.skills?.skills.find((x) => x.name === s.name);
     let why = '';
@@ -91,6 +101,11 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     ];
     const basis = `Worked out here from ${w.name} and the skill's damage at gem level ${s.level} (${fmt(h.mult * 100)}% of weapon damage). Not yet counted: supports, passive tree, enemy. Unverified.`;
     out.set(s.id, { stats: { summary: `Hit ${fmt(sum('min'))}${DASH}${fmt(sum('max'))}, DPS ${fmt(h.dps, 1)}`, rows, basis }, why: '', supports });
+  }
+  for (const s of skills) {
+    const v = out.get(s.id);
+    const group = groupNote(s, o);
+    if (v && group) out.set(s.id, { ...v, group });
   }
   return out;
 }

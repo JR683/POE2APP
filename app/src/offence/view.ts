@@ -114,6 +114,9 @@ export function buildOffenceView(c: { offence?: Offence } | null, bases: ItemBas
   const o = c?.offence;
   return {
     main: mainView(o), weapon: weaponView(o, bases, index, pack, patch), notWorkedOut: NOT_WORKED_OUT_LIST,
-    skills: (o?.groups ?? []).map((g, i) => ({ name: g.name, level: g.level, supports: g.supports, main: i === o!.main - 1, enabled: g.enabled })).filter((r) => r.name),
+    skills: (o?.groups ?? []).flatMap((g, i) => [
+      { name: g.name, level: g.level, supports: g.supports, main: i === o!.main - 1, enabled: g.enabled },
+      ...(g.extras ?? []).map((e) => ({ name: e.name, level: e.level, supports: g.supports, main: false, enabled: g.enabled })),
+    ]).filter((r) => r.name),
   };
 }

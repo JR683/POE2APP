@@ -69,6 +69,7 @@ export function SkillRow({ s, v, index, note, open = false }: { s: PlanSkill; v:
         </div>
         {s.supports.length ? <div className="bp-chain">{s.supports.map((x) => <span className="bp-s" key={x.id} title={x.name}><GemPic name={x.name} index={index} support /></span>)}</div> : null}
         <small className="plan-sup">{s.supports.map((x) => x.name).join(', ') || 'no supports'}</small>
+        {v?.group ? <small className="plan-sup">{v.group}</small> : null}
         {shown && v ? <Detail v={v} /> : null}
         {note}
       </div>

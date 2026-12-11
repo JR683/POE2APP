@@ -84,7 +84,12 @@ export function planFromCharacter(c: Character | null, tree: TreeData | null): P
     }
     else if (g.gemId && !skills.some((s) => s.id === g.gemId)) {
       const ids = g.supportIds ?? [];
-      skills.push({ id: g.gemId, name: g.name, level: g.level, note: '', supports: g.supports.map((name, i) => ({ id: ids[i] ?? '', name })).filter((s) => s.id) });
+      const sup = g.supports.map((name, i) => ({ id: ids[i] ?? '', name })).filter((s) => s.id);
+      skills.push({ id: g.gemId, name: g.name, level: g.level, note: '', supports: sup });
+      // IMPORTFIX1: the other active gems of the group (a curse in Blasphemy) are skills of their own, with the same supports.
+      for (const x of g.extras ?? []) {
+        if (x.gemId && !skills.some((s) => s.id === x.gemId)) skills.push({ id: x.gemId, name: x.name, level: x.level, note: '', supports: sup.map((s) => ({ ...s })) });
+      }
     }
   }
   const warnings: string[] = [];

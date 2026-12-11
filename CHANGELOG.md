@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.49] - 2026-12-11
+
+### Added
+- Import keeps every active gem of a socket group, version 0.21.49: before, only the first active gem of each group was kept, so the curse that sits with Blasphemy was dropped. Now both come in: the Build Planner skills list and the skills table on the Offence tab show Blasphemy and its curse (Elemental Weakness and the like) as their own rows with the group supports, a short line on both rows says they share a socket group, and the curse says its damage is not worked out yet (curse damage rules come later). Builds saved before this still load as they were; import the character again to get the curse, then use Start again from my character on the Build Planner. Fixes: offence/skills.ts keeps the other switched on active gems of a group (up to 8, saved on the character), buildFileLib.ts adds them to the plan, view.ts and planSkillsView.ts list them. New: app/src/importGroups.test.ts. Edits: app/src/offence/skills.ts, app/src/buildFileLib.ts, app/src/offence/view.ts, app/src/offence/planSkillsView.ts, app/src/PlanSkills.tsx, CHANGELOG.md, AGENTS.md; release.mjs bumps package.json, package-lock.json and BUILD-LOG.md.
+
 ## [0.21.48] - 2026-12-11
 
 ### Added
