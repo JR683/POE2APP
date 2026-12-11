@@ -7,6 +7,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Added
+- Critical hits on weapon attacks (HIT3, version stays 0.21.54): a Critical hits row on the damage card (chance from the weapon times the increased crit chance lines, the crit bonus from the rules for the patch, new rule crit.base_bonus 100 in both packs), the hit and damage a second count them; the check against Path of Building gets Critical hit chance, Critical bonus damage and Hit chance rows and divides its DPS by its hit chance; the Build Planner counts the weapon's class and the tree and gear attack speed lines
+
+### Added
 - Passive tree and gear on weapon attacks (HIT2, version stays 0.21.54): a Passive tree and gear row on the damage card; the hit, damage a second, attack speed and the Where the damage comes from sentence count those lines; lines that depend on the weapon (increased Attack Speed with One Handed Weapons) count when your weapon fits and drop out when it does not, so Leap Slam reads 0.88 a second like Path of Building
 
 ### Added

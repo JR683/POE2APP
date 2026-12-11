@@ -19,6 +19,7 @@ import type { MechanicsPack } from '../defence/types';
 import { DEFAULT_PACK } from './useModel';
 import PobCheckPart from './PobCheckCard';
 import { attackMissing, pobCheck } from './pobCheck';
+import { critBonusOf } from './crit';
 import type { PobCheck } from './pobCheck';
 import type { WeaponStats } from './weapon';
 
@@ -298,15 +299,15 @@ export default function OtherPanel(p: PanelProps) {
   const a = attackView(
     damageUse(p.offence, p.set).use,
     b,
-    { skills: p.skills, ws: p.ws, cls: p.cls },
+    { skills: p.skills, ws: p.ws, cls: p.cls, critBonus: critBonusOf(p.pack ?? null) },
     scenario,
   );
   const o = otherView(b, !!a);
   const use = damageUse(p.offence, p.set).use;
   // HIT1: only the supports not worked out yet keep a match from being claimed.
-  const missing = attackMissing(a ? a.open : []);
+  const missing = attackMissing(a ? a.open : [], !!a?.crit);
   const ctx = { level: p.level, tables: p.tables, armourK: armourKOf(p.pack ?? null), picker: true };
-  const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, missing, ...ctx }) : null;
+  const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, crit: a.crit, missing, ...ctx }) : null;
   return (
     <>
       {a ? (

@@ -32,7 +32,7 @@ describe('DX4d: the damage card and the Your other skills card', () => {
       'Average hit before your other skills',
     ])
       expect(h).toContain(t);
-    for (const t of ['1,250.0', '156.2', 'Against this boss', '1,159.1', 'Show the maths'])
+    for (const t of ['1,381.0', '172.6', 'Against this boss', '1,280.5', 'Critical hits', 'Show the maths'])
       expect(h).toContain(t);
     for (const t of [
       'Your other skills',

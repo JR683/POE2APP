@@ -23,8 +23,10 @@ import type { ProviderUse } from './providers';
 import { supportRows } from './atkSupports';
 import { addedAttackMs } from './skillMaths';
 import { atkPick, timeText, treeRow } from './treeGear';
+import { critOf, critRow, critText } from './crit';
+import type { Crit } from './crit';
 import type { MainUse, SkillHit } from './skillMaths';
-import { HIT_TYPES } from './supportMaths';
+import { HIT_TYPES, sumSupports } from './supportMaths';
 import type { Fx } from './supportsView';
 import { DEFAULT_PACK, evaluate } from './useModel';
 import type { UseResult } from './useModel';
@@ -66,11 +68,13 @@ export interface AttackView {
   notCounted: string;
   open: string[]; // HIT1: the supports not worked out yet, or not in the gem data
   maths: string[];
+  crit?: Crit | null; // HIT3
 }
 export interface AtkIn {
   skills: SkillData | null;
   ws: WeaponStats | null;
   cls: string | null;
+  critBonus?: number; // HIT3: from the rules for the patch; without it crits are not counted
 }
 interface Run {
   pu: ProviderUse[];
@@ -215,12 +219,14 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules };
   const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
   const h = pk.h;
+  const never = sumSupports(use.supports, skill.types, 'attack', b.set.rules).noCrit;
+  const cr = a.critBonus === undefined ? null : critOf(a.ws.critChance, pk.pool.critInc ?? 0, a.critBonus, pk.pool.critBonus ?? 0, never);
   const byType: Partial<Record<(typeof WEAPON_DMG)[number], number>> = {};
   for (const t of WEAPON_DMG) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
   const asm = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const run = (gainAs = {}): UseResult => {
     return evaluate(
-      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true }, pool: pk.pool, gainAs },
+      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true }, pool: pk.pool, gainAs, crit: cr?.effect },
       asm,
       b.set.rules,
     );
@@ -286,10 +292,12 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   // HIT1: one row for each support gem (atkSupports.ts).
   if (sups.length)
     rows.push(...sup.rows);
-  rows.push(treeRow(pk, ctx, skill.types, base.hitByType, base.perHit)); // HIT2
+  rows.push(treeRow(pk, ctx, skill.types, base.hitByType, base.perHit / (cr?.effect ?? 1))); // HIT2
+  if (cr) rows.push(critRow(cr, base.perHit));
   const key = scenario;
   const was = names.length ? `was ${n1(base.perSecond[key])} without ${list(names)}` : '';
   const hitSub =
+    (cr && !cr.never ? `with ${fmt(cr.chance, 2)}% crits${DOT}` : '') +
     typed(cur.r.hitByType) + (names.length ? ` · was ${n1(base.perHit)} without ${list(names)}` : '');
   const held = h.rate < h.freeRate;
   const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack` : ''}, skill ${sign(h.speedMult)}%${pk.mod !== 1 ? `, supports, tree and gear ${sign(Number(((pk.mod - 1) * 100).toFixed(2)))}%` : ''}`;
@@ -316,7 +324,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const lost = vs && vs.skipped.length ? `${list(vs.skipped)} (do not work on this ${word})` : '';
   const unread = b.pool.lines.filter((l) => l.status === 'unknown').length; // HIT2
   const tree = unread ? `${unread} tree and gear lines not read yet (see Where the damage comes from)` : '';
-  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, tree, 'critical hits', lost]
+  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, tree, cr ? '' : 'critical hits', lost]
     .filter(Boolean)
     .join(DOT);
   const gains = Object.entries(cur.gain)
@@ -326,8 +334,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     `hit: ${n1(base.perHit)}${gains.length ? ` + ${gains.join(' + ')}` : ''} = ${n1(cur.r.perHit)}`,
   ];
   if (vs) maths.push(`against this ${word}: ${typed(vs.byType)} = ${n1(vs.perHit)}`);
-  if (vs)
-    maths.push(
+  if (cr) maths.push(critText(cr));
+  if (vs) maths.push(
       `${n1(vs.perHit)} \u00d7 ${fmt(one.r.hitsPerUse.one)} \u00d7 ${fmt(one.r.usesPerSecond, 3)} = ${n1(vs.perSecond.one)} a second`,
     );
   if (addedMs > 0 || pk.mod !== 1) {
@@ -359,5 +367,6 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     notCounted,
     open: sup.open,
     maths,
+    crit: cr,
   };
 }

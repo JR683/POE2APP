@@ -9,6 +9,7 @@ import type { GemSet } from './gemLoader';
 import type { Offence } from './skills';
 import type { Fx } from './supportsView';
 import type { UseResult } from './useModel';
+import type { Crit } from './crit';
 import { fmt } from './view';
 
 export type CheckState = 'match' | 'differ' | 'cannot' | 'zero' | 'picked';
@@ -49,6 +50,7 @@ export interface CheckIn extends CheckCtx {
   set: GemSet;
   name: string;
   r: UseResult;
+  crit?: Crit | null; // HIT3
   missing: string[];
 }
 
@@ -58,9 +60,9 @@ const IMPORT_AGAIN =
 const DOT = ' \u00b7 ';
 
 // The missing lines of a weapon attack: its supports and critical hits (the tree and gear lines are counted since HIT2).
-export function attackMissing(supports: string[]): string[] {
+export function attackMissing(supports: string[], crits = false): string[] {
   const out = supports.length ? [`supports on weapon attacks (${supports.join(', ')})`] : [];
-  return [...out, 'critical hits'];
+  return crits ? out : [...out, 'critical hits']; // HIT3: crits are counted when the rules for the patch give the bonus
 }
 // The missing lines of a spell, from its card's not-counted text. The check itself applies the enemy.
 export function spellMissing(notCounted: string): string[] {
@@ -87,7 +89,8 @@ export function pobCheck(i: CheckIn): PobCheck {
   const picked = i.o.pobMain !== undefined;
   const pobName = i.o.groups[(i.o.pobMain ?? i.o.main) - 1]?.name ?? '';
   const st = i.o.stats;
-  const pob = [st.AverageHit ?? 0, st.Speed ?? 0, st.TotalDPS ?? 0];
+  const hc = st.HitChance ?? 100; // HIT3: Path of Building's DPS counts misses; divided by its hit chance, hits that land are compared
+  const pob = [st.AverageHit ?? 0, st.Speed ?? 0, hc > 0 ? (st.TotalDPS ?? 0) / (hc / 100) : 0];
   const e = pobEnemy(i);
   const vs = e ? againstEnemy(i.r, e, cursesFor(i.o, i.set).curses, i.armourK ?? 0) : null;
   const app = [vs ? vs.perHit : i.r.perHit, i.r.usesPerSecond, vs ? vs.perSecond.one : i.r.perSecond.one];
@@ -115,6 +118,7 @@ export function pobCheck(i: CheckIn): PobCheck {
     diff: same && pob[k] > 0 ? signed(diffs[k]) : '',
     fx: fxOf(k),
   }));
+  if (i.crit) rows.push(...critRows(i.crit, st, same));
   const where = e ? `against its own enemy (${e.label.toLowerCase()}, level ${e.level})` : 'before the enemy';
   const text = textOf(state, i.name, pobName, where, tol);
   const LABELS: Record<CheckState, string> = {
@@ -141,6 +145,19 @@ export function pobCheck(i: CheckIn): PobCheck {
     match: state === 'match',
     save: state === 'match' ? saveOf(i, tol) : null,
   };
+}
+
+// HIT3: the crit and hit chance rows (mockup HIT-B), Path of Building's CritChance, CritMultiplier and HitChance beside the app's.
+function critRows(c: Crit, st: Offence['stats'], same: boolean): CheckRow[] {
+  const pc = st.CritChance ?? 0;
+  const pb = ((st.CritMultiplier ?? 1) - 1) * 100;
+  const hc = st.HitChance ?? 100;
+  const fx = (eq: boolean): Fx => (!same ? { text: 'not the same skill', tone: 'nc' } : eq ? { text: 'same', tone: 'more' } : { text: 'differs', tone: 'less' });
+  return [
+    { label: 'Critical hit chance', app: `${fmt(c.chance, 2)}%`, pob: `${fmt(pc, 2)}%`, diff: '', fx: fx(Math.abs(c.chance - pc) < 0.05) },
+    { label: 'Critical bonus damage', app: `+${fmt(c.bonus)}%`, pob: `+${fmt(pb)}%`, diff: '', fx: fx(Math.abs(c.bonus - pb) < 0.5) },
+    { label: 'Hit chance', app: '100% (every hit lands)', pob: `${fmt(hc)}%`, diff: '', fx: hc < 100 ? { text: 'its DPS is divided by it', tone: 'none' } : fx(true) },
+  ];
 }
 
 // O8b: what a match saves on this device: the gems it covered, by fingerprint, and the data patch.

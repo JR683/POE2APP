@@ -4,7 +4,7 @@
 import { HIT_TYPES } from './offence/supportMaths';
 import type { HitType, SkillKind } from './offence/supportMaths';
 
-export type ModKind = 'inc' | 'more' | 'speed' | 'added' | 'later';
+export type ModKind = 'inc' | 'more' | 'speed' | 'added' | 'later' | 'crit' | 'critBonus'; // HIT3: crit = increased crit chance
 export type LineStatus = 'counted' | 'condition' | 'later' | 'other' | 'unknown';
 export interface ModTemplate { id: string; line: string; kind: ModKind; types?: string; use?: SkillKind; needs?: string; local?: boolean; why?: string; cond?: string }
 export interface CountWord { words: string; times: number }
@@ -13,7 +13,7 @@ export interface LineMod { id: string; kind: Exclude<ModKind, 'later'>; value: n
 export interface LineResult { line: string; status: LineStatus; mod?: LineMod; condition?: string; why?: string }
 
 export const MOD_LINES_FILE = 'gems/mod-lines.json';
-const KINDS: ModKind[] = ['inc', 'more', 'speed', 'added', 'later'];
+const KINDS: ModKind[] = ['inc', 'more', 'speed', 'added', 'later', 'crit', 'critBonus'];
 const NUM = '([0-9]+(?:\\.[0-9]+)?)';
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');

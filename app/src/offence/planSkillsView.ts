@@ -8,6 +8,8 @@ import type { SkillData } from '../skillDataLib';
 import { weaponBaseOf } from './bases';
 import type { GemSet } from './gemLoader';
 import { addedAttackMs, skillHit } from './skillMaths';
+import { pickPool } from './modPool';
+import { speedMod } from './treeGear';
 import { valueAt } from './supportMaths';
 import type { Offence, OffenceSkill } from './skills';
 import { fmt } from './view';
@@ -106,7 +108,8 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     else if (s.level < 1) why = 'No gem level in the plan.';
     if (why || !entry || !ws || !w) { out.set(s.id, { stats: null, why, supports }); continue; }
     const ownSk = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk : undefined;
-    const h = skillHit(entry, s.level, ws, {}, addedAttackMs(ownSk, entry.part, s.level));
+    const sp = pool && ownSk ? pickPool(pool.lines, ownSk.types, 'attack', []).speedInc : 0; // HIT3: the tree and gear speed lines
+    const h = skillHit(entry, s.level, ws, {}, addedAttackMs(ownSk, entry.part, s.level), speedMod(sp, 1));
     const gemTypes = pb && game?.gems ? findSkill(game.gems, s.id, s.name)?.sk.types ?? [] : [];
     const cries = pb && gemTypes.length ? criesOn(pb, gemTypes, h.rate) : null;
     const types = WEAPON_DMG.filter((t) => h.ranges[t]);
@@ -115,12 +118,12 @@ export function planSkillsView(skills: PlanSkill[], o: Offence | undefined, game
     const rows: StatRow[] = [
       ...types.map((t) => ({ label: `${t.charAt(0).toUpperCase()}${t.slice(1)} hit`, value: `${fmt(h.ranges[t]!.min)}${DASH}${fmt(h.ranges[t]!.max)}`, sub: '' })),
       { label: 'Average hit', value: fmt(h.avgHit, 1), sub: '' },
-      { label: 'Attack speed', value: `${fmt(h.freeRate, 2)} a second`, sub: `weapon ${fmt(ws.attackRate, 2)}, skill ${signed(h.speedMult)}%` },
+      { label: 'Attack speed', value: `${fmt(h.freeRate, 2)} a second`, sub: `weapon ${fmt(ws.attackRate, 2)}, skill ${signed(h.speedMult)}%${sp ? `, tree and gear ${signed(sp)}%` : ''}` },
       { label: 'Critical hit chance', value: `${fmt(ws.critChance, 2)}%`, sub: 'from the weapon' },
       ...(h.cooldown > 0 ? [{ label: 'Cooldown', value: `${num(h.cooldown)} s`, sub: held ? `at most ${fmt(h.rate, 3)} uses a second` : '' }] : []),
       { label: 'Damage a second (DPS)', value: fmt(h.dps, 1), sub: held ? 'held back by the cooldown' : '' },
     ];
-    const basis = `Worked out here from ${w.name} and the skill's damage at gem level ${s.level} (${fmt(h.mult * 100)}% of weapon damage). Not yet counted: supports, passive tree, enemy. Unverified.`;
+    const basis = `Worked out here from ${w.name} and the skill's damage at gem level ${s.level} (${fmt(h.mult * 100)}% of weapon damage). Not yet counted: supports, passive tree and gear damage (their attack speed is counted), enemy. Unverified.`;
     out.set(s.id, { stats: { summary: `Hit ${fmt(sum('min'))}${DASH}${fmt(sum('max'))}, DPS ${fmt(h.dps, 1)}`, rows, basis }, why: '', supports });
     const more = cries?.names.length ? out.get(s.id)?.stats : null;
     if (cries && more) {

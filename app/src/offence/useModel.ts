@@ -15,7 +15,7 @@ export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean } // HIT2: final = the rate already has the speed lines in it
-export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>> } // O7b: pool = tree and gear mods
+export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>>; crit?: number } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
@@ -61,11 +61,12 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const hitByType: Partial<Record<HitType, number>> = {};
   let baseHit = 0;
   let perHit = 0;
+  const ce = setup.crit && !sum.noCrit ? setup.crit : 1; // HIT3: 1 + crit chance x crit bonus
   for (const t of HIT_TYPES) {
     const b = (base[t] ?? 0) + gained(base, gainAs?.[t]);
     if (!b) continue;
     baseHit += b;
-    hitByType[t] = b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + (sum.inc[t] + (pool ? pool.inc[t] : 0)) / 100);
+    hitByType[t] = b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + (sum.inc[t] + (pool ? pool.inc[t] : 0)) / 100) * ce;
     perHit += hitByType[t] ?? 0;
   }
   const s = skill.sets.find((x) => x.label === set) ?? skill.sets[0];

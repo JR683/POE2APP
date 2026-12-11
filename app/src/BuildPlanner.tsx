@@ -110,7 +110,8 @@ export function PlannerBody({ character, tree, initialPlan, initialEdit = '', ga
   }
   const c = counts as NonNullable<typeof counts>;
   const groups = passiveGroups(plan).filter((g) => g.items.length);
-  const pool = game ? buildModPool(character ?? {}, game.tree ?? null, game.mods ?? null) : null;
+  const cls = game?.bases.find((b) => b.name === character?.offence?.weapon?.base)?.itemClass ?? null; // HIT3: lines that depend on the weapon
+  const pool = game ? buildModPool({ ...(character ?? {}), weaponClass: cls }, game.tree ?? null, game.mods ?? null) : null;
   const extra = pool ? { pool, pick: loadPick(), level: character?.level } : undefined;
   const views = planSkillsView(plan.skills, character?.offence, game, extra);
   const patchNote = typeof tree === 'object' && plan.patch && tree.patch !== 'unknown' && tree.patch !== plan.patch ? ` The tree is now patch ${tree.patch}; start again from your character to use it.` : '';

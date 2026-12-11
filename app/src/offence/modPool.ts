@@ -11,7 +11,7 @@ import type { HitType, SkillKind } from './supportMaths';
 export type PoolSource = 'tree' | 'gear';
 export interface PoolLine extends LineResult { source: PoolSource; from: string }
 export interface ModPool { lines: PoolLine[]; nodes: number; missing: number; items: number; patch: string | null; table: boolean; noTree: boolean; noGear: boolean }
-export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number }
+export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number; critInc?: number; critBonus?: number }
 export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 }; weaponClass?: string | null } // HIT2: weaponClass = the item class of the weapon (One Hand Mace)
 
 export const CONDITIONS_KEY = 'poe2app.conditions';
@@ -84,6 +84,8 @@ export function pickPool(lines: PoolLine[], types: string[], kind: SkillKind, ti
     if (m.kind === 'inc') for (const t of m.types) p.inc[t] += m.value;
     else if (m.kind === 'more') for (const t of m.types) p.more[t] *= 1 + m.value / 100;
     else if (m.kind === 'speed') p.speedInc += m.value;
+    else if (m.kind === 'crit') p.critInc = (p.critInc ?? 0) + m.value; // HIT3
+    else if (m.kind === 'critBonus') p.critBonus = (p.critBonus ?? 0) + m.value;
   }
   return p;
 }
