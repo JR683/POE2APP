@@ -1,6 +1,7 @@
 // O7b: the "Where the damage comes from" card on the Offence tab (approved: O7-B's split bar, then O7-A's sources table, one card).
 // Everything it shows comes from buildSourcesView (sourcesView.ts). Condition ticks are saved in this browser only.
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { ModTable } from '../modLinesLib';
 import type { TreeData } from '../treeDataLib';
 import type { GemSet } from './gemLoader';
@@ -13,8 +14,8 @@ import type { Offence } from './skills';
 import { buildSourcesView } from './sourcesView';
 import { DEFAULT_PACK } from './useModel';
 
-interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[]; ws?: WeaponStats | null; skills?: SkillData | null }
-export default function SourcesCard({ character, set, tree, table, initialTicks, ws, skills }: Props) {
+interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[]; ws?: WeaponStats | null; skills?: SkillData | null; children?: ReactNode }
+export default function SourcesCard({ character, set, tree, table, initialTicks, ws, skills, children }: Props) {
   const [ticked, setTicked] = useState<string[]>(() => initialTicks ?? loadTicks());
   const a = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const pool = buildModPool(character, tree ?? null, table ?? null);
@@ -69,6 +70,7 @@ export default function SourcesCard({ character, set, tree, table, initialTicks,
       {v.later ? <p className="def-hint"><b>Read but not in the maths yet:</b> {v.later}</p> : null}
       {v.notes.map((n) => <p className="def-hint src-note" key={n}>{n}</p>)}
       <p className="def-hint">{v.hit[0]}{v.hit[1] ? <b className="src-hit">{v.hit[1]}</b> : null}{v.hit[2]}</p>
+      {children}
     </section>
   );
 }

@@ -94,3 +94,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.49 | 2026-12-11 | Import keeps every active gem of a socket group, version 0.21.49: before, onl... | npm run build | PASS: build ok, js 550 kB, 1 new test file passes | Harness |
 | 0.21.50 | 2026-12-11 | Version 0.21.50, Jerry's import lines read: flat added damage to attacks is c... | npm run build | PASS: build ok, js 555 kB, 1 new test file passes | Harness |
 | 0.21.51 | 2026-12-11 | Version 0.21.51, the Offence tab shows the damage of a weapon attack against ... | npm run build | PASS: build ok, js 593 kB, 4 new test files pass | Harness |
+| 0.21.52 | 2026-12-11 | Version 0.21.52, a match against Path of Building is saved on this device, an... | npm run build | PASS: build ok, js 608 kB, 3 new test files pass | Harness |
