@@ -22,6 +22,22 @@ import { evaluate } from './useModel';
 import { OFFENCE, POOL, SET, SKILL_DATA, WS } from './other.fixture';
 
 const C = parseConstants(constRaw)!;
+// Path of Building 2's numbers as the saved 0.5 copy has them (OLD05) and as the 1.0 export has them (NEW10), fixed here so a test never depends on which copy the deploy loaded.
+const OLD05 = {
+  BaseIgniteDuration: 4,
+  IgniteHitDamagePercentPerMinute: 1200,
+  BasePoisonDuration: 2,
+  PoisonHitDamagePercentPerMinute: 1200,
+  BaseBleedingDuration: 5,
+  BleedingHitDamagePercentPerMinute: 900,
+};
+const NEW10 = {
+  ...OLD05,
+  BaseIgniteDuration: 5,
+  BasePoisonDuration: 4,
+  BaseBleedingDuration: 8,
+  BleedingHitDamagePercentPerMinute: 1800,
+};
 const P10 = loadPack(JSON.parse(raw10));
 const P05 = loadPack(JSON.parse(raw05));
 const RULES = (JSON.parse(rulesRaw) as GemRules).rules;
@@ -40,9 +56,9 @@ const SETA = {
   skills: { ...SET.skills!, skills: SKILLS },
 } as GemSet;
 const props = { offence: OFFENCE, pool: POOL, ws: WS, cls: 'One Hand Mace', skills: SKILL_DATA, level: 80 };
-function card(set: GemSet, pack = P10): string {
+function card(set: GemSet, pack = P10, consts: Record<string, number> = OLD05): string {
   return renderToStaticMarkup(
-    createElement(DotCard, { ...props, set, tables: C.tables, pack, consts: C.game }),
+    createElement(DotCard, { ...props, set, tables: C.tables, pack, consts }),
   );
 }
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -58,7 +74,26 @@ describe('DX5b: the Damage over time card', () => {
     expect(t).toContain('no bleed or poison chance on your gems');
     expect(t).toContain('hits 156.2 + ignite 60.6 while ignited.');
   });
-  it('rules differ: on 1.0 Path of Building is behind; on 0.5 there is no box', () => {
+  it('the box follows the loaded Path of Building constants: shown where they differ, gone where they match', () => {
+    const g = C.game;
+    const same =
+      g.BaseIgniteDuration === 5 &&
+      g.IgniteHitDamagePercentPerMinute === 1200 &&
+      g.BasePoisonDuration === 4 &&
+      g.PoisonHitDamagePercentPerMinute === 1200 &&
+      g.BaseBleedingDuration === 8 &&
+      g.BleedingHitDamagePercentPerMinute === 1800;
+    const html = card(SETA, P10, g);
+    expect(html.includes('dx-differ')).toBe(!same);
+    expect(text(html).includes('(rule differs)')).toBe(!same);
+  });
+  it('Path of Building on the 1.0 numbers: the rules agree and there is no box', () => {
+    const html = card(SETA, P10, NEW10);
+    expect(html).not.toContain('dx-differ');
+    expect(text(html)).not.toContain('(rule differs)');
+    expect(text(html)).toContain('Ignite from Forge Hammer');
+  });
+  it('rules differ: with the 0.5 constants on 1.0 Path of Building is behind; on 0.5 there is no box', () => {
     const t = text(card(SETA));
     expect(t).toContain(
       'bleeding lasts 5 s and bleeding deals 15% a second; the 1.0.0 rules say 5 s, 4 s, 8 s and 30%.',

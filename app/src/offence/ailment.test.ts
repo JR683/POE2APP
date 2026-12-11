@@ -27,6 +27,38 @@ import { OFFENCE, POOL, SET, SKILL_DATA, WS } from './other.fixture';
 const P05 = loadPack(JSON.parse(raw05));
 const P10 = loadPack(JSON.parse(raw10));
 const C = parseConstants(constRaw)!;
+// Path of Building 2's numbers as the saved 0.5 copy has them (OLD05) and as the 1.0 export has them (NEW10), fixed here so a test never depends on which copy the deploy loaded.
+const OLD05 = {
+  BaseIgniteDuration: 4,
+  IgniteHitDamagePercentPerMinute: 1200,
+  BasePoisonDuration: 2,
+  PoisonHitDamagePercentPerMinute: 1200,
+  BaseBleedingDuration: 5,
+  BleedingHitDamagePercentPerMinute: 900,
+};
+const NEW10 = {
+  ...OLD05,
+  BaseIgniteDuration: 5,
+  BasePoisonDuration: 4,
+  BaseBleedingDuration: 8,
+  BleedingHitDamagePercentPerMinute: 1800,
+};
+// What a pack says against a copy's numbers, worked out here without differs(): [what, pack, copy] for each pair that disagrees.
+function gap(r: ReturnType<typeof ailmentRules>, g: Record<string, number>): [string, number, number][] {
+  const rows: [string, number | undefined, number][] = [
+    ['ignite lasts', r.ignite?.sec, g.BaseIgniteDuration],
+    ['ignite deals', r.ignite?.pct, g.IgniteHitDamagePercentPerMinute / 60],
+    ['poison lasts', r.poison?.sec, g.BasePoisonDuration],
+    ['poison deals', r.poison?.pct, g.PoisonHitDamagePercentPerMinute / 60],
+    ['bleeding lasts', r.bleed?.sec, g.BaseBleedingDuration],
+    ['bleeding deals', r.bleed?.pct, g.BleedingHitDamagePercentPerMinute / 60],
+  ];
+  const out: [string, number, number][] = [];
+  for (const [what, pack, copy] of rows) {
+    if (pack !== undefined && Math.abs(pack - copy) > 1e-9) out.push([what, pack, copy]);
+  }
+  return out;
+}
 const RULES = (JSON.parse(rulesRaw) as GemRules).rules;
 const CONTAGION_PER_MIN = [
   117, 169, 245, 332, 431, 544, 674, 822, 991, 1184, 1405, 1658, 1949, 2282, 2664, 3103, 3608, 4190, 4861,
@@ -95,14 +127,22 @@ describe('DX5a: the rules come from the mechanics pack of the patch', () => {
     expect([c.poison?.from, c.poison?.stacks, c.ignite?.from]).toEqual([['physical', 'chaos'], 1, ['fire']]);
     expect(ailmentRules(null).ignite).toBeNull();
   });
-  it("where the 1.0 rules differ from Path of Building's own constants (the PoB check says rule differs)", () => {
-    expect(differs(ailmentRules(P10), C.game).map((d) => [d.what, d.app, d.pob])).toEqual([
+  it('the rules differ from the loaded Path of Building constants exactly where the numbers disagree', () => {
+    const g = C.game;
+    const loaded = (p: typeof P10) => differs(ailmentRules(p), g).map((d) => [d.what, d.app, d.pob]);
+    expect(loaded(P10)).toEqual(gap(ailmentRules(P10), g));
+    expect(loaded(P05)).toEqual(gap(ailmentRules(P05), g));
+  });
+  it("where the 1.0 rules differ from Path of Building's constants as they were in 0.5 (the PoB check says rule differs)", () => {
+    expect(differs(ailmentRules(P10), OLD05).map((d) => [d.what, d.app, d.pob])).toEqual([
       ['ignite lasts', 5, 4],
       ['poison lasts', 4, 2],
       ['bleeding lasts', 8, 5],
       ['bleeding deals', 30, 15],
     ]);
-    expect(differs(ailmentRules(P05), C.game)).toEqual([]);
+    expect(differs(ailmentRules(P05), OLD05)).toEqual([]);
+    expect(differs(ailmentRules(P10), NEW10)).toEqual([]);
+    expect(differs(ailmentRules(P10), null)).toEqual([]);
   });
   it('the new gem rules are valid and do their maths', () => {
     expect(checkGemRules(JSON.parse(rulesRaw))).toEqual([]);
