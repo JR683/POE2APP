@@ -7,6 +7,8 @@ import { HIT_TYPES, sumSupports, valueAt } from './supportMaths';
 import type { Factor, HitType, NotCounted, SkillKind, SupportUse } from './supportMaths';
 import type { PoolMods } from './modPool';
 import type { EnemyChoice } from './enemy';
+import { skillDot } from './ailment';
+import type { SkillDot } from './ailment';
 
 export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
@@ -19,6 +21,7 @@ export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
   parts: HitPart[]; repeats: number; hitsPerUse: Scenarios; usesPerSecond: number; perUse: Scenarios; perSecond: Scenarios;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; noCrit: boolean; ruleIds: string[]; confidence: GemRule['confidence'] | null; assumptions: Assumptions;
+  dot?: SkillDot[]; // DX5a: the skill's own damage over time a second (Contagion), apart from hit DPS
 }
 
 const DMG = /^(?:spell|secondary)_(minimum|maximum)_base_(physical|fire|cold|lightning|chaos)_damage$/;
@@ -80,9 +83,11 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const baseRate = weapon ? weapon.rate : skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
   const usesPerSecond = Math.max(0, baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
   const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
+  const dot = weapon ? [] : skillDot(skill, level, rules, set);
   return {
     skill: skill.name, kind, baseHit, perHit, hitByType, parts, repeats, hitsPerUse, usesPerSecond, perUse,
     perSecond: { one: perUse.one * usesPerSecond, pack: perUse.pack * usesPerSecond },
     factors: sum.factors, notCounted: sum.notCounted, notFitting: sum.notFitting, noCrit: sum.noCrit, ruleIds: sum.ruleIds, confidence: sum.confidence, assumptions,
+    ...(dot.length ? { dot } : {}),
   };
 }

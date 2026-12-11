@@ -1,6 +1,6 @@
 // O6b: the gem rule registry (data/gems/gem-rules.json). Each rule says what a support stat id does to a hit, for a patch range.
 // No imports, so Node scripts (check-gems.mjs) can run this file directly. Shapes match gemDataLib.ts.
-export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'gainAs', 'empowerPer', 'empowerCap', 'aftershock', 'cooldownInc', 'morePerPower', 'curseRes', 'curseArmour', 'curseCap', 'curseMore', 'ignore'] as const;
+export const EFFECTS = ['more', 'inc', 'speedMore', 'speedInc', 'projectiles', 'chains', 'extraArea', 'extraUse', 'critChanceMore', 'critMultiMore', 'critMultiAdd', 'noCrit', 'gainAs', 'empowerPer', 'empowerCap', 'aftershock', 'cooldownInc', 'morePerPower', 'curseRes', 'curseArmour', 'curseCap', 'curseMore', 'dotBase', 'ailmentChance', 'ignore'] as const;
 export type GemEffect = (typeof EFFECTS)[number];
 export const CONFIDENCE = ['confirmed', 'community-tested', 'unverified'] as const;
 export interface RuleRef { title: string; url: string; accessed: string }
@@ -28,6 +28,8 @@ export function effectMath(effect: GemEffect, value: number, base: number): numb
   if (effect === 'curseArmour') return Math.max(0, base - value);
   if (effect === 'curseCap') return value <= 0 || base <= value ? 1 : 0;
   if (effect === 'curseMore') return base * (1 + value / 100);
+  if (effect === 'dotBase') return base + value / 60;
+  if (effect === 'ailmentChance') return Math.min(100, base + value);
   return base;
 }
 

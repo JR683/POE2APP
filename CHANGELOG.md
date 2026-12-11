@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Damage over time (DX5a, no screen yet, version stays 0.21.52): ailment.ts works out a skill's own damage over time from its stats (Contagion level 20: 5,635 chaos a minute = 93.9 a second for 5 s), and the ignite, poison and bleeding its hits cause, with the rate, duration and stack limit from the mechanics pack of the live patch (1.0: bleeding 30% a second for 8 s, poison 4 s, ignite 5 s), the ignite chance from the enemy's ailment threshold (Forge Hammer's 303 fire from Infernal Cry: 60.6 a second while ignited, 5.4% a hit against a level 36 enemy), only the strongest instance counted, and an expected number from the chance, hits a second and duration. Herald of Ash's burn is read as an ignite that does not stack with your own. Where the live rules differ from Path of Building's own constants is listed for the check. Shown apart from hit DPS, never added into it. New gem rules: dot.base, ailment.poison_chance, ailment.bleed_chance. New: app/src/offence/ailment.ts, ailment.test.ts. Edits: gemRulesLib.ts, useModel.ts, gem-rules.json.
+
 ## [0.21.52] - 2026-12-11
 
 ### Added
