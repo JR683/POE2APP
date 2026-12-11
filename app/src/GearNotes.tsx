@@ -5,19 +5,20 @@ import type { Plan } from './buildFileLib';
 import { gearRows, withSlotNote } from './gearRows';
 import type { GearBlock } from './gearBlocks';
 import ItemIcon, { useBaseClasses, useIconIndex } from './ItemIcon';
-import { classOf } from './iconsLib';
+import { classOf, iconFor } from './iconsLib';
+import { SkillIcon, SupportChip } from './SkillIcon';
 import type { IconIndex } from './iconsLib';
 
 // GN1: one item as a block: its name and base, its own short lines, then each skill it grants, indented, with that skill's supports as chips on the row below.
 export function GearItemBlock({ b, icons = null, classes = {} }: { b: GearBlock; icons?: IconIndex | null; classes?: Record<string, string> }) {
   return (
     <div className="gn-item">
-      <div className="gn-head"><ItemIcon name={b.name} base={b.base} unique={b.unique} itemClass={classOf(classes, b.base, b.name)} index={icons} size="md" /><b>{b.name}</b>{b.base && b.base !== b.name ? <span className="gn-base">{b.base}</span> : null}{b.unique ? <span className="chip gn-rar">Unique</span> : null}</div>
+      <div className="gn-head"><ItemIcon name={b.name} base={b.base} unique={b.unique} itemClass={classOf(classes, b.base, b.name)} index={icons} size="md" /><b>{b.name}</b>{b.base && b.base !== b.name ? <span className="gn-base">{b.base}</span> : null}{b.unique && iconFor(icons, { name: b.name, unique: true }).kind === 'img' ? <span className="chip gn-rar">Unique</span> : null}</div>
       {b.lines.map((l, i) => <p className="gn-line" key={i}>{l}</p>)}
       {b.skills.map((s, i) => (
         <div className="gn-skill" key={i}>
-          <span className="gn-sname">{s.name}</span>
-          <div className="gn-sups" aria-label={`Supports of ${s.name}`}>{s.supports.length ? s.supports.map((x, j) => <span className="chip" key={j}>{x}</span>) : <span className="gn-none">no supports</span>}</div>
+          <div className="gn-sline"><SkillIcon name={s.name} index={icons} /><span className="gn-sname">{s.name}</span></div>
+          <div className="gn-sups" aria-label={`Supports of ${s.name}`}>{s.supports.length ? s.supports.map((x, j) => <SupportChip key={j} name={x} index={icons} />) : <span className="gn-none">no supports</span>}</div>
         </div>
       ))}
     </div>

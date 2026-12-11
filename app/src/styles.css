@@ -466,6 +466,14 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .plan .gn-line { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
 .plan .gn-skill { margin: 4px 0 6px 18px; }
 .plan .gn-sname { display: block; font-size: 0.92rem; }
+/* SK1: the skill's 24px picture or letter box replaces the diamond; a support's 16px picture sits in its chip (approved mockup SK1, variant A). */
+.plan .gn-sline { display: flex; align-items: center; gap: 8px; }
+.plan .gn-sline .gn-sname::before { content: none; }
+.sk-ico { flex: none; width: 24px; height: 24px; object-fit: contain; border-radius: 3px; }
+.sk-letter { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid currentColor; border-radius: 6px; background: rgba(8,10,20,0.7); font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.8rem; }
+.sk-letter.gem-r { color: #e0626b; } .sk-letter.gem-g { color: #3ddc84; } .sk-letter.gem-b { color: #6aa8ff; } .sk-letter.gem-w { color: #e6e8f2; }
+.plan .gn-sups .chip.sup-pic { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 3px; }
+.chip.sup-pic img { width: 16px; height: 16px; object-fit: contain; border-radius: 2px; }
 .plan .gn-sname::before { content: '\25C6'; color: var(--purple-2); font-size: 0.6rem; margin-right: 7px; vertical-align: 2px; }
 .plan .gn-sups { display: flex; flex-wrap: wrap; gap: 4px 5px; margin: 3px 0 0 18px; padding-left: 16px; position: relative; }
 .plan .gn-sups::before { content: '\2514'; position: absolute; left: 0; top: 0; color: #56608f; }

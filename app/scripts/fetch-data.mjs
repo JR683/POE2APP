@@ -6,7 +6,7 @@ import { explainLeaguePick, thinFields } from '../src/pricesLib.ts';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { ICON_DIR, iconRefs, iconsAllowed, mergeIconIndex, parseIconIndex, repoeRefs, repoeUrl } from '../src/iconsLib.ts';
+import { ICON_DIR, iconRefs, iconsAllowed, mergeIconIndex, parseIconIndex, repoeRefs, repoeUrl, skillRefs } from '../src/iconsLib.ts';
 import { EXCHANGE_TYPES, ITEM_TYPES, exchangeUrl, fileNameFor, isDue, itemUrl, leaguesUrl, normalizeExchange, normalizeItems, parseLeagues, parsePriceIndex, pickLeague } from '../src/pricesLib.ts';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -133,6 +133,8 @@ for (const job of makeJobs(league)) {
 // (the address poe.ninja gives), saved as WebP and added to the index. Icons already saved are skipped and names are never removed.
 // An icon that fails is only a warning: it never stops the price update.
 // IC2: the icon jobs: poe.ninja's pictures, then RePoE base, family and missing unique pictures. A RePoE failure is only a warning.
+// SK1: then RePoE skill and support gem pictures (same folder and index), with each skill's gem colour. A failure is only a warning.
+const gemColors = {};
 async function iconJobs() {
   const jobs = [...refs].map(([name, url]) => [name, url, 'files']);
   try {
@@ -150,6 +152,17 @@ async function iconJobs() {
   } catch (err) {
     console.error(`fetch-data: RePoE pictures skipped (${err instanceof Error ? err.message : String(err)})`);
   }
+  try {
+    const res = await fetch(repoeUrl('skill_gems.min.json'), { headers: { 'User-Agent': userAgent, Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`skill_gems.min.json answered HTTP ${res.status}`);
+    const gems = skillRefs(await res.json());
+    for (const r of gems.skills) jobs.push([r.name, r.url, 'skills']);
+    for (const r of gems.supports) jobs.push([r.name, r.url, 'supports']);
+    Object.assign(gemColors, gems.colors);
+    console.log(`fetch-data: RePoE gem pictures: ${gems.skills.length} skills, ${gems.supports.length} supports`);
+  } catch (err) {
+    console.error(`fetch-data: RePoE gem pictures skipped (${err instanceof Error ? err.message : String(err)})`);
+  }
   return jobs;
 }
 
@@ -158,6 +171,8 @@ async function saveIcons() {
   const add = {};
   const addBases = {};
   const addClasses = {};
+  const addSkills = {};
+  const addSupports = {};
   const jobs = await iconJobs();
   let saved = 0;
   let failed = 0;
@@ -180,9 +195,10 @@ async function saveIcons() {
         continue;
       }
     }
-    (map === 'bases' ? addBases : map === 'classes' ? addClasses : add)[name] = file;
+    ({ bases: addBases, classes: addClasses, skills: addSkills, supports: addSupports }[map] ?? add)[name] = file;
   }
-  const next = mergeIconIndex(parseIconIndex(readText(iconIndexPath)), add, addBases, addClasses);
+  const next = mergeIconIndex(parseIconIndex(readText(iconIndexPath)), add, addBases, addClasses, addSkills, addSupports, gemColors);
+  console.log('fetch-data: icon index: ' + Object.keys(next.skills ?? {}).length + ' skill pictures, ' + Object.keys(next.supports ?? {}).length + ' support pictures');
   console.log('fetch-data: icon index: ' + Object.keys(next.bases ?? {}).length + ' base pictures, ' + Object.keys(next.classes ?? {}).length + ' family pictures');
   writeFileSync(iconIndexPath, JSON.stringify(next) + '\n');
   console.log(`fetch-data: icons: ${saved} new, ${Object.keys(next.files).length} known, ${failed} failed`);

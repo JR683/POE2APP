@@ -6,6 +6,14 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.37] - 2026-12-10
+
+### Added
+- Skill and support gem pictures on the Build Planner's Gear notes card, for Jerry's own PC only (approved mockup SK1, variant A). With --icons, never on CI, fetch-data.mjs also reads RePoE's skill_gems.min.json and saves once each, as WebP in the same local icon folder, every skill and support picture; a failure is only a warning. The add-only index gains optional skills, supports and colors maps, keyed by the gem name without its level numeral, so Execute II and Execute III share one picture (old indexes stay valid). A 24px skill picture replaces the purple diamond before each skill name and each support chip gets a 16px picture left of its text. With no picture (the public site ships no GGG art) a skill shows a 24px rounded letter box in its gem colour (white gems in silver-white) and supports stay text-only chips. New: app/src/SkillIcon.tsx, app/src/skillIcon.test.ts. Edits: app/src/iconsLib.ts, GearNotes.tsx, styles.css, app/scripts/fetch-data.mjs, AGENTS.md, CHANGELOG.md.
+
+### Fixed
+- Gear notes card: a unique showing the gold Q box no longer shows the word Unique twice (the Q box's own Unique chip stays, the old tag after the name goes); a unique with its own picture keeps one Unique tag.
+
 ## [0.21.36] - 2026-12-10
 
 ### Added
