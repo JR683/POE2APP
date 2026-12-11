@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Added
+- Minion data and game tables are fetched (DX1b, no screen yet, version stays 0.21.50): the 32 minion types and 53 minion skills from Path of Building 2's Minions.lua and minion.lua, and the level tables and game constants from Misc.lua, saved as data/game/minions.json and constants.json with a stamp, the 20% guard and a size check, restored by the hourly deploy. Gem data also keeps which minion types a skill summons (parser 3, one refetch). Jerry runs the fetch script once. New: minionDataLib.ts, minionData.test.ts.
+
 ## [0.21.50] - 2026-12-11
 
 ### Added

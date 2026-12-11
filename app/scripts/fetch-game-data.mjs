@@ -12,6 +12,9 @@ import { CURRENT_PATCH_URL, baseItemsUrl, exportVersionUrl, parseCurrentPatch, p
 import { SKILL_COMMITS_URL, SKILL_FILES, itemSkillsGuardReason, parseSkillCommit, parseSkills, skillFileUrl, skillsGuardReason, skillsUpToDate, trimSkills } from '../src/skillDataLib.ts';
 import { GEMS_COMMITS_URL, SUPPORT_FILES, gemFileUrl, gemsFileUrl, gemsGuardReason, gemsUpToDate, parseGemData, trimGems } from '../src/gemDataLib.ts';
 
+import { MINIONS_GZ_LIMIT, MINION_COMMITS_URL, CONSTANTS_GZ_LIMIT, constantsGuardReason, minionSkillsUrl, minionsFileUrl, minionsGuardReason, minionsUpToDate, miscFileUrl, parseConstants, parseMinionData, sizeGuardReason, trimMinions } from '../src/minionDataLib.ts';
+import { gzipSync } from 'node:zlib';
+
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = join(appDir, '..', 'data', 'game');
 const UA = 'poe2app-game-data/1.0 (contact: ' + (process.env.POE2APP_CONTACT || 'no contact set') + ')';
@@ -24,6 +27,7 @@ if (process.argv.includes('--dry')) {
   console.log(CURRENT_PATCH_URL);
   for (const u of [treeDataUrl(), treeSpriteJsonUrl('skills'), treeSpriteJsonUrl('frame'), treeSpriteJsonUrl('jewel'), TREE_COMMITS_URL]) console.log(u);
   for (const u of [gemsFileUrl(), GEMS_COMMITS_URL, ...SUPPORT_FILES.map(gemFileUrl)]) console.log(u);
+  for (const u of [minionsFileUrl(), minionSkillsUrl(), miscFileUrl(), MINION_COMMITS_URL]) console.log(u);
   console.log('fetch-game-data: dry run done, nothing was written');
   process.exit(0);
 }
@@ -105,6 +109,39 @@ async function updateGems(dataPatch) {
     console.log('fetch-game-data: saved ' + gems.counts.gems + ' gems, ' + gems.counts.supports + ' supports and ' + gems.counts.skills + ' gem skills, data patch ' + (dataPatch ?? 'unknown'));
   } catch (err) {
     console.error('fetch-game-data: gems: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved gem data was left as it was)');
+  }
+}
+
+// DX1b: minion types and minion skills (data/game/minions.json) and the game tables (data/game/constants.json) from Path of Building 2 (minionDataLib.ts). Skipped when nothing changed.
+async function updateMinions(dataPatch) {
+  const minionsPath = join(dataDir, 'minions.json');
+  const constantsPath = join(dataDir, 'constants.json');
+  const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
+  const saved = parseMinionData(read(minionsPath));
+  const savedConstants = parseConstants(read(constantsPath));
+  try {
+    let commit = null;
+    try {
+      commit = parseSkillCommit(JSON.parse(await getText(MINION_COMMITS_URL)));
+    } catch {
+      commit = null;
+    }
+    if (minionsUpToDate(saved, savedConstants, commit, dataPatch)) {
+      console.log('fetch-game-data: minions unchanged');
+      return;
+    }
+    const { minions, constants } = trimMinions({ minionsText: await getText(minionsFileUrl()), skillText: await getText(minionSkillsUrl()), miscText: await getText(miscFileUrl()), commit, dataPatch, fetchedAt: new Date().toISOString() });
+    const gz = (v) => gzipSync(JSON.stringify(v)).length;
+    const refused = minionsGuardReason(saved ? saved.counts.minions : null, minions.counts.minions) ?? constantsGuardReason(savedConstants, constants) ?? sizeGuardReason('minions.json', gz(minions), MINIONS_GZ_LIMIT) ?? sizeGuardReason('constants.json', gz(constants), CONSTANTS_GZ_LIMIT);
+    if (refused) {
+      console.error('fetch-game-data: the new minion data was not used (' + refused + '); the saved minion data was kept');
+      return;
+    }
+    writeFileSync(minionsPath, JSON.stringify(minions));
+    writeFileSync(constantsPath, JSON.stringify(constants));
+    console.log('fetch-game-data: saved ' + minions.counts.minions + ' minion types and ' + minions.counts.skills + ' minion skills');
+  } catch (err) {
+    console.error('fetch-game-data: minions: ' + (err instanceof Error ? err.message : String(err)) + ' (the saved minion data was left as it was)');
   }
 }
 
@@ -219,6 +256,7 @@ writeFileSync(join(dataDir, 'bases.json'), JSON.stringify({ ...stamp, splits, it
 const treeNodes = await updateTree();
 await updateSkills();
 await updateGems(dataPatch);
+await updateMinions(dataPatch);
 const index = { schema: 1, source: stamp.source, fetchedAt, dataPatch, currentPatch, currentPatchCheckedAt: checkedAt, counts: { treeNodes, bases: bases.length, uniqueOnly: bases.filter((b) => b.uniqueOnly).length, weapons: bases.filter((b) => b.weapon).length, splitWeapons: bases.filter((b) => b.weapon && b.weapon.split).length }, guard: null, errors };
 writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
 console.log(`fetch-game-data: saved ${bases.length} item bases, data patch ${dataPatch}, current game patch ${currentPatch ?? 'unknown'}`);

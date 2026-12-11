@@ -13,13 +13,13 @@ export interface GemStat { stat: string; values: PerLevel; scaled?: true } // DX
 export interface GemEntry { id: string; name: string; effect: string; support: boolean; gemType: string; tags: string[]; tier: number; req: [number, number, number]; maxLevel: number; weapons: string[]; parts?: string[] } // DX1a: parts = the other skills the gem grants (Combust)
 export interface SupportEntry { effect: string; name: string; family: string; requires: string[]; excludes: string[]; adds: string[]; stats: GemStat[]; flags: string[] }
 export interface SkillSet { label: string; flags: string[]; stats: GemStat[]; levels?: Record<string, PerLevel> } // DX1a: levels = the set's own level numbers (baseMultiplier)
-export interface ActiveEntry { effect: string; name: string; types: string[]; castTime: number | null; levels: Record<string, PerLevel>; sets: SkillSet[] }
+export interface ActiveEntry { effect: string; name: string; types: string[]; castTime: number | null; levels: Record<string, PerLevel>; sets: SkillSet[]; minions?: string[] } // DX1b: minions = the minion types the skill summons (Minions.lua ids)
 export interface GemStamp { schema: 1; source: string; commit: string | null; gemsCommit: string | null; dataPatch: string | null; fetchedAt: string; fingerprint: string; parser?: number }
 export interface GemData extends GemStamp { counts: { gems: number; supports: number; skills: number }; gems: GemEntry[]; supports: SupportEntry[]; prints: Record<string, string>; partSupports?: SupportEntry[] }
 export interface GemSkillData extends GemStamp { skills: ActiveEntry[] }
 
 // DX1a: the parser version. A saved file from another version is fetched again even when Path of Building did not change.
-export const GEM_PARSER = 2;
+export const GEM_PARSER = 3; // DX1b: 3 keeps the minion types a gem summons
 // Named level numbers that are not about damage or speed (needs, costs, reservation, scaling); every other named number is kept,
 // so a number a later patch adds (an added attack time) is kept without a code change.
 const SKIP_KEYS = ['levelRequirement', 'actorLevel', 'spiritReservationFlat', 'manaMultiplier', 'reservationMultiplier', 'PvPDamageMultiplier'];
@@ -112,7 +112,8 @@ export function parseActiveLua(text: string): ActiveEntry[] {
       const v = top.map((r) => num(new RegExp(`\\b${k} = (-?\\d+(?:\\.\\d+)?)`).exec(r)?.[1]));
       if (v.some((x) => x !== null)) levels[k] = flat(v.map((x) => x ?? 0));
     }
-    out.push({ effect: key, name, types: [...(/\n\tskillTypes = \{([^\n]*)\}/.exec(b)?.[1] ?? '').matchAll(/SkillType\.(\w+)/g)].map((t) => t[1]), castTime: num(field(b, 'castTime')), levels, sets: sets(b) });
+    const minions = [...(/\n\tminionList = \{([^}]*)\}/.exec(b)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    out.push({ effect: key, name, ...(minions.length ? { minions } : {}), types: [...(/\n\tskillTypes = \{([^\n]*)\}/.exec(b)?.[1] ?? '').matchAll(/SkillType\.(\w+)/g)].map((t) => t[1]), castTime: num(field(b, 'castTime')), levels, sets: sets(b) });
   }
   return out;
 }
