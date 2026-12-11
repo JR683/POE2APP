@@ -46,7 +46,7 @@ describe('D5b item mods in the Defence view', () => {
     expect(v.mods.shift).toHaveLength(2);
     expect(v.mods.note).toBe('Armour and damage taken as mods read from 2 equipped items. The passive tree is not read yet.');
     expect(v.mods.rules.map((r) => r.id)).toEqual(['armour.applies_to_other_types', 'mods.gear', 'shift.taken_as']);
-    expect(v.notCalculated).toHaveLength(2);
+    expect(v.notCalculated).toHaveLength(3);
     expect(v.notCalculated.join(' ')).not.toContain('Damage taken as another type');
     expect(hits(rolow).mods.note).toContain('Import the build again');
     expect(hits(rolow, []).mods.note).toBe('No Armour applies to or damage taken as mods on the equipped items. The passive tree is not read yet.');

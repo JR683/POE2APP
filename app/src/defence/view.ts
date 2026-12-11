@@ -56,6 +56,7 @@ const NOT_CALCULATED = [
   'Armour applies to and damage taken as mods on the passive tree (items and socketed jewels are read; the app has no passive tree data yet)',
   // Damage taken as is now read from item mods (mods.ts, D5).
   'Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup from the passive tree (not in the Path of Building export)',
+  'Necrotic Poison (new in 1.0, does not count toward the poison limit) and Electrocute (the notes give no numbers) are known but not in the maths',
 ];
 
 function row(s: TraceStep, pack: MechanicsPack): TraceRow {

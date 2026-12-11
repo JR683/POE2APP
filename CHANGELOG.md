@@ -7,6 +7,7 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 ## [Unreleased]
 
 ### Fixed
+- Ailment and penalty numbers for 1.0 (MECH10, version stays 0.21.56): the 1.0 rule pack already held ignite 5 s, poison 4 s, bleed 30% a second for 8 s on monsters and exposure -30%, and the 0.5 pack keeps the old numbers; now Necrotic Poison is listed as known but not in the maths, Electrocute is listed as known with no numbers (none are guessed), and the campaign resistance penalty notes that the Interludes are gone while the Act 5 and 6 steps are marked unverified; the defence view's not-calculated list names Necrotic Poison and Electrocute
 - Three small 1.0 audit items (AUDIT10, version stays 0.21.56): the line table knows the 1.0 caster weapon lines (more Physical, Fire, Cold, Lightning, Chaos and Elemental Damage, and the new suffixes on wands, staves and sceptres: Effect of Curses, amount of Decay Inflicted, spell projectiles, Elemental Infusions, Exposure Effect, Withered Magnitude, Power Charges, Puppet Master); the four stat ids no 1.0 support uses any more stay only for 0.5 gem data (patchTo 1.0.0), so check-gems passes and 0.5 Herald of Ash still works; Market Intel on the live site no longer says "Press the button" where there is no button, and the data notice says its patch is the item data source's stamp, not the gem data's
 
 ## [0.21.56] - 2026-12-11

@@ -13,7 +13,7 @@ describe('mechanics pack poe2-0.5-ea', () => {
     expect([ea.id, ea.patch]).toEqual(['poe2-0.5-ea', '0.5.0']);
   });
   it('has the same rule ids as 1.0.0, so the engine reads both the same way', () => {
-    expect(active(ea)).toEqual(active(one).filter((id) => id !== 'corrupted_blood'));
+    expect(active(ea)).toEqual(active(one).filter((id) => id !== 'corrupted_blood' && id !== 'poison.necrotic')); // MECH10: Necrotic Poison is new in 1.0
   });
   it('keeps the old values where 1.0 changed them (what PoB2 still uses)', () => {
     const pair = (id: string, key: string) => [rule(ea, id).params[key], rule(one, id).params[key]];
