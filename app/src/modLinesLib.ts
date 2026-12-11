@@ -1,0 +1,80 @@
+// O7a: passive tree and gear text lines become damage mods, through a data table of line templates (data/gems/mod-lines.json).
+// New game wording is a data edit, not a code edit. A line is counted, needs a condition (off until ticked), understood but not
+// in the maths yet (later), not about the hit (other), or unknown. Unknown lines are always listed, never silently dropped. Pure.
+import { HIT_TYPES } from './offence/supportMaths';
+import type { HitType, SkillKind } from './offence/supportMaths';
+
+export type ModKind = 'inc' | 'more' | 'speed' | 'later';
+export type LineStatus = 'counted' | 'condition' | 'later' | 'other' | 'unknown';
+export interface ModTemplate { id: string; line: string; kind: ModKind; types?: string; use?: SkillKind; needs?: string; local?: boolean; why?: string }
+export interface ModTable { schema: 1; about?: string; conditions: string[]; scaling: string[]; other: string[]; damageWords: string[]; templates: ModTemplate[] }
+export interface LineMod { id: string; kind: Exclude<ModKind, 'later'>; value: number; types: HitType[]; use?: SkillKind; needs?: string }
+export interface LineResult { line: string; status: LineStatus; mod?: LineMod; condition?: string; why?: string }
+
+export const MOD_LINES_FILE = 'gems/mod-lines.json';
+const KINDS: ModKind[] = ['inc', 'more', 'speed', 'later'];
+const NUM = '([0-9]+(?:\\.[0-9]+)?)';
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
+
+// A saved mod-lines.json, checked. Returns null when it is not one; templates with a broken shape are dropped.
+export function parseModTable(raw: unknown): ModTable | null {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!o || o.schema !== 1 || !Array.isArray(o.templates)) return null;
+  if (!strings(o.conditions) || !strings(o.scaling) || !strings(o.other) || !strings(o.damageWords)) return null;
+  const templates = (o.templates as ModTemplate[]).filter((t) => !!t && typeof t.id === 'string' && typeof t.line === 'string' && t.line.includes('#') && KINDS.includes(t.kind));
+  return { schema: 1, conditions: o.conditions, scaling: o.scaling, other: o.other, damageWords: o.damageWords, templates };
+}
+
+// GGG markup ([Spell|Spell]), PoB roll ranges (21(15-25)%) and extra spaces are removed before matching.
+export function cleanLine(s: string): string {
+  return s.replace(/\[([^\]|]*)\|([^\]]*)\]/g, '$2').replace(/\[|\]/g, '').replace(/\(\d+(?:\.\d+)?-\d+(?:\.\d+)?\)/g, '').replace(/\s+/g, ' ').trim();
+}
+
+const reOf = (t: ModTemplate, tail: boolean): RegExp => new RegExp('^' + esc(t.line).split('#').join(NUM) + (tail ? ' (.+)$' : '$'));
+const starts = (tail: string, words: string[]): boolean => words.some((w) => tail.toLowerCase().startsWith(w.toLowerCase() + ' '));
+function modOf(t: ModTemplate, m: RegExpExecArray, sign: number): LineMod | undefined {
+  if (t.kind === 'later') return undefined;
+  const types = t.types ? (t.types.split(',').filter((x) => HIT_TYPES.includes(x as HitType)) as HitType[]) : HIT_TYPES;
+  return { id: t.id, kind: t.kind, value: sign * Number(m[1]), types, use: t.use, needs: t.needs };
+}
+
+// One line. weapon: the line sits on a weapon, so a local line (counted by the weapon card) is not about the skill hit here.
+export function classifyLine(text: string, table: ModTable, weapon = false): LineResult {
+  const line = cleanLine(text);
+  const neg = /(\d)% (reduced|less) /.exec(line);
+  const read = neg ? line.replace(neg[0], `${neg[1]}% ${neg[2] === 'less' ? 'more' : 'increased'} `) : line;
+  const sign = neg ? -1 : 1;
+  for (const t of table.templates) {
+    const m = reOf(t, false).exec(read);
+    if (!m) continue;
+    if (weapon && t.local) return { line, status: 'other', why: 'counted on the weapon card' };
+    return t.kind === 'later' ? { line, status: 'later', why: t.why ?? 'not in the maths yet' } : { line, status: 'counted', mod: modOf(t, m, sign) };
+  }
+  for (const t of table.templates) {
+    const m = reOf(t, true).exec(read);
+    if (!m) continue;
+    const tail = m[m.length - 1];
+    if (starts(tail, table.scaling)) return { line, status: 'later', why: 'scales with something the import does not keep' };
+    if (!starts(tail, table.conditions)) continue;
+    if (t.kind === 'later') return { line, status: 'later', why: t.why ?? 'not in the maths yet' };
+    return { line, status: 'condition', mod: modOf(t, m, sign), condition: tail };
+  }
+  if (table.other.some((w) => line.includes(w))) return { line, status: 'other' };
+  return table.damageWords.some((w) => line.includes(w)) ? { line, status: 'unknown' } : { line, status: 'other' };
+}
+
+// Does a counted mod reach this skill? use: spell or attack only; needs: a skill type the skill must have (Projectile, Area, Melee).
+export function modApplies(m: LineMod, skillTypes: string[], kind: SkillKind): boolean {
+  return (!m.use || m.use === kind) && (!m.needs || skillTypes.includes(m.needs));
+}
+
+// Our own site's copy of the table, fresh each time (no-store), so new wording needs no release. Never throws: no table is null.
+export async function loadModTable(fetchFn: (u: string, i?: { cache?: 'no-store' }) => Promise<{ ok: boolean; text: () => Promise<string> }> = (u, i) => fetch(u, i), now: () => number = Date.now): Promise<ModTable | null> {
+  try {
+    const r = await fetchFn(`${MOD_LINES_FILE}?ts=${now()}`, { cache: 'no-store' });
+    return r.ok ? parseModTable(JSON.parse(await r.text())) : null;
+  } catch {
+    return null;
+  }
+}
