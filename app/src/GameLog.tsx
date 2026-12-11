@@ -1,7 +1,8 @@
 // GLOG1b: the Game Log page (approved mockup GLOG, variant C, with wider columns that stack on narrow windows).
 // It reads only the Client.txt Jerry picks himself; no memory or screen reading, nothing sent to the game or anywhere else.
 import { useEffect, useState } from 'react';
-import { deathName, runSummary, xpCheck } from './gameLogLib';
+import { LINK_DELETE, LINK_DIR, LINK_MAKE } from './gameLogHelp';
+import { deathName, logClock, runSummary, xpCheck } from './gameLogLib';
 import type { GlogLive, GlogSettings, Run } from './gameLogLib';
 import { dismissWhisper, disconnectLog, pickLog, reconnectLog, setGlogSettings, startNewRun, stopRun, useGameLog } from './gameLogFile';
 
@@ -58,11 +59,17 @@ function Help() {
       <div>
         <h3>Connect your log file</h3>
         <ol className="gl-steps">
-          <li>Press <b>Pick Client.txt</b> and open the game folder, then <b>logs</b>. It is usually here:
+          <li>Browsers will not open a file under <b>Program Files</b>, and a shortcut or folder junction does not help. Make a <b>hard link</b> to the log in your Documents folder instead. Open PowerShell and run these two lines, one after the other:
+            <code className="gl-path">{LINK_DIR}</code>
+            <code className="gl-path">{LINK_MAKE}</code>
+            Change the <b>Target</b> to where your game is installed. The link and the game must be on the same drive. The game's Client.txt is usually one of these:
             <code className="gl-path">C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt</code>
             <code className="gl-path">C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt</code></li>
+          <li>Press <b>Pick Client.txt</b> and open <b>Documents</b>, then <b>PoE2Log</b>, then <b>Client.txt</b>. Never pick the file under Program Files.</li>
           <li>Allow the browser to read it. The app only reads it, never changes it, and reads the new lines every 1.5 seconds while the app is open.</li>
           <li>Next time, press <b>Reconnect</b> once and allow reading again.</li>
+          <li>A game patch can replace Client.txt and break the link. If the page stops updating after a patch, delete the old link and run the second line again:
+            <code className="gl-path">{LINK_DELETE}</code></li>
         </ol>
       </div>
       <div>
@@ -112,7 +119,9 @@ export default function GameLog() {
   return <GameLogView live={live} now={now} act={ACT} />;
 }
 
-export function GameLogView({ live, now, act }: { live: GlogLive; now: number; act: GlogActions }) {
+export function GameLogView({ live, now: wall, act }: { live: GlogLive; now: number; act: GlogActions }) {
+  const clk = logClock(live.lastLine ?? live.lastNew, wall);
+  const now = Math.max(clk.at, live.data.run?.start ?? 0, live.data.zone?.since ?? 0);
   const d = live.data;
   const z = d.zone;
   const run = d.run;
@@ -146,7 +155,7 @@ export function GameLogView({ live, now, act }: { live: GlogLive; now: number; a
               <div className="tile gl-span"><div className="k">Current zone</div><div className="big gl-name">{z?.name ?? 'none yet'}</div><small>{z ? `entered ${clock(z.since)}${z.map ? ' \u00B7 map zone' : z.town ? ' \u00B7 town' : ''}` : 'shows after the first zone change'}</small></div>
               <div className="tile"><div className="k">Area level</div><div className="big">{z?.level ?? '?'}</div></div>
               <div className="tile"><div className="k">Your level</div><div className="big">{d.level ?? '?'}</div><small>{d.char || 'from a level-up line'}</small></div>
-              <div className="tile gl-span"><div className="k">Time in zone</div><div className="big">{z ? mins(Math.max(0, now - z.since)) : '?'}</div></div>
+              <div className="tile gl-span"><div className="k">{clk.quiet ? 'Last seen in zone' : 'Time in zone'}</div><div className="big">{z ? mins(Math.max(0, now - z.since)) : '?'}</div>{clk.quiet ? <small>No new log lines since {clock(clk.at)}. The game looks closed.</small> : null}</div>
             </div>
           </section>
           <section className="card def-card">

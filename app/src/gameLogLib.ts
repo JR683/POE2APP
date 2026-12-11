@@ -9,6 +9,7 @@ export const LOOT_EVENT = 'poe2app-loot';
 export const TAIL_BYTES = 262144;
 export const MAX_READ = 1048576;
 export const STALE_MS = 30 * 60000;
+export const QUIET_MS = 5 * 60000;
 export const MAP_MIN_LEVEL = 65;
 export const MAX_RUNS = 50;
 export type LogEvent =
@@ -25,7 +26,7 @@ export interface GlogSettings { lootMaps: boolean; whispers: boolean; name: stri
 export interface GlogData { version: 1; settings: GlogSettings; char: string; cls: string; level: number | null; zone: Zone | null; mapSeed: string; run: Run | null; past: Run[] }
 export interface Whisper { at: number; dir: 'from' | 'to' | ''; name: string; text: string }
 export type GlogStatus = 'unsupported' | 'none' | 'saved' | 'live' | 'stale';
-export interface GlogLive { status: GlogStatus; file: string; lastNew: number | null; error: string; data: GlogData; whispers: Whisper[] }
+export interface GlogLive { status: GlogStatus; file: string; lastNew: number | null; lastLine?: number | null; error: string; data: GlogData; whispers: Whisper[] }
 type Rec = Record<string, unknown>;
 
 // One log line to one event, or null. Chat is checked first, so a chat message can never fake a zone, level-up or death.
@@ -48,6 +49,24 @@ export function parseLine(line: string): LogEvent | null {
   if (r) return { kind: 'level', at, name: r[1], cls: r[2], level: +r[3] };
   r = /^: (\S+) has been slain\.?$/.exec(msg);
   return r ? { kind: 'slain', at, name: r[1] } : null;
+}
+
+// GLOGFIX1: the time written on a log line, and the clock the page shows. The clock runs while the log gets new lines. When it has been quiet for
+// QUIET_MS (the game looks closed) it stops at the last line seen, so Time in zone and the run timer do not keep counting after the game is closed.
+export function lineTime(line: string): number | null {
+  const m = LINE.exec(line.replace(/\r$/, ''));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
+}
+export function lastLineTime(lines: string[]): number | null {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const t = lineTime(lines[i]);
+    if (t !== null) return t;
+  }
+  return null;
+}
+export function logClock(lastSeen: number | null, now: number): { at: number; quiet: boolean } {
+  if (lastSeen === null || now - lastSeen <= QUIET_MS) return { at: now, quiet: false };
+  return { at: lastSeen, quiet: true };
 }
 
 // XP rule from the community wiki, to be checked against 1.0: full XP within 3 levels, plus 1 for every 16 character levels.

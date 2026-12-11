@@ -1,7 +1,8 @@
 // GLOG1: the Client.txt Jerry picks with the browser's file picker. Read only: every 1.5 seconds only the new bytes are read.
 // The file handle is kept in IndexedDB so reconnecting is one click (the browser asks again). Nothing is sent anywhere.
 import { useSyncExternalStore } from 'react';
-import { LOOT_EVENT, STALE_MS, applyEvents, chunkLines, finishRun, loadGlog, lootAutoMap, newRun, nextRead, parseLine, saveGlog } from './gameLogLib';
+import { pickError } from './gameLogHelp';
+import { LOOT_EVENT, STALE_MS, applyEvents, chunkLines, finishRun, lastLineTime, loadGlog, lootAutoMap, newRun, nextRead, parseLine, saveGlog } from './gameLogLib';
 import type { GlogLive, GlogSettings, LogEvent } from './gameLogLib';
 import { loadLoot, saveLoot } from './lootLib';
 
@@ -78,7 +79,8 @@ async function tick() {
       window.dispatchEvent(new Event(LOOT_EVENT));
     }
     const lastNew = got.lines.length && !plan.seed ? Date.now() : (s.lastNew ?? Date.now());
-    set({ status: 'live', error: '', data: r.data, lastNew, whispers: [...r.whispers.reverse(), ...s.whispers].slice(0, 5) });
+    const lastLine = lastLineTime(got.lines) ?? s.lastLine ?? null;
+    set({ status: 'live', error: '', data: r.data, lastNew, lastLine, whispers: [...r.whispers.reverse(), ...s.whispers].slice(0, 5) });
   } catch {
     set({ status: 'stale', error: 'The file could not be read. It may have moved, or the browser took back permission.' });
   } finally {
@@ -88,7 +90,7 @@ async function tick() {
 function start(h: PickHandle) {
   handle = h;
   offset = -1;
-  set({ status: 'live', file: h.name, error: '', lastNew: null });
+  set({ status: 'live', file: h.name, error: '', lastNew: null, lastLine: null });
   window.clearInterval(timer);
   timer = window.setInterval(() => void tick(), 1500);
   void tick();
@@ -99,7 +101,11 @@ export async function pickLog() {
   const w = window as unknown as PickerWindow;
   if (!w.showOpenFilePicker) return;
   try {
-    const [h] = await w.showOpenFilePicker({ multiple: false, types: [{ description: 'Path of Exile 2 log', accept: { 'text/plain': ['.txt'] } }] });
+    const [h] = await w.showOpenFilePicker({ multiple: false, startIn: 'documents', types: [{ description: 'Path of Exile 2 log', accept: { 'text/plain': ['.txt'] } }] }).catch((e: unknown) => {
+      set({ error: pickError(e) });
+      return [] as PickHandle[];
+    });
+    if (!h) return;
     await idb('readwrite', (s) => s.put(h, 'client'));
     start(h);
   } catch {
@@ -117,7 +123,7 @@ export async function disconnectLog() {
   handle = null;
   offset = -1;
   await idb('readwrite', (s) => s.delete('client'));
-  set({ status: supported() ? 'none' : 'unsupported', file: '', lastNew: null, error: '', whispers: [] });
+  set({ status: supported() ? 'none' : 'unsupported', file: '', lastNew: null, lastLine: null, error: '', whispers: [] });
 }
 export const startNewRun = () => set({ data: newRun(glogSnapshot().data, Date.now()) });
 export const stopRun = () => set({ data: finishRun(glogSnapshot().data, Date.now()) });

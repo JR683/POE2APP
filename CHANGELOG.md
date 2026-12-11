@@ -6,6 +6,17 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.21.44] - 2026-12-11
+
+### Added
+- Game Log: how to connect a Client.txt the browser will not open (GLOGFIX1, version 0.21.44). Chrome and Edge block any file under Program Files, and a folder junction is blocked too, so the help now shows the two PowerShell lines that make a hard link in the Documents folder (the Target is changed to where the game is installed, on the same drive) and says what to do when a game patch replaces Client.txt and breaks the link. The old list of Program Files paths to pick is gone.
+
+### Changed
+- Game Log: when the browser refuses the file picker, the page says so in plain words and points at the hard link steps, instead of staying silent. The file picker now opens in Documents.
+
+### Fixed
+- Game Log: Time in zone and the run timer no longer keep counting after the game is closed. When the log has had no new lines for 5 minutes (one named setting, QUIET_MS) they stop at the last line seen, and the tile reads Last seen in zone with a note that the game looks closed. They start again by themselves when new lines arrive.
+
 ## [0.21.43] - 2026-12-11
 
 ### Added
