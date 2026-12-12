@@ -15,6 +15,7 @@ export interface Offence {
   pobMain?: number; // MS1: set only on the copy the Show skill picker makes: Path of Building's own main skill (1-based)
   main: number; weaponSet: 1 | 2; groups: OffenceSkill[]; weapon: OffenceWeapon | null; stats: Record<string, number>;
   offhand: OffenceWeapon | null; // O1b: the off hand item (a shield or a second weapon), so dual wield can be worked out
+  critWeak?: number; // CRITW10: flat critical hit chance (percent) from Critical Weakness, set by the Offence tab, never saved
   enemy?: OffenceEnemy; // DX2: PoB's enemy options (boss kind, level, warcry power, resistances), when the build has them
 }
 

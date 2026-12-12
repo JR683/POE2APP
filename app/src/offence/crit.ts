@@ -20,16 +20,18 @@ export function critBonusOf(pack: MechanicsPack | null): number | undefined {
   return typeof v === 'number' ? v : undefined;
 }
 
-export function critOf(base: number, inc: number, baseBonus: number, bonusInc: number, never = false): Crit {
-  const chance = never ? 0 : Math.min(100, Math.round(base * (1 + inc / 100) * 100) / 100);
+// CRITW10: flat is the enemy's flat critical hit chance (Critical Weakness), added after the increased scaling; the total stays at most 100%.
+export type CritFlat = Crit & { flat?: number };
+export function critOf(base: number, inc: number, baseBonus: number, bonusInc: number, never = false, flat = 0): CritFlat {
+  const chance = never ? 0 : Math.min(100, Math.round((base * (1 + inc / 100) + flat) * 100) / 100);
   const bonus = baseBonus * (1 + bonusInc / 100);
-  return { base, inc, chance, bonus, effect: 1 + (chance / 100) * (bonus / 100), never };
+  return { base, inc, chance, bonus, effect: 1 + (chance / 100) * (bonus / 100), never, ...(flat ? { flat } : {}) };
 }
 
 const pct = (v: number): string => (v < 0 ? '\u2212' : '+') + String(Number(Math.abs(v).toFixed(2))) + '%';
 // The "Critical hits" row of the attack card (mockup HIT-A).
-export function critRow(c: Crit, hit: number): AtkRow {
-  const sub = `weapon ${fmt(c.base, 2)}%${c.inc ? `, tree and gear ${pct(c.inc)} increased` : ''}`;
+export function critRow(c: CritFlat, hit: number): AtkRow {
+  const sub = `weapon ${fmt(c.base, 2)}%${c.inc ? `, tree and gear ${pct(c.inc)} increased` : ''}${c.flat ? `, ${pct(c.flat)} Critical Weakness, added after` : ''}`;
   const fx: AtkRow['fx'] = c.never
     ? [{ text: 'cannot crit: a support says so', tone: 'nc' }]
     : [
@@ -42,7 +44,8 @@ export function critRow(c: Crit, hit: number): AtkRow {
 
 // The crit line of the maths.
 const t = (v: number): string => String(Number(v.toFixed(2)));
-export function critText(c: Crit): string {
-  const inc = c.inc ? `${t(c.base)}% \u00d7 (1 ${c.inc < 0 ? '\u2212' : '+'} ${t(Math.abs(c.inc))}%) = ` : '';
+export function critText(c: CritFlat): string {
+  const scaled = c.inc ? `${t(c.base)}% \u00d7 (1 ${c.inc < 0 ? '\u2212' : '+'} ${t(Math.abs(c.inc))}%)` : `${t(c.base)}%`;
+  const inc = c.inc || c.flat ? `${scaled}${c.flat ? ' + ' + t(c.flat) + '% (Critical Weakness)' : ''} = ` : '';
   return `critical hits: ${inc}${t(c.chance)}%; average \u00d7 (1 + ${t(c.chance)}% \u00d7 ${t(c.bonus)}%) = ${fmt(c.effect, 4)}`;
 }

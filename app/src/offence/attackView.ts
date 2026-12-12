@@ -221,7 +221,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
   const h = pk.h;
   const never = sumSupports(use.supports, skill.types, 'attack', b.set.rules).noCrit;
-  const cr = a.critBonus === undefined ? null : critOf(a.ws.critChance, pk.pool.critInc ?? 0, a.critBonus, pk.pool.critBonus ?? 0, never);
+  const cr = a.critBonus === undefined ? null : critOf(a.ws.critChance, pk.pool.critInc ?? 0, a.critBonus, pk.pool.critBonus ?? 0, never, b.o.critWeak ?? 0);
   const byType: Partial<Record<(typeof WEAPON_DMG)[number], number>> = {};
   for (const t of WEAPON_DMG) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
   const asm = { pack: DEFAULT_PACK, allProjectilesHit: false };
