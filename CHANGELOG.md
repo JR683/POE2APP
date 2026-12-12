@@ -6,6 +6,8 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-12
+
 ### Added
 - Stun and Ailment Threshold from the passive tree and jewels (D8, version stays 0.22.2): the Ailment and Stun Defence card and the Defence ranking now count your Life, worn gear, socketed jewels and the passive tree: flat and increased Stun, Ailment and Elemental Ailment Threshold lines, and the Add a percent of maximum Energy Shield lines of the 1.0 tree. Lines that need a condition (while Channelling, on Full Life) or scale with Strength or Dexterity are not counted. A Passive tree lines used list shows what was read. The Stun and ailment thresholds item is gone from What's Still Broken. New: defence/treeThreshold.ts, defence/stunTree8.test.ts.
 - Defence ranking (D7, version stays 0.22.2): a Defence ranking card on the Defence tab, above the other cards. It lists your five max hits weakest first (each with its percent of your best and the resistance or Armour behind it), a Fix first line for the weakest type, the layers against the example hit ranked by how much they stop (Armour, Resistance, Evade, Deflect, Block), the Life, Energy Shield and Ward split, and your recovery and Stun and Ailment Thresholds. It only re-orders numbers the Defence tab already works out; no new formulas. The No full defence ranking yet item is gone from What's Still Broken. New: defence/rank.ts, DefenceRank.tsx, defence/rank7.test.ts.
