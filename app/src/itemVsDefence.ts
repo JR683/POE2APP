@@ -37,7 +37,7 @@ export interface DefenceCompareInput { character: DefenceCharacter | null | unde
 
 export const DEF_NOT_COUNTED = [
   'Your passive tree and skill supports', 'The rest of your gear and the enemy', 'Percent bonuses on life, mana, energy shield, armour and evasion (flat lines are added as they read)',
-  'Base armour, evasion, energy shield and ward of the item (shown only)', 'Flat armour and evasion lines, stun threshold, movement speed, attributes (shown only)', 'Bonded runes (they need the matching second item)',
+  'Base armour, evasion, energy shield and ward of the item (shown only)', 'Flat armour and evasion lines, movement speed, attributes (shown only); stun threshold lines (worked out)', 'Bonded runes (they need the matching second item)',
 ];
 const LABELS: Record<VsTone, string> = { better: 'Better for your build', mixed: 'Mixed', worse: 'Worse for your build', unknown: "Can't tell" };
 const PROPS: [string, string, 'armour' | 'evasion' | 'energyShield' | 'ward'][] = [['Armour', 'Armour', 'armour'], ['Evasion', 'Evasion Rating', 'evasion'], ['Energy Shield', 'Energy Shield', 'energyShield'], ['Runic Ward', 'Runic Ward', 'ward']];
@@ -278,5 +278,5 @@ function labelLines(lines: DefLine[], itemClass: string): DefLine[] {
 const flatText = (v: VsVerdict): VsVerdict => ({ ...v, text: v.text.replace(': not in the numbers above.', ": added as a flat change, without the percent bonuses of your passive tree.") });
 export const DEF_COUNTED_NOTES = [
   'Your passive tree and skill supports', 'The rest of your gear and the enemy', "Percent bonuses from your passive tree on life, mana, energy shield, armour and evasion (the item's own armour, evasion and energy shield, and flat lines, are added as they read)",
-  'Ward of the item (shown only)', 'Flat armour and evasion lines on belts, rings and amulets, stun threshold, movement speed, attributes (shown only)', 'Bonded runes (they need the matching second item)',
+  'Ward of the item (shown only)', 'Flat armour and evasion lines on belts, rings and amulets, movement speed, attributes (shown only); stun threshold lines (worked out)', 'Bonded runes (they need the matching second item)',
 ];

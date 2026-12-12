@@ -821,5 +821,9 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec-note { margin: 4px 0; color: #f3d27a; font-size: 0.86rem; }
 .rec-hint { margin: 4px 0 0; color: var(--muted); font-size: 0.8rem; }
 .rec-yours span { color: var(--muted); font-size: 0.84rem; }
+/* D4b: the Ailment and Stun Defence card. */
+.ail-stun-list { margin: 8px 0 0; padding-left: 18px; }
+.ail-stun-list li { margin: 3px 0; font-size: 0.86rem; }
+.ail-stun-t td { vertical-align: top; }
 /* G3: Save to Build Planner. */
 .gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }
