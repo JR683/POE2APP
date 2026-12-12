@@ -855,3 +855,5 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .ail-stun-t td { vertical-align: top; }
 /* G3: Save to Build Planner. */
 .gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }
+/* SK2: My skills and supports on the Skill & Supports tab. */
+.sk-mine { margin-bottom: 12px; }

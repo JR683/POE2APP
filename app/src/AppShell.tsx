@@ -24,6 +24,7 @@ const TreeView = lazy(() => import('./tree/TreeView'));
 const BuildPlanner = lazy(() => import('./BuildPlanner'));
 const LootTracker = lazy(() => import('./LootTracker'));
 const GameLog = lazy(() => import('./GameLog'));
+const SkillsPage = lazy(() => import('./SkillsPage'));
 
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
@@ -81,6 +82,10 @@ export default function App() {
               <DataSettings />
               <WhatsNew />
             </>
+          ) : active === 'skills' ? (
+            <Suspense fallback={<section className="card"><p className="soon">Loading Skill &amp; Supports...</p></section>}>
+              <SkillsPage character={character} />
+            </Suspense>
           ) : active === 'recs' ? (
             <Recommendations character={character} />
           ) : (

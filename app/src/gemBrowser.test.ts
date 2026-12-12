@@ -69,8 +69,8 @@ describe('G1b the browser card', () => {
     expect(h).toContain('<dt>Needs</dt><dd>Projectile</dd>');
     expect(h).toContain('not in the damage number yet');
   });
-  it('is in the Build Planner, and its styles are in the app', () => {
-    expect(renderToStaticMarkup(createElement(BuildPlanner, { character: null }))).toContain('Skill &amp; Supports');
+  it('is no longer in the Build Planner, and its styles are in the app', () => {
+    expect(renderToStaticMarkup(createElement(BuildPlanner, { character: null }))).not.toContain('Find a gem');
     for (const c of ['.gm-3', '.gm-list', '.gm-t', '.gm-chips']) expect(css).toContain(c);
   });
 });
