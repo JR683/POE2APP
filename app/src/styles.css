@@ -717,3 +717,34 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rail-art { margin-top: auto; position: sticky; bottom: 0; align-self: center; width: 220px; z-index: 0; pointer-events: none; user-select: none; }
 .rail-art img { display: block; height: auto; width: 262px; max-width: none; margin-left: -21px; margin-bottom: -6px; opacity: 0.8; clip-path: inset(0 21px 0 21px); filter: drop-shadow(0 0 14px rgba(241,196,107,0.38)) drop-shadow(0 0 34px rgba(241,196,107,0.16)); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 22%, #000 100%); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 22%, #000 100%); }
 @media (max-height: 899px), (max-width: 720px) { .rail-art { display: none; } }
+
+/* G1b: the Skill & Supports browser card in the Build Planner (mockups GEMS-G-A and GEMS-G-C). */
+.gm-plan { margin-top: 12px; }
+.gm h2 { margin: 0 0 4px; }
+.gm-sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+.gm-row { display: grid; gap: 12px; align-items: start; }
+.gm-3 { grid-template-columns: 260px minmax(0, 1fr) 340px; }
+.gm-filt { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+.gm-filt label, .gm-lab { font-family: Cinzel, serif; font-size: 0.7rem; color: var(--gold); text-transform: uppercase; }
+.gm-in { background: #080b18; border: 1px solid var(--line); border-radius: 4px; color: #e6e8f2; padding: 5px 8px; font-size: 0.85rem; }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.gm-chips .chip { background: none; cursor: pointer; font-family: inherit; }
+.gm-chips .chip.on { border-color: var(--gold); color: #ffe6a8; }
+.gm-count { font-size: 0.78rem; margin: 0; }
+.gm-list { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow-y: auto; }
+.gm-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 4px; font-size: 0.88rem; }
+.gm-list li.on { background: #d4af5a1c; box-shadow: inset 2px 0 var(--gold); }
+.gm-list button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gm-list small, .gm-t small { display: block; color: var(--muted); font-size: 0.74rem; }
+.gm-t { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.gm-t th, .gm-t td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: middle; }
+.gm-t th { color: var(--gold); font-family: Cinzel, serif; font-size: 0.72rem; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+.gm-t .n { text-align: right; white-space: nowrap; }
+.gm-good { color: #7be0a6; }
+.gm-bad { color: #ff9aa6; }
+.gm-mut { color: var(--muted); }
+.gm-dim { opacity: 0.6; }
+.gm-h3r { float: right; font-family: inherit; font-size: 0.78rem; }
+.gm-btns { margin-top: 8px; }
+@media (max-width: 1200px) { .gm-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 720px) { .gm-3 { grid-template-columns: minmax(0, 1fr); } }
