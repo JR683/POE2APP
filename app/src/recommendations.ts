@@ -10,6 +10,7 @@ import { supportLine } from './offence/planSkillsView';
 import type { SupMark } from './offence/planSkillsView';
 import type { Offence } from './offence/skills';
 import type { Advice, Candidate } from './tree/nodeAdvisor';
+import { defaultSkill } from './recommendationsFallback';
 
 export type Priority = 'high' | 'medium' | 'low';
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
@@ -204,7 +205,7 @@ export interface Recommendations {
 // Everything the tab shows; pass another skill to switch the stats and supports.
 export function buildRecommendations(i: RecInput): Recommendations {
   const skills = skillOptions(i.character, i.set);
-  const skill = i.skill ?? skills.find((s) => s.main)?.name ?? skills[0]?.name ?? null;
+  const skill = i.skill ?? defaultSkill(i.character, i.set, skills).skill;
   const own = skills.find((s) => s.name === skill && s.source === 'build');
   const linked = i.linked ?? own?.linked ?? [];
   return {

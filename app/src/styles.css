@@ -816,5 +816,10 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec-tags { color: var(--muted); font-size: 0.82rem; margin: 0 0 4px; }
 .rec h4 { margin: 8px 0 2px; font-size: 0.9rem; color: #f0f1f8; }
 @media (max-width: 720px) { .rec-grid { grid-template-columns: minmax(0, 1fr); } }
+/* REC1c: the skill dropdown and Your Skills. */
+.rec-select { min-width: 220px; max-width: 100%; padding: 5px 8px; background: #070a14; color: #e6e8f2; border: 1px solid var(--line); border-radius: 3px; font: inherit; }
+.rec-note { margin: 4px 0; color: #f3d27a; font-size: 0.86rem; }
+.rec-hint { margin: 4px 0 0; color: var(--muted); font-size: 0.8rem; }
+.rec-yours span { color: var(--muted); font-size: 0.84rem; }
 /* G3: Save to Build Planner. */
 .gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }

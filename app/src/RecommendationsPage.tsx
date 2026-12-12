@@ -9,6 +9,7 @@ import { loadTree } from './offence/modPool';
 import type { Character } from './pobImport';
 import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, supportsForSkill, weakestGear } from './recommendations';
 import type { Priority, RecCharacter, Recommendations as Recs, SkillOption, StatGroup } from './recommendations';
+import { defaultSkill } from './recommendationsFallback';
 import { adviceFor, loadAdvisorGame } from './tree/advisorView';
 import type { Advice } from './tree/nodeAdvisor';
 
@@ -33,14 +34,17 @@ function Note({ text }: { text: string }) {
 export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery }: RecsViewProps) {
   const c = character ?? EMPTY;
   const skills = useMemo(() => skillOptions(c, set), [c, set]);
-  const main = character ? skills.find((s) => s.main)?.name ?? null : null;
+  const dflt = defaultSkill(character, set, skills);
+  const main = dflt.source === 'none' ? null : dflt.skill;
   const chosen = pick ?? main ?? undefined;
   const skill = chosen ?? skills[0]?.name ?? null;
   const own = skills.find((s) => s.name === skill && s.source === 'build');
   const rec: Recs = pack
     ? buildRecommendations({ character: c, pack, set, skill: skill ?? undefined, advice })
     : { defence: { gaps: [], note: '' }, gear: weakestGear(c.gear), skills, skill, gearStats: skill ? gearStatsForSkill(set, skill) : null, supports: skill ? supportsForSkill(set, skill, own?.linked ?? []) : null, passives: advice ? { status: advice.status, top: advice.candidates.slice(0, 5) } : null };
-  const list = searchSkills(skills, query, 12);
+  const list = searchSkills(skills, query, skills.length);
+  const weaponNote = pick === null && dflt.source !== 'main' && dflt.source !== 'build' ? dflt.note : null;
+  const options = skill && !list.some((o) => o.name === skill) ? [...list, ...skills.filter((o) => o.name === skill)] : list;
   const switched = skill !== null && main !== null && skill !== main;
   const linkedHere = skills.find((s) => s.name === skill && s.source === 'build');
 
@@ -136,18 +140,24 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
       </section>
       <section className="card rec-pick">
         <h3>Skill</h3>
-        <p className="rec-cur">Showing: <b>{skill ?? 'none'}</b>{main && skill === main ? ' (your main skill)' : ''}{linkedHere ? ', linked supports: ' + (linkedHere.linked.join(', ') || 'none') : ''}</p>
+        <p className="rec-cur">Showing: <b>{skill ?? 'none'}</b>{dflt.source === 'main' && skill === main ? ' (your main skill)' : ''}{dflt.source === 'build' && skill === main ? ' (your first imported skill)' : ''}{dflt.source === 'weapon' && skill === main ? ' (matched from your equipped weapon)' : ''}{linkedHere ? ', linked supports: ' + (linkedHere.linked.join(', ') || 'none') : ''}</p>
+        {weaponNote ? <p className="rec-note">{weaponNote}</p> : null}
+        {dflt.yourSkills.length ? (
+          <div className="rec-bar rec-yours">
+            <span>Your Skills:</span>
+            {dflt.yourSkills.map((n) => (
+              <button key={n} type="button" className={n === skill ? 'chip on' : 'chip'} aria-pressed={n === skill} onClick={() => onPick(n)}>{n}</button>
+            ))}
+          </div>
+        ) : null}
         <div className="rec-bar">
           <input className="gm-in" type="search" aria-label="Search skills" placeholder="name or tag" value={query} onChange={(e) => onQuery(e.target.value)} />
+          <select className="rec-select" aria-label="Skill" value={skill ?? ''} onChange={(e) => onPick(e.target.value)}>
+            {options.map((o: SkillOption) => <option key={o.name} value={o.name}>{o.name}</option>)}
+          </select>
           {switched ? <button type="button" className="off-btn" onClick={() => onPick(null)}>Reset to main skill</button> : null}
         </div>
-        {list.length ? (
-          <ul className="rec-opts">
-            {list.map((o: SkillOption) => (
-              <li key={o.name}><button type="button" className={o.name === skill ? 'chip on' : 'chip'} aria-pressed={o.name === skill} onClick={() => onPick(o.name)}>{o.name}</button> <small>{o.sub}</small></li>
-            ))}
-          </ul>
-        ) : <Note text={set ? 'No skill matches.' : NO_GEMS} />}
+        {list.length ? <p className="rec-hint">{list.length} skill(s) in the list.</p> : <Note text={set ? 'No skill matches.' : NO_GEMS} />}
       </section>
       <div className="rec-grid">
         <section className="card"><h3>Defence Gaps</h3>{defence()}</section>
