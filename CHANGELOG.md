@@ -6,6 +6,8 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-12
+
 ### Changed
 - Offence top card when Path of Building exports 0 DPS (O9, version stays 0.23.0): the Main skill card now shows the app's own Hit, Rate and DPS for the skill the damage cards below already use, with a POE2APP estimate badge and a note that names the skill and what is and is not counted, instead of the Path of Building did not work out DPS box. If the app cannot work the skill out either, the card still says so and adds why. When Path of Building exports DPS the card is unchanged. New: offence/summary9.ts, offence/summary9.test.ts.
 
