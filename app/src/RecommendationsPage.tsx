@@ -14,6 +14,8 @@ import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, su
 import type { Priority, RecCharacter, Recommendations as Recs, SkillOption } from './recommendations';
 import { defaultSkill, weaponKind } from './recommendationsFallback';
 import ManualSkillPicker from './ManualSkillPicker';
+import { REC_SECTIONS, isWeakSlot, pickSlots, shortSlot } from './recLayoutLib';
+import type { SlotGroup } from './recAdvice';
 import { adviceFor, loadAdvisorGame } from './tree/advisorView';
 import type { Advice } from './tree/nodeAdvisor';
 
@@ -44,8 +46,35 @@ function How({ title, steps }: { title: string; steps: string[] }) {
   );
 }
 
+// REC3: the jump bar at the top; each button scrolls to its section.
+export function JumpBar() {
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <nav className="rec-jump" aria-label="Recommendation sections">
+      {REC_SECTIONS.map((s) => <button key={s.id} type="button" className="rec-jlink" data-target={s.id} onClick={() => go(s.id)}>{s.label}</button>)}
+    </nav>
+  );
+}
+// REC3: the slot filter pills; a dot marks a slot that is among the weakest.
+export function SlotPills({ groups, sel, weak, onSel }: { groups: SlotGroup[]; sel: string; weak: string[]; onSel: (s: string) => void }) {
+  return (
+    <div className="rec-pills" role="group" aria-label="Gear slot">
+      <button type="button" className="rec-pill" aria-pressed={sel === 'all'} onClick={() => onSel('all')}>All slots</button>
+      {groups.map((g) => {
+        const w = isWeakSlot(g.slot, weak);
+        return (
+          <button key={g.slot} type="button" className={w ? 'rec-pill rec-weak' : 'rec-pill'} aria-pressed={sel === g.slot} title={w ? 'One of your weakest gear slots' : undefined} onClick={() => onSel(g.slot)}>
+            {shortSlot(g.slot)}{w ? <i className="rec-dot" /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery, log, picking = false }: RecsViewProps) {
   const [picker, setPicker] = useState(picking);
+  const [slot, setSlot] = useState('all');
   const id = character as { className?: string; ascendancy?: string } | null;
   const c = character ?? EMPTY;
   const stage = stageFor(c.level || 1, log);
@@ -111,11 +140,15 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
     if (!skill || !gs) return <Note text="Pick a skill below." />;
     if (!gs.found) return <Note text={'No gem data for ' + skill + '.'} />;
     const tags = cleanTags(set, skill);
+    const all = slotStats(character, gs, stage);
+    const view = pickSlots(all, slot);
     return (
       <>
         <p className="rec-tags">{(tags.length ? tags : gs.tags).join(', ')}</p>
         <p className="rec-stage">Getting gear in {stage.label}: {stage.get}</p>
-        {slotStats(character, gs, stage).map((g) => (
+        <SlotPills groups={all} sel={view.sel} weak={rec.gear.map((x) => x.slot)} onSel={setSlot} />
+        <div className={view.sel === 'all' ? 'rec-slots' : 'rec-slots one'}>
+        {view.shown.map((g) => (
           <div key={g.slot} className="rec-slot">
             <h4>{g.slot}</h4>
             <span className="rec-why">{g.why}</span>
@@ -127,6 +160,7 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
             {g.how ? <p className="rec-tip">How to get it: {g.how}</p> : null}
           </div>
         ))}
+        </div>
       </>
     );
   };
@@ -210,12 +244,15 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
         </div>
         {list.length ? <p className="rec-hint">{list.length} skill(s) in the list.</p> : <Note text={set ? 'No skill matches.' : NO_GEMS} />}
       </section>
+      <JumpBar />
       <div className="rec-grid">
-        <section className="card"><h3>Defence Gaps</h3>{defence()}</section>
-        <section className="card"><h3>Weakest Gear Slots</h3>{gear()}</section>
-        <section className="card"><h3>Gear Stats to Look For{skill ? ': ' + skill : ''}</h3>{stats()}</section>
-        <section className="card"><h3>Compatible Supports{skill ? ': ' + skill : ''}</h3>{supports()}</section>
-        <section className="card"><h3>Top Passive Nodes</h3>{passives()}</section>
+        <section id="rec-gaps" className="card rec-sec"><h3>Defence Gaps</h3>{defence()}</section>
+        <section id="rec-weakest" className="card rec-sec"><h3>Weakest Gear Slots</h3>{gear()}</section>
+      </div>
+      <section id="rec-gear" className="card rec-sec"><h3>Gear Stats to Look For{skill ? ': ' + skill : ''}</h3>{stats()}</section>
+      <div className="rec-grid">
+        <section id="rec-supports" className="card rec-sec"><h3>Compatible Supports{skill ? ': ' + skill : ''}</h3>{supports()}</section>
+        <section id="rec-passives" className="card rec-sec"><h3>Top Passive Nodes</h3>{passives()}</section>
       </div>
     </div>
   );

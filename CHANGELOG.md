@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Changed
+- Recommendations layout (REC3, version stays 0.22.2): a jump bar at the top (Defence Gaps, Weakest Gear, Gear Stats, Supports, Passives) scrolls to each section. Defence Gaps and Weakest Gear Slots sit side by side, Gear Stats to Look For runs the full width with slot pills (All slots, or one slot; your weakest slots have an amber dot) and shows the slots in two columns, and Compatible Supports and Top Passive Nodes sit side by side, so there is no empty half screen. Section titles, slot titles and the How to close the gap and How to upgrade headers are bold and gold. New: recLayoutLib.ts, recLayout.test.ts.
+
 ## [0.22.2] - 2026-12-12
 
 ### Fixed

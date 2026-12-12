@@ -835,6 +835,21 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec-slot { padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
 .rec-below { color: #ffb0b8; border-color: #8a3a44; }
 .rec .chip { margin-left: 8px; font-size: 0.72rem; }
+.rec .card h3, .rec .rec-slot h4 { font-weight: 700; color: var(--gold-hi); }
+.rec .rec-slot h4 { margin: 0 0 4px; font-size: 1.02rem; }
+.rec .rec-how span { font-weight: 700; color: var(--gold-hi); font-size: 0.8rem; }
+.rec-sec { scroll-margin-top: 70px; }
+.rec-jump { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.rec-jlink, .rec-pill { padding: 3px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.rec-jlink:hover, .rec-pill:hover, .rec-jlink:focus-visible, .rec-pill:focus-visible { border-color: var(--gold); }
+.rec-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.rec-pill[aria-pressed="true"] { background: var(--purple); border-color: var(--purple-2); color: #fff; }
+.rec-pill.rec-weak { border-color: #8a7431; }
+.rec-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #f3a33a; }
+.rec-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rec-slots.one { grid-template-columns: minmax(0, 1fr); }
+.rec-slots .rec-slot { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+@media (max-width: 720px) { .rec-slots { grid-template-columns: minmax(0, 1fr); } }
 /* SK1b: the in-app skill and support picker. */
 .sk { margin-top: 8px; padding: 8px 10px; border: 1px solid #8a7431; border-radius: 4px; background: rgba(7, 10, 20, 0.6); }
 .sk-lead { margin: 0 0 6px; color: var(--muted); font-size: 0.84rem; }
