@@ -764,3 +764,5 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .gm-pick { width: 100%; margin: 4px 0 8px; }
 .gm-nums td { padding: 4px 6px; }
 .gm-change { color: #d8cfae; }
+/* G3: Save to Build Planner. */
+.gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }

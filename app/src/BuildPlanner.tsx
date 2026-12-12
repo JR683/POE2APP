@@ -40,6 +40,7 @@ function download(name: string, text: string): void {
 
 // G1b: the Skill & Supports browser card (mockups GEMS-G-A and GEMS-G-C) sits under the plan.
 import GemBrowser from './GemBrowser';
+import { PlanLink } from './planGems';
 
 export default function BuildPlanner({ character }: { character: Character | null }) {
   const [tree, setTree] = useState<PlanTree>('loading');
@@ -49,10 +50,12 @@ export default function BuildPlanner({ character }: { character: Character | nul
     return () => { live = false; };
   }, []);
   const game = usePlanGame();
+  const [round, setRound] = useState(0);
+  const link = { load: () => loadPlan(), save: (p: Plan) => { const ok = savePlan(p); setRound(round + 1); return ok; } };
   return (
     <>
-      <PlannerBody character={character} tree={tree} initialPlan={loadPlan()} game={game} />
-      <div className="def plan gm-plan"><GemBrowser gems={game?.gems ?? null} /></div>
+      <PlannerBody key={round} character={character} tree={tree} initialPlan={loadPlan()} game={game} />
+      <div className="def plan gm-plan"><PlanLink.Provider value={link}><GemBrowser gems={game?.gems ?? null} /></PlanLink.Provider></div>
     </>
   );
 }

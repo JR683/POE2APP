@@ -33,10 +33,17 @@ function SetupCard({ v, have, options, onAdd, onDrop, onRemove }: { v: SetupView
   );
 }
 
+// G3: Your setup starts from the skill in your Build Planner plan, and Save to Build Planner puts it in the plan (planGems.ts).
+import { useContext } from 'react';
+import { PlanLink, setupFromPlan, withSkillSetup } from './planGems';
+
 export default function GemCompare({ gems, skill, fits, start = {} }: { gems: GemSet; skill: string; fits: FitRow[]; start?: CompareStart }) {
+  const link = useContext(PlanLink);
+  const [from] = useState(() => (link ? { plan: link.load() !== null, setup: setupFromPlan(link.load(), skill) } : null));
   const top = gems.gems?.gems.find((g) => !g.support && g.name === skill)?.maxLevel ?? 20;
-  const [level, setLevel] = useState(start.level ?? Math.min(20, top));
-  const [setups, setSetups] = useState<string[][]>(start.setups?.length ? start.setups.slice(0, MAX_SETUPS) : [[]]);
+  const [level, setLevel] = useState(start.level ?? Math.min(from?.setup?.level || 20, top));
+  const [setups, setSetups] = useState<string[][]>(start.setups?.length ? start.setups.slice(0, MAX_SETUPS) : [from?.setup?.supports.slice(0, MAX_SUPPORTS) ?? []]);
+  const [saved, setSaved] = useState('');
   const options = fits.filter((f) => f.fits).map((f) => f.name);
   const yours = setups[0];
   const gains = supportGains(gems, skill, level, yours);
@@ -47,6 +54,13 @@ export default function GemCompare({ gems, skill, fits, start = {} }: { gems: Ge
   const add = (i: number, name: string): void => {
     if (!setups[i].includes(name) && setups[i].length < MAX_SUPPORTS) put(i, [...setups[i], name]);
   };
+  const save = (): void => {
+    if (!link) return;
+    const r = withSkillSetup(link.load(), gems, skill, level, yours);
+    setSaved(r.ok && r.plan && !link.save(r.plan) ? 'This browser did not keep the plan (storage is full or blocked), so nothing was saved.' : r.message);
+  };
+  const fromText = !from ? '' : !from.plan ? 'Make a plan in the Build Planner first: then Save to Build Planner puts this setup in it.'
+    : from.setup ? `Your setup is from your plan: level ${from.setup.level}, ${from.setup.supports.length} support${from.setup.supports.length === 1 ? '' : 's'}.` : `${skill} is not in your plan yet: Save to Build Planner adds it.`;
   return (
     <>
       <section className="card def-card">
@@ -91,7 +105,14 @@ export default function GemCompare({ gems, skill, fits, start = {} }: { gems: Ge
             <SetupCard key={i} v={v} have={setups[i]} options={options} onAdd={(s) => add(i, s)} onDrop={(s) => put(i, setups[i].filter((x) => x !== s))} onRemove={i > 0 ? () => setSetups(setups.filter((_, j) => j !== i)) : undefined} />
           ))}
         </div>
-        <p className="def-hint">Nothing is saved yet: putting a setup into your plan and the .build file comes next.</p>
+        {fromText ? <p className="def-hint">{fromText}</p> : null}
+        {link ? (
+          <div className="off-btns gm-btns">
+            <button type="button" className="off-btn" onClick={save}>Save to Build Planner</button>
+            <span className="def-hint">Saves Your setup (skill, level and supports) in your plan and its .build file.</span>
+          </div>
+        ) : <p className="def-hint">Open this in the Build Planner to save a setup to your plan.</p>}
+        {saved ? <p className="gm-saved" role="status">{saved}</p> : null}
       </section>
     </>
   );
