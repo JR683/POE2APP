@@ -835,6 +835,20 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec-slot { padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
 .rec-below { color: #ffb0b8; border-color: #8a3a44; }
 .rec .chip { margin-left: 8px; font-size: 0.72rem; }
+/* SK1b: the in-app skill and support picker. */
+.sk { margin-top: 8px; padding: 8px 10px; border: 1px solid #8a7431; border-radius: 4px; background: rgba(7, 10, 20, 0.6); }
+.sk-lead { margin: 0 0 6px; color: var(--muted); font-size: 0.84rem; }
+.sk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.sk-bar b { color: #ffe6a8; }
+.sk-found, .sk-sups { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.sk .chip { margin-left: 0; background: none; cursor: pointer; font: inherit; font-size: 0.8rem; }
+.sk .chip.on { border-color: var(--gold); color: #ffe6a8; }
+.sk-nofit { opacity: 0.6; }
+.sk-row { padding: 6px 0; border-top: 1px solid var(--line); }
+.sk-main { border-left: 2px solid var(--gold); padding-left: 8px; }
+.sk-lv { width: 4em; padding: 2px 4px; background: #070a14; color: #e6e8f2; border: 1px solid var(--line); border-radius: 3px; font: inherit; }
+.sk-pick { margin: 4px 0 0; }
+.sk-toggle { margin-top: 6px; }
 /* D4b: the Ailment and Stun Defence card. */
 .ail-stun-list { margin: 8px 0 0; padding-left: 18px; }
 .ail-stun-list li { margin: 3px 0; font-size: 0.86rem; }

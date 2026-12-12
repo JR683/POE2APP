@@ -18,6 +18,7 @@ import ItemSkillsCard from './ItemSkillsCard';
 import SupportsCard from './offence/SupportsCard';
 import { loadGemSet } from './offence/gemLoader';
 import SourcesCard from './offence/SourcesCard';
+import ManualSkillPicker from './ManualSkillPicker';
 import { buildModPool, loadTree } from './offence/modPool';
 import OtherPanel from './offence/OtherCards';
 import GemChecks from './offence/GemChecksCard';
@@ -104,7 +105,7 @@ function WeaponCard({ w }: { w: WeaponView }) {
   );
 }
 
-function Skills({ rows }: { rows: SkillRow[] }) {
+function Skills({ rows, children }: { rows: SkillRow[]; children?: ReactNode }) {
   return (
     <section className="card def-card">
       <h3>Skills in this build</h3>
@@ -127,6 +128,7 @@ function Skills({ rows }: { rows: SkillRow[] }) {
           </table>
         </div>
       ) : <p className="muted">No skills were found in this build.</p>}
+      {children}
       <p className="def-hint">Only the main skill has numbers in the Path of Building export. When it exported 0, the main skill card offers the weapon attacks above, worked out here from skill and weapon only.</p>
     </section>
   );
@@ -160,7 +162,7 @@ function AltCard({ a, onBack }: { a: AltItem; onBack: () => void }) {
   );
 }
 
-type OffenceChar = { offence?: Offence; tree?: CharacterTree; gear?: GearItem[]; level?: number };
+type OffenceChar = { offence?: Offence; tree?: CharacterTree; gear?: GearItem[]; level?: number; className?: string; ascendancy?: string };
 interface BodyProps { character: OffenceChar | null; set: PackSet | null; game: GameData | null; packId?: string | null; initialPick?: string | null; initialMain?: MainSave | null }
 // Everything the tab shows, from props only, so tests can render it without fetch.
 export function OffenceBody({ character: base, set, game, packId = null, initialPick = null, initialMain }: BodyProps) {
@@ -190,18 +192,21 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
     saveMainPick(next);
     setSaved(next);
   };
-  const alt = buildAltView(v.main, base, game.bases, game.index, pack, game.skills ?? null);
+  // SK1b: a main skill picked in the app is worked out from the skill and weapon.
+  const mainG = o1?.groups[(o1.main ?? 1) - 1];
+  const manual = mainG?.source === 'manual' && !picked;
+  const alt = buildAltView(manual ? { ...v.main, status: 'not-worked-out' } : v.main, manual && o1 ? { ...base, offence: { ...o1, main: 0 } } : base, game.bases, game.index, pack, game.skills ?? null);
     const ws = weaponOf(character.offence, game.bases, game.index, pack);
   const cls = game.bases.find((b) => b.name === character.offence?.weapon?.base)?.itemClass ?? null;
   const pool = buildModPool({ ...character, weaponClass: cls }, game.tree ?? null, game.mods ?? null);
   const bad = picked ? notWorked(o2, game.gems, game.skills, ws, cls) : null;
   const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
   const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
-  const chosen = alt.items.find((i) => i.name === pick) ?? null;
+  const chosen = alt.items.find((i) => i.name === (pick ?? (manual ? mainG?.name : null))) ?? null;
   const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">
-      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick(null)} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} />}<WeaponCard w={wv} /></div>
+      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick('')} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} />}<WeaponCard w={wv} /></div>
       {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
@@ -210,7 +215,9 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
       </SourcesCard>}
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
-        <Skills rows={v.skills} />
+        <Skills rows={v.skills}>
+          {base.className ? <ManualSkillPicker character={{ className: base.className, ascendancy: base.ascendancy ?? '', level: base.level ?? 1 }} set={game.gems ?? null} /> : null}
+        </Skills>
         <section className="card def-card">
           <h3>Not worked out yet</h3>
           <ul className="todo">{v.notWorkedOut.map((t) => <li key={t}>{t}</li>)}</ul>

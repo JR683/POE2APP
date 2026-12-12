@@ -13,6 +13,7 @@ import type { Character } from './pobImport';
 import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, supportsForSkill, weakestGear } from './recommendations';
 import type { Priority, RecCharacter, Recommendations as Recs, SkillOption } from './recommendations';
 import { defaultSkill, weaponKind } from './recommendationsFallback';
+import ManualSkillPicker from './ManualSkillPicker';
 import { adviceFor, loadAdvisorGame } from './tree/advisorView';
 import type { Advice } from './tree/nodeAdvisor';
 
@@ -25,6 +26,7 @@ export interface RecsViewProps {
   character: RecCharacter | null; pack: MechanicsPack | null; set: GemSet | null; advice: Advice | null;
   pick: string | null; query: string; onPick: (name: string | null) => void; onQuery: (q: string) => void;
   log?: { zone: Zone | null; level: number | null } | null;
+  picking?: boolean;
 }
 
 function Pri({ p }: { p: Priority }) {
@@ -42,7 +44,9 @@ function How({ title, steps }: { title: string; steps: string[] }) {
   );
 }
 
-export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery, log }: RecsViewProps) {
+export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery, log, picking = false }: RecsViewProps) {
+  const [picker, setPicker] = useState(picking);
+  const id = character as { className?: string; ascendancy?: string } | null;
   const c = character ?? EMPTY;
   const stage = stageFor(c.level || 1, log);
   const eq = equippedGems(character, set);
@@ -182,6 +186,8 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
           </ul>
         ) : null}
         <p className="rec-hint">{eq.note}</p>
+        {character ? <button type="button" className="off-btn sk-toggle" aria-expanded={picker} onClick={() => setPicker(!picker)}>{picker ? 'Close the skill picker' : '+ Pick my skills & supports'}</button> : null}
+        {character && picker ? <ManualSkillPicker character={{ className: id?.className ?? '', ascendancy: id?.ascendancy ?? '', level: c.level || 1 }} set={set} /> : null}
       </section>
       <section className="card rec-pick">
         <h3>Skill</h3>

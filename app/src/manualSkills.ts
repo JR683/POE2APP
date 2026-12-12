@@ -88,7 +88,10 @@ export function mergeManualSkills<T extends Character>(c: T, list: ManualSetup[]
   const sorted = [...picks.filter((m) => m.main), ...picks.filter((m) => !m.main)];
   const o: Offence = c.offence ?? { main: 1, weaponSet: 1, groups: [], weapon: weaponFrom(c.gear?.find((g) => g.slot === 'Weapon 1')), offhand: weaponFrom(c.gear?.find((g) => g.slot === 'Weapon 2')), stats: {} };
   const kept = o.groups.filter((g) => !sorted.some((m) => m.skill === g.name));
-  return { ...c, mainSkill: sorted[0].skill, offence: { ...o, main: 1, pobMain: undefined, groups: [...sorted.map(groupOf), ...kept] } };
+  // SK1b: exported DPS was for the old main skill.
+  const same = o.groups[o.main - 1]?.name === sorted[0].skill;
+  const stats = same ? o.stats : Object.fromEntries(Object.entries(o.stats).filter(([k]) => !/DPS$|^Average|^Speed$|^Cooldown$/.test(k)));
+  return { ...c, mainSkill: sorted[0].skill, offence: { ...o, main: 1, pobMain: undefined, stats, groups: [...sorted.map(groupOf), ...kept] } };
 }
 
 const has = (s: string, q: string): boolean => s.toLowerCase().includes(q.trim().toLowerCase());

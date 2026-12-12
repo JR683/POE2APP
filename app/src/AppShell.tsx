@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import CharacterView from './CharacterView';
 import Dashboard from './Dashboard';
 import ItemView from './ItemView';
@@ -16,6 +16,7 @@ import { TREE_ART_CREDIT } from './treeArtLib';
 import { useBackground } from './useBackground';
 import { DEFAULT_NAV, NAV } from './navItems';
 import { clearCharacter, loadCharacter, saveCharacter } from './pobImport';
+import { loadManual, mergeManualSkills, onManualChange } from './manualSkills';
 import type { Character } from './pobImport';
 import { APP_VERSION, GGG_NOTICE } from './version';
 
@@ -27,7 +28,11 @@ const GameLog = lazy(() => import('./GameLog'));
 export default function App() {
   const [active, setActive] = useState<string>(DEFAULT_NAV);
   const current = NAV.find((n) => n.id === active) ?? NAV[0];
-  const [character, setCharacter] = useState<Character | null>(() => loadCharacter());
+  const [imported, setCharacter] = useState<Character | null>(() => loadCharacter());
+  // SK1b: in-app skill picks, merged for every tab.
+  const [picks, setPicks] = useState(0);
+  useEffect(() => onManualChange(() => setPicks((n) => n + 1)), []);
+  const character = useMemo(() => (imported ? mergeManualSkills(imported, loadManual(imported)) : null), [imported, picks]);
   const bg = useBackground(active);
   const importCharacter = (c: Character) => {
     saveCharacter(c);
