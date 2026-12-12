@@ -6,6 +6,8 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-12
+
 ### Fixed
 - Damage conversion and dual wielding text (O8d, version stays 0.22.1): an attack skill that turns physical damage into another type (Charged Slash, 75% to lightning) now moves that damage out of physical, scales it with the increased and more damage of both types, and shows it under the new type in the damage breakdown. With two weapons the attack time line now writes both hands and the 1.30 dual wielding bonus, and Sand Scour's 35% less damage while dual wielding is tested. The Duelist tree check and the issue list are updated (Charged Slash and the time line are no longer listed). New: convert.ts, convert8.test.ts.
 
