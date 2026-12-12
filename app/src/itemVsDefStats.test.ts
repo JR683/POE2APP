@@ -63,17 +63,17 @@ describe('item armour, evasion and energy shield in the before and after numbers
 describe('line labels (VS-DEF1)', () => {
   const lines = ['97% increased Armour and Energy Shield', '+15 to Evasion Rating', '7% increased Evasion Rating', '+40 to maximum Energy Shield', '+12 to Stun Threshold', '9% increased Rarity of Items found', '10% increased Light Radius', '15% reduced Attribute Requirements', '+60 to maximum Life'];
   const notes = (t: string) => cmp(t).options[0].lines.map((l) => [l.line, l.note]);
-  it('says where local lines on armour pieces are counted, and keeps Stun Threshold not worked out', () => {
+  it('says where local lines on armour pieces are counted, and shows the Stun Threshold change on Stun Threshold lines (D4)', () => {
     expect(notes(text('Boots', 'Runeforged Tasalian Greaves', lines, 'Armour: 300\n'))).toEqual([
       ['97% increased Armour and Energy Shield', LOCAL_NOTE], ['+15 to Evasion Rating', LOCAL_NOTE], ['7% increased Evasion Rating', LOCAL_NOTE], ['+40 to maximum Energy Shield', LOCAL_NOTE],
-      ['+12 to Stun Threshold', 'not worked out'], ['9% increased Rarity of Items found', UTILITY_NOTE], ['10% increased Light Radius', UTILITY_NOTE], ['15% reduced Attribute Requirements', UTILITY_NOTE], ['+60 to maximum Life', null],
+      ['+12 to Stun Threshold', 'Stun Threshold 1889 to 1941, Ailment Threshold 945 to 965'], ['9% increased Rarity of Items found', UTILITY_NOTE], ['10% increased Light Radius', UTILITY_NOTE], ['15% reduced Attribute Requirements', UTILITY_NOTE], ['+60 to maximum Life', null],
     ]);
   });
   it('leaves global lines on jewellery alone: flat energy shield counts, evasion lines are still not worked out, utility is utility', () => {
     const amulet = cmp(text('Amulet', 'Lapis Amulet', lines));
     const n = Object.fromEntries(amulet.options[0].lines.map((l) => [l.line, l.note]));
     expect([n['+40 to maximum Energy Shield'], n['+15 to Evasion Rating'], n['7% increased Evasion Rating'], n['97% increased Armour and Energy Shield']]).toEqual([null, 'not worked out', 'not worked out', 'not worked out']);
-    expect([n['9% increased Rarity of Items found'], n['10% increased Light Radius'], n['+12 to Stun Threshold']]).toEqual([UTILITY_NOTE, UTILITY_NOTE, 'not worked out']);
+    expect([n['9% increased Rarity of Items found'], n['10% increased Light Radius'], n['+12 to Stun Threshold']]).toEqual([UTILITY_NOTE, UTILITY_NOTE, 'Stun Threshold 1889 to 1951, Ailment Threshold 945 to 970']);
     expect(amulet.options[0].pools.energyShield).toEqual([1339, 1379]);
   });
   it('says honestly that the passive tree percent bonuses are not applied', () => {

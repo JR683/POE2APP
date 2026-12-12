@@ -172,6 +172,68 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
       bases: PROPS.map(([label, game, f]) => ({ label, now: w && fin(w[f]) ? w[f] : null, next: prop(game) })).filter((r) => r.now !== null || r.next !== null),
     });
   }
+  // D4: Stun Threshold lines show the Stun Threshold and Ailment Threshold before and after the swap.
+  const thresholdLineOf = (text: string): [number, number, number, number] | null => {
+    let line = '';
+    let skip = false;
+    for (const ch of text) {
+      if (ch === '(') skip = true;
+      else if (ch === ')') skip = false;
+      else if (!skip) line += ch;
+    }
+    line = line.split(' ').filter((x) => x.length > 0).join(' ').toLowerCase();
+    let i = 0;
+    if (line[0] === '+' || line[0] === '-') i = 1;
+    let j = i;
+    while (j < line.length && ((line[j] >= '0' && line[j] <= '9') || line[j] === '.')) j++;
+    if (j === i) return null;
+    const n = Number(line.slice(0, j));
+    const rest = line.slice(j).trim();
+    if (rest === 'to stun threshold') return [n, 0, 0, 0];
+    if (rest === 'to stun and ailment threshold') return [n, 0, n, 0];
+    if (rest === 'to ailment threshold' || rest === 'to elemental ailment threshold') return [0, 0, n, 0];
+    const pct = (word: string): number | null => (rest === '% increased ' + word ? n : rest === '% reduced ' + word ? -n : null);
+    let v = pct('stun threshold');
+    if (v !== null) return [0, v, 0, 0];
+    v = pct('stun and ailment threshold');
+    if (v !== null) return [0, v, 0, v];
+    v = pct('ailment threshold') ?? pct('elemental ailment threshold');
+    if (v !== null) return [0, 0, 0, v];
+    return null;
+  };
+  const thMods = (items: { slot: string; lines: { text: string }[] }[]) => {
+    const m = { sf: 0, si: 0, af: 0, ai: 0 };
+    for (const g of items) {
+      if (/^(Flask|Charm)/i.test(g.slot)) continue;
+      for (const l of g.lines) {
+        const t = thresholdLineOf(l.text);
+        if (!t) continue;
+        m.sf += t[0]; m.si += t[1]; m.af += t[2]; m.ai += t[3];
+      }
+    }
+    return m;
+  };
+  const thRule = (id: string, key: string): number | null => {
+    const v = pack.rules.find((x) => x.id === id)?.params[key];
+    return typeof v === 'number' ? v : null;
+  };
+  const stunF = thRule('thresh.player_ailment', 'stunLifeFactor');
+  const ailF = thRule('thresh.player_ailment', 'lifeFactor');
+  if (stunF !== null && ailF !== null) {
+    for (const o of options) {
+      const w = c.gear.find((g) => g.slot === o.slot && g.name === o.worn?.name) ?? null;
+      const before = thMods(c.gear);
+      const after = { ...before };
+      if (w) { const x = thMods([w]); after.sf -= x.sf; after.si -= x.si; after.af -= x.af; after.ai -= x.ai; }
+      const add = thMods([{ slot: 'x', lines: nextLines }]);
+      after.sf += add.sf; after.si += add.si; after.af += add.af; after.ai += add.ai;
+      const st = (life: number, m: typeof before): [number, number] => [Math.max(0, (life * stunF + m.sf) * (1 + m.si / 100)), Math.max(0, (life * ailF + m.af) * (1 + m.ai / 100))];
+      const a = st(o.pools.life[0], before);
+      const b = st(o.pools.life[1], after);
+      const note = 'Stun Threshold ' + Math.round(a[0]) + ' to ' + Math.round(b[0]) + ', Ailment Threshold ' + Math.round(a[1]) + ' to ' + Math.round(b[1]);
+      o.lines = o.lines.map((l) => (thresholdLineOf(l.line) ? { ...l, note } : l));
+    }
+  }
   for (const o of options) o.verdict = flatText(o.offhand ? offhandGuard(baseGuard(o.verdict, o.bases), o.offhand) : baseGuard(o.verdict, o.bases));
   const rank = { better: 3, mixed: 2, worse: 1, unknown: 0 };
   const score = (o: DefOption): number => o.maxHits.reduce((s, h) => s + (h.change ?? 0), 0);

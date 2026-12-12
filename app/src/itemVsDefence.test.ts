@@ -44,7 +44,7 @@ describe('P10g defence compare', () => {
   it('lists the lines lost, gained, changed and the same, with the reason a line is not counted', () => {
     const l = cmp(BOOTS).options[0].lines.map((x) => [x.state, x.line, x.note]);
     expect(l).toEqual([
-      ['lose', 'Bonded: +20 to maximum Life', 'needs the matching second item'], ['lose', '+25% to Lightning Resistance', null], ['lose', '+24% to Chaos Resistance', null], ['lose', '+102 to Stun Threshold', 'not worked out'],
+      ['lose', 'Bonded: +20 to maximum Life', 'needs the matching second item'], ['lose', '+25% to Lightning Resistance', null], ['lose', '+24% to Chaos Resistance', null], ['lose', '+102 to Stun Threshold', 'Stun Threshold 1991 to 1985, Ailment Threshold 945 to 993'],
       ['gain', '+96 to maximum Life', null], ['gain', '+29% to Cold Resistance', null], ['change', '+34% to Fire Resistance', null], ['change', '+28 to maximum Mana', null],
       ['same', '35% increased Movement Speed', null], ['same', '97% increased Armour and Energy Shield', 'in item total above'],
     ]);
