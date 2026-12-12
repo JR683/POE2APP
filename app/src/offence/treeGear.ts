@@ -5,6 +5,8 @@ import type { AtkRow } from './attackView';
 import { lineUsed, pickAdded, pickPool } from './modPool';
 import type { PoolLine, PoolMods } from './modPool';
 import { attackTimeOf, skillHit } from './skillMaths';
+import { DUAL_LESS, dualHit, skillStat, speedOf } from './dualWield';
+import type { OffHand } from './dualWield';
 import type { MainUse, SkillHit } from './skillMaths';
 import { HIT_TYPES, sumSupports } from './supportMaths';
 import type { HitType } from './supportMaths';
@@ -24,6 +26,7 @@ interface Ctx {
   lines: PoolLine[];
   ticked: string[];
   rules: GemRule[];
+  off?: OffHand | null; // O8c: the off hand weapon when dual wielding
 }
 
 // Path of Building rounds the speed multiplier to two places before it uses it.
@@ -38,7 +41,11 @@ export function atkPick(use: MainUse, e: SkillEntry, ws: WeaponStats, c: Ctx, on
   const mod = speedMod(sum.speedInc + pool.speedInc, sum.speedMore);
   const at = attackTimeOf(use.skill, e, use.level); // ATK10
   const ms = at.ms;
-  const h = skillHit(e, use.level, ws, added, at, mod);
+  const e2 = { ...e, speed: speedOf(use.skill, e, use.level) }; // O8c: the gem data's own more attack speed
+  const hm = skillHit(e2, use.level, ws, added, at, mod);
+  const off = c.off && e.weapons.includes(c.off.cls) ? c.off : null;
+  const less = skillStat(use.skill, e.part, DUAL_LESS, use.level);
+  const h = off ? dualHit(hm, skillHit(e2, use.level, off.ws, added, at, mod), less) : hm;
   const byType: AtkPick['byType'] = {};
   for (const t of HIT_TYPES) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
   return { pool, h, mod, ms, byType };

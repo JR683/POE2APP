@@ -13,6 +13,7 @@ import type { Offence } from './offence/skills';
 import { buildAltView } from './offence/altView';
 import type { AltItem, AltView } from './offence/altView';
 import { loadSkills, weaponOf } from './offence/skillMaths';
+import { offHandOf } from './offence/dualWield';
 import { itemSkillRows } from './offence/itemSkillsView';
 import ItemSkillsCard from './ItemSkillsCard';
 import SupportsCard from './offence/SupportsCard';
@@ -198,7 +199,8 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
   const alt = buildAltView(manual ? { ...v.main, status: 'not-worked-out' } : v.main, manual && o1 ? { ...base, offence: { ...o1, main: 0 } } : base, game.bases, game.index, pack, game.skills ?? null);
     const ws = weaponOf(character.offence, game.bases, game.index, pack);
   const cls = game.bases.find((b) => b.name === character.offence?.weapon?.base)?.itemClass ?? null;
-  const pool = buildModPool({ ...character, weaponClass: cls }, game.tree ?? null, game.mods ?? null);
+  const off = offHandOf(character.offence, game.bases, game.index, pack); // O8c
+  const pool = buildModPool({ ...character, weaponClass: cls, dual: !!off }, game.tree ?? null, game.mods ?? null);
   const bad = picked ? notWorked(o2, game.gems, game.skills, ws, cls) : null;
   const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
   const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
@@ -208,7 +210,7 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
     <div className="def">
       <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick('')} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} />}<WeaponCard w={wv} /></div>
       {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
-      <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
+      <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} off={off} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
       {bad ? null : <SourcesCard character={{ ...character, weaponClass: cls }} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
         <GemChecks offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />

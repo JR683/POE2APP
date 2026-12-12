@@ -22,6 +22,7 @@ import { attackMissing, pobCheck } from './pobCheck';
 import { critBonusOf } from './crit';
 import type { PobCheck } from './pobCheck';
 import type { WeaponStats } from './weapon';
+import type { OffHand } from './dualWield';
 
 const kindClass = (k: string): string => (k === 'Warcry' ? 'cry' : k === 'Herald' ? 'her' : 'cur');
 function Kind({ kind }: { kind: string }) {
@@ -263,6 +264,7 @@ interface PanelProps {
   pool: ModPool;
   ws: WeaponStats | null;
   cls: string | null;
+  off?: OffHand | null;
   skills: SkillData | null;
   level?: number;
   tables?: Record<string, number[]> | null;
@@ -299,7 +301,7 @@ export default function OtherPanel(p: PanelProps) {
   const a = attackView(
     damageUse(p.offence, p.set).use,
     b,
-    { skills: p.skills, ws: p.ws, cls: p.cls, critBonus: critBonusOf(p.pack ?? null) },
+    { skills: p.skills, ws: p.ws, cls: p.cls, critBonus: critBonusOf(p.pack ?? null), off: p.off },
     scenario,
   );
   const o = otherView(b, !!a);

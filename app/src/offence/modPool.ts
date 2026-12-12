@@ -12,7 +12,7 @@ export type PoolSource = 'tree' | 'gear';
 export interface PoolLine extends LineResult { source: PoolSource; from: string }
 export interface ModPool { lines: PoolLine[]; nodes: number; missing: number; items: number; patch: string | null; table: boolean; noTree: boolean; noGear: boolean }
 export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number; critInc?: number; critBonus?: number }
-export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 }; weaponClass?: string | null } // HIT2: weaponClass = the item class of the weapon (One Hand Mace)
+export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 }; weaponClass?: string | null; dual?: boolean } // HIT2: weaponClass = the item class of the weapon (One Hand Mace); O8c: dual = an off hand weapon
 
 export const CONDITIONS_KEY = 'poe2app.conditions';
 const each = (n: number): Record<HitType, number> => ({ physical: n, fire: n, cold: n, lightning: n, chaos: n });
@@ -42,8 +42,11 @@ export function weaponFits(condition: string, cls: string): boolean | null {
   if (w === 'melee weapon') return melee;
   return KINDS.test(w) ? new RegExp(`^(One Hand |Two Hand )?${w === 'quarterstaff' ? 'warstaff' : w}$`, 'i').test(cls) : null;
 }
-function byWeapon(r: LineResult, cls: string | null | undefined): LineResult {
-  const fits = cls && r.status === 'condition' ? weaponFits(r.condition ?? '', cls) : null;
+// O8c: a while Dual Wielding line is true or false from the off hand when the caller knows it.
+const DUAL = /^while dual wielding$/i;
+function byWeapon(r: LineResult, cls: string | null | undefined, dual?: boolean): LineResult {
+  const dw = dual !== undefined && r.status === 'condition' && DUAL.test((r.condition ?? '').trim()) ? dual : null;
+  const fits = dw ?? (cls && r.status === 'condition' ? weaponFits(r.condition ?? '', cls) : null);
   if (fits === null) return r;
   return fits ? { ...r, status: 'counted', condition: undefined, why: 'true for your weapon' } : { ...r, status: 'other', why: 'needs another weapon' };
 }
@@ -57,7 +60,7 @@ export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTabl
     if (!n) out.missing++;
     else {
       out.nodes++;
-      for (const s of n[5]) out.lines.push({ ...byWeapon(classifyLine(s, table), c.weaponClass), source: 'tree', from: n[4] });
+      for (const s of n[5]) out.lines.push({ ...byWeapon(classifyLine(s, table), c.weaponClass, c.dual), source: 'tree', from: n[4] });
     }
   }
   const ws = c.offence?.weaponSet ?? 1;
@@ -65,7 +68,7 @@ export function buildModPool(c: PoolInput, tree: TreeData | null, table: ModTabl
     if (!gearCounts(g.slot, ws)) continue;
     out.items++;
     const weapon = /^Weapon/.test(g.slot);
-    for (const l of g.lines) out.lines.push({ ...byWeapon(classifyLine(l.text, table, weapon), c.weaponClass), source: 'gear', from: g.name || g.slot });
+    for (const l of g.lines) out.lines.push({ ...byWeapon(classifyLine(l.text, table, weapon), c.weaponClass, c.dual), source: 'gear', from: g.name || g.slot });
   }
   return out;
 }

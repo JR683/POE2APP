@@ -23,6 +23,7 @@ import type { ProviderUse } from './providers';
 import { AFTERSHOCK_TICK, supportRows } from './atkSupports';
 import { attackTimeOf } from './skillMaths';
 import { atkPick, timeText, treeRow } from './treeGear';
+import type { OffHand } from './dualWield';
 import { critOf, critRow, critText } from './crit';
 import type { Crit } from './crit';
 import type { MainUse, SkillHit } from './skillMaths';
@@ -75,6 +76,7 @@ export interface AtkIn {
   ws: WeaponStats | null;
   cls: string | null;
   critBonus?: number; // HIT3: from the rules for the patch; without it crits are not counted
+  off?: OffHand | null; // O8c: the off hand weapon when dual wielding
 }
 interface Run {
   pu: ProviderUse[];
@@ -217,7 +219,8 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const added = pickAdded(b.pool.lines, skill.types, 'attack', b.ticked);
   const at = attackTimeOf(skill, entry, use.level); // ATK10
   const addedMs = at.ms;
-  const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules };
+  const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules, off: a.off };
+  const dual = !!(a.off && entry.weapons.includes(a.off.cls));
   const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
   const h = pk.h;
   const never = sumSupports(use.supports, skill.types, 'attack', b.set.rules).noCrit;
@@ -280,7 +283,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     text: `${t} ${fmt(h.ranges[t]!.min)}\u2013${fmt(h.ranges[t]!.max)}`,
     tone: 'hit',
   }));
-  const sub1 = `level ${use.level}, skill data${adds ? ', with flat added damage' : ' and weapon'}`;
+  const sub1 = `level ${use.level}, skill data${adds ? ', with flat added damage' : ' and weapon'}${dual ? ', main and off hand averaged' : ''}`;
   const rows: AtkRow[] = [
     {
       gem: use.name,
