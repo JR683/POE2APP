@@ -120,14 +120,15 @@ export function trimBases(raw: unknown, splits: Splits = {}): ItemBase[] {
   return out.sort((a, b) => a.itemClass.localeCompare(b.itemClass) || (a.dropLevel ?? 0) - (b.dropLevel ?? 0) || a.name.localeCompare(b.name));
 }
 
+// VER10: up to six parts, so RePoE's five-part patches (1.0.0.2.4) are read as a patch number.
 export function parseExportVersion(text: string): string | null {
-  const m = text.trim().match(/^\d+(?:\.\d+){1,3}$/);
+  const m = text.trim().match(/^\d+(?:\.\d+){1,5}$/);
   return m ? m[0] : null;
 }
 
 export function parseCurrentPatch(raw: unknown): string | null {
   const p = obj(obj(raw).games).poe2;
-  return typeof p === 'string' && /^\d+(?:\.\d+){1,3}$/.test(p) ? p : null;
+  return typeof p === 'string' && /^\d+(?:\.\d+){1,5}$/.test(p) ? p : null;
 }
 
 export function comparePatch(a: string, b: string): number {
