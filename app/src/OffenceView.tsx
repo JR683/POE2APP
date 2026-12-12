@@ -20,14 +20,16 @@ import SupportsCard from './offence/SupportsCard';
 import { loadGemSet } from './offence/gemLoader';
 import SourcesCard from './offence/SourcesCard';
 import ManualSkillPicker from './ManualSkillPicker';
-import { buildModPool, loadTree } from './offence/modPool';
+import { buildModPool, loadTicks, loadTree } from './offence/modPool';
 import OtherPanel from './offence/OtherCards';
 import GemChecks from './offence/GemChecksCard';
 import DotCard from './offence/DotMinionCards'; // DX6b: draws the Damage over time card, then the Minion card
 import MainPickCard, { PickNote, PickedCard } from './offence/MainPickCard';
 import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMainPick, saveOf } from './offence/mainPick';
 import type { MainSave } from './offence/mainPick';
-import { armourKOf, loadTables } from './offence/enemyPick';
+import { armourKOf, loadPick, loadTables } from './offence/enemyPick';
+import { appSummary } from './offence/summary9';
+import type { AppSummary } from './offence/summary9';
 import { loadModTable } from './modLinesLib';
 import type { ModTable } from './modLinesLib';
 import type { CharacterTree, TreeData } from './treeDataLib';
@@ -61,23 +63,27 @@ function Lead({ text }: { text: string }) {
   return <><b>{text.slice(0, i + 1)}</b>{m ? <>{m[1]}<b>{m[2]}</b>{m[3]}</> : rest}</>;
 }
 
-function MainCard({ m, offer, picker, note, dim }: { m: MainView; offer?: ReactNode; picker?: ReactNode; note?: ReactNode; dim?: boolean }) {
+function MainCard({ m: pob, offer, picker, note, dim, app }: { m: MainView; offer?: ReactNode; picker?: ReactNode; note?: ReactNode; dim?: boolean; app?: AppSummary | null }) {
+  const own = app && app.status === 'app' ? app : null;
+  const m: MainView = own ? { ...pob, name: own.skill, level: own.level, supports: own.supports, chip: 'POE2APP estimate', status: 'worked', reason: null, tiles: own.tiles } : pob;
   return (
     <section className="card def-card">
-      <h3 className={picker ? 'ms-h3' : undefined}>{m.status === 'no-data' ? 'Main skill' : `Main skill: ${m.name}`} <span className="cf cf-derived" title="Numbers exported by Path of Building">{m.chip}</span>{picker}</h3>
+      <h3 className={picker ? 'ms-h3' : undefined}>{m.status === 'no-data' ? 'Main skill' : `Main skill: ${m.name}`} <span className={own ? 'cf cf-unverified' : 'cf cf-derived'} title={own ? 'Worked out by POE2APP, not exported by Path of Building' : 'Numbers exported by Path of Building'}>{m.chip}</span>{picker}</h3>
       {m.level > 0 ? <p className="def-hint">Level {m.level}{m.supports.length ? ` · ${m.supports.join(', ')}` : ''}</p> : null}
       {m.reason ? <div className={dim ? 'off-zero ms-dim' : 'off-zero'}><Lead text={m.reason} /></div> : (
         <div className={dim ? 'tiles off-tiles ms-dim' : 'tiles off-tiles'}>
           {m.tiles.map((t) => <div className="tile" key={t.label}><div className="k">{t.label}</div><div className="big">{t.value}</div><small>{t.sub}</small></div>)}
         </div>
       )}
+      {own ? <p className="def-hint">{own.note}</p> : null}
+      {app && app.status === 'none' ? <p className="def-hint">{app.reason}</p> : null}
       {note}
       {dim ? null : offer}
       {m.status === 'no-data' ? null : (
         <Maths>
           {m.checks.length ? m.checks.map((c) => (
             <p key={c.text}><code>{c.text}</code> <span className={c.ok ? 'cf cf-confirmed' : 'cf cf-unverified'}>{c.ok ? '✓ Adds up' : '✗ Does not add up'}</span></p>
-          )) : <p>Nothing to add up: Path of Building exported 0 for Total, Combined and Full DPS.</p>}
+          )) : own ? own.maths.map((l) => <p key={l}><code>{l}</code></p>) : <p>Nothing to add up: Path of Building exported 0 for Total, Combined and Full DPS.</p>}
         </Maths>
       )}
     </section>
@@ -205,10 +211,11 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
   const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
   const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
   const chosen = alt.items.find((i) => i.name === (pick ?? (manual ? mainG?.name : null))) ?? null;
+  const app = picked || manual || chosen ? null : appSummary(v.main, { offence: character.offence, set: game.gems, pool, ws, cls, off, skills: game.skills ?? null, level: character.level, tables: game.tables, pack, pick: loadPick(), ticked: loadTicks() });
   const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">
-      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick('')} /> : <MainCard m={v.main} offer={<AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} />}<WeaponCard w={wv} /></div>
+      <div className="def-grid def-a1">{chosen ? <AltCard a={chosen} onBack={() => setPick('')} /> : <MainCard m={v.main} offer={app && app.status === 'app' && alt.status !== 'offer' ? null : <AltOffer alt={alt} onPick={setPick} />} picker={picker} note={note} dim={picked} app={app} />}<WeaponCard w={wv} /></div>
       {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} off={off} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
