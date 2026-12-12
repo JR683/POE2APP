@@ -28,7 +28,11 @@ export function LootMapSwitch({ live, set }: { live: GlogLive; set: (v: boolean)
   return <Switch on={live.data.settings.lootMaps} label="Start a new Loot Tracker map on each new map zone" note={`Only while a Loot Tracker session runs; towns and hideouts never start a map. ${on ? 'Game log connected.' : 'Connect your Client.txt on the Game Log page first.'}`} set={set} />;
 }
 
+import CampaignPanel from './CampaignPanel';
 function Conn({ live, act }: { live: GlogLive; act: GlogActions }) {
+  return <><ConnBar live={live} act={act} /><CampaignPanel data={live.data} /></>;
+}
+function ConnBar({ live, act }: { live: GlogLive; act: GlogActions }) {
   const s = live.status;
   const dot = s === 'live' ? 'gl-dot' : s === 'stale' ? 'gl-dot warn' : 'gl-dot off';
   const title = s === 'live' ? 'Connected, live' : s === 'stale' ? 'Stopped updating' : s === 'unsupported' ? 'Not available in this browser' : 'Not connected';

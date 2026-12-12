@@ -770,5 +770,28 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .adv-node { background: none; border: 0; padding: 0; color: #f3d27a; font: inherit; cursor: pointer; text-align: left; }
 .adv-node:hover, .adv-node:focus-visible { text-decoration: underline; outline: none; }
 .def .sup-t small.adv-msg { color: #9fe3bd; }
+/* P13b: the campaign panel on the Game Log page and its pop-out window. */
+.cmp { margin: 10px 0; }
+.cmp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.cmp-zn { font-size: 1.05rem; }
+.cmp-st.ok { color: #9fe3bd; }
+.cmp-st.under, .cmp-st.over { color: #f3d27a; }
+.cmp-st.unknown { color: var(--muted); }
+.cmp-attn { margin: 8px 0; padding: 6px 10px; border: 1px solid var(--gold); border-radius: 4px; background: rgba(201, 165, 90, 0.14); color: #ffe6a8; }
+.cmp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.cmp-acts .off-btn.on { border-color: var(--gold-hi); color: #ffe6a8; }
+.cmp-h { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 4px; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); }
+.cmp-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cmp-ic { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 13em; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #0a0f20; color: var(--muted); font: inherit; font-size: 0.78rem; cursor: pointer; }
+.cmp-ic:disabled { cursor: default; }
+.cmp-ic.done { color: #9fe3bd; border-color: #3d8a5f; background: rgba(61, 138, 95, 0.15); }
+.cmp-ic.done::before { content: "ok"; position: absolute; top: -8px; left: -4px; font-size: 0.6rem; color: #9fe3bd; }
+.cmp-ic.here:not(.done) { color: #ffe6a8; border-color: var(--gold-hi); box-shadow: 0 0 10px rgba(241, 196, 107, 0.5); }
+.cmp-ic.item { border-style: dashed; }
+.cmp-ic.check::after { content: "?"; position: absolute; top: -7px; right: -4px; font-size: 0.7rem; color: #f3d27a; }
+.cmp-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-pipbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.cmp-pip { margin: 0; padding: 10px; background: #070a14; color: #e6e8f2; font-family: system-ui, "Segoe UI", sans-serif; font-size: 0.85rem; }
+.cmp-mini { display: flex; flex-direction: column; gap: 5px; }
 /* G3: Save to Build Planner. */
 .gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }
