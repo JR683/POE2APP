@@ -44,7 +44,7 @@ describe('WN1 tidy changelog bullets', () => {
 describe('WN1 the page', () => {
   it('has a real list of what is still broken', () => {
     expect(new Set(KNOWN_ISSUES.map((k) => k.id)).size).toBe(KNOWN_ISSUES.length);
-    expect(KNOWN_ISSUES.some((k) => /Charged Slash/.test(k.title))).toBe(true);
+    expect(KNOWN_ISSUES.some((k) => /Hit damage/.test(k.title))).toBe(true);
   });
   it('draws the jump bar, version buttons, search box and broken list, with no paste clutter', () => {
     const h = renderToStaticMarkup(createElement(WhatsNew));

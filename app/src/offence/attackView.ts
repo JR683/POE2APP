@@ -22,6 +22,7 @@ import { gainOn, uptime } from './providers';
 import type { ProviderUse } from './providers';
 import { AFTERSHOCK_TICK, supportRows } from './atkSupports';
 import { attackTimeOf } from './skillMaths';
+import { convertRanges } from './convert';
 import { atkPick, timeText, treeRow } from './treeGear';
 import type { OffHand } from './dualWield';
 import { critOf, critRow, critText } from './crit';
@@ -222,15 +223,15 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const ctx = { lines: b.pool.lines, ticked: b.ticked, rules: b.set.rules, off: a.off };
   const dual = !!(a.off && entry.weapons.includes(a.off.cls));
   const pk = atkPick(use, entry, a.ws, ctx); // HIT2: the weapon, skill, supports, tree and gear
-  const h = pk.h;
+  const h = { ...pk.h, ranges: convertRanges(pk.h.ranges, pk.conv) }; // O8d: shown with the converted physical
   const never = sumSupports(use.supports, skill.types, 'attack', b.set.rules).noCrit;
   const cr = a.critBonus === undefined ? null : critOf(a.ws.critChance, pk.pool.critInc ?? 0, a.critBonus, pk.pool.critBonus ?? 0, never, b.o.critWeak ?? 0);
   const byType: Partial<Record<(typeof WEAPON_DMG)[number], number>> = {};
-  for (const t of WEAPON_DMG) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
+  for (const t of WEAPON_DMG) if (pk.h.ranges[t]) byType[t] = (pk.h.ranges[t]!.min + pk.h.ranges[t]!.max) / 2;
   const asm = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const run = (gainAs = {}): UseResult => {
     return evaluate(
-      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true }, pool: pk.pool, gainAs, crit: cr?.effect },
+      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true, conv: pk.conv }, pool: pk.pool, gainAs, crit: cr?.effect },
       asm,
       b.set.rules,
     );
@@ -239,7 +240,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   // HIT1: the hit after the first n supports, for the support rows.
   const hitAt = (n: number): number => {
     const first = use.supports.slice(0, n);
-    return evaluate({ skill, level: use.level, supports: first, weapon: { byType, rate: h.rate } }, asm, b.set.rules).perHit;
+    return evaluate({ skill, level: use.level, supports: first, weapon: { byType, rate: h.rate, conv: pk.conv } }, asm, b.set.rules).perHit;
   };
   const aftOn = b.pick.ticks.includes(AFTERSHOCK_TICK); // HIT5
   const sup = supportRows(use, b.set.rules, hitAt, aftOn);

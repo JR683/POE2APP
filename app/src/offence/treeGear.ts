@@ -5,6 +5,8 @@ import type { AtkRow } from './attackView';
 import { lineUsed, pickAdded, pickPool } from './modPool';
 import type { PoolLine, PoolMods } from './modPool';
 import { attackTimeOf, skillHit } from './skillMaths';
+import { convOf } from './convert';
+import type { Conv } from './convert';
 import { DUAL_LESS, dualHit, skillStat, speedOf } from './dualWield';
 import type { OffHand } from './dualWield';
 import type { MainUse, SkillHit } from './skillMaths';
@@ -21,6 +23,8 @@ export interface AtkPick {
   mod: number;
   ms: number;
   byType: Partial<Record<HitType, number>>;
+  conv: Conv; // O8d: physical turned into other types
+  dual?: { main: number; off: number }; // O8d: both hands' attack rates
 }
 interface Ctx {
   lines: PoolLine[];
@@ -45,15 +49,17 @@ export function atkPick(use: MainUse, e: SkillEntry, ws: WeaponStats, c: Ctx, on
   const hm = skillHit(e2, use.level, ws, added, at, mod);
   const off = c.off && e.weapons.includes(c.off.cls) ? c.off : null;
   const less = skillStat(use.skill, e.part, DUAL_LESS, use.level);
-  const h = off ? dualHit(hm, skillHit(e2, use.level, off.ws, added, at, mod), less) : hm;
+  const ho = off ? skillHit(e2, use.level, off.ws, added, at, mod) : null;
+  const h = ho ? dualHit(hm, ho, less) : hm;
   const byType: AtkPick['byType'] = {};
   for (const t of HIT_TYPES) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
-  return { pool, h, mod, ms, byType };
+  const conv = convOf(use.skill, e.part, use.level);
+  return { pool, h, mod, ms, byType, conv, ...(ho ? { dual: { main: hm.freeRate, off: ho.freeRate } } : {}) };
 }
 
 // The use model for one pick: its rate is final (the speed lines are already in it).
 export function atkRun(use: MainUse, p: AtkPick, rules: GemRule[], asm: Assumptions): UseResult {
-  const weapon = { byType: p.byType, rate: p.h.rate, final: true };
+  const weapon = { byType: p.byType, rate: p.h.rate, final: true, conv: p.conv };
   return evaluate(
     { skill: use.skill!, level: use.level, supports: use.supports, weapon, pool: p.pool },
     asm,
@@ -100,6 +106,7 @@ function scaledTime(p: AtkPick, rate: number): string {
   return `${lead}${cap} = ${fmt(p.h.freeRate, 3)}`;
 }
 export function timeText(p: AtkPick, rate: number): string {
+  if (p.dual) return `2 / (1 / ${fmt(p.dual.main, 2)} + 1 / ${fmt(p.dual.off, 2)}) x 1.30 (dual wielding) = ${fmt(p.h.freeRate, 3)}`; // O8d
   const f = (1 + p.h.speedMult / 100) * p.mod;
   const r = f === 1 ? fmt(rate, 2) : `${fmt(rate, 2)} \u00d7 ${fmt(f, 2)}`;
   if ((p.ms > 0 && p.h.scales) || (p.h.minMs ?? 0) > 0) return scaledTime(p, rate);

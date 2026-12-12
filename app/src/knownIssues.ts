@@ -9,17 +9,12 @@ export const STATE_LABEL: Record<IssueState, string> = { broken: 'Still wrong', 
 export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: 'hit-low', area: 'Offence', state: 'broken', title: 'Hit damage reads about 1.5 times low on a new 1.0 Duelist',
-    text: 'On a level 14 Duelist the damage of every type is about one and a half times lower than the live game, so DPS reads low. Attack speed with two one-handed weapons now matches.',
-    plan: 'Next: find the missing increased damage (O8d).',
+    text: 'On a level 14 Duelist the damage of every type is about one and a half times lower than the live game, so DPS reads low. The Duelist tree data is in the app, and the nodes near the start (Armour and Evasion, Unerring Impact) give no damage, so they are not the cause. Attack speed with two one-handed weapons matches.',
+    plan: 'Next: compare the Offence Sources card with the same build in Path of Building.',
   },
   {
-    id: 'charged-slash', area: 'Offence', state: 'partial', title: 'Charged Slash does not turn physical into lightning',
-    text: 'The skill converts 75% of its physical damage to lightning. The app still counts it as physical, so lightning bonuses are missed.',
-    plan: 'Next: O8d.',
-  },
-  {
-    id: 'dual-time', area: 'Offence', state: 'partial', title: 'Dual wielding: the attack time line and Sand Scour',
-    text: 'The speed is right, but the written sum still shows the one-weapon formula. Sand Scour with two weapons is not checked yet.',
+    id: 'base-stats', area: 'Defence', state: 'planned', title: 'Class starting stats are not built in',
+    text: 'The app has no table of class starting values (Life 50 and 12 more per level, Mana, Evasion), so a fresh character shows only what you import.',
   },
   {
     id: 'stun-tree', area: 'Defence', state: 'partial', title: 'Stun and ailment thresholds ignore the passive tree and jewels',

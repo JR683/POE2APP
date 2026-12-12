@@ -14,7 +14,7 @@ export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
-export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean } // HIT2: final = the rate already has the speed lines in it
+export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean; conv?: Partial<Record<HitType, number>> } // HIT2: final = the rate already has the speed lines in it
 export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>>; crit?: number } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
@@ -63,11 +63,21 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   let baseHit = 0;
   let perHit = 0;
   const ce = setup.crit && !sum.noCrit ? setup.crit : 1; // HIT3: 1 + crit chance x crit bonus
+  // O8d: physical turned into another type scales with the increased and more of both types, as Path of Building does.
+  const cv = weapon?.conv ?? {};
+  const cvRaw = HIT_TYPES.reduce((n, t) => n + (t === 'physical' ? 0 : (cv[t] ?? 0)), 0);
+  const cvK = cvRaw > 100 ? 100 / cvRaw : 1;
+  const phys = base.physical ?? 0;
+  const mulOf = (t: HitType): number => sum.more[t] * (pool ? pool.more[t] : 1);
+  const incOf = (t: HitType): number => sum.inc[t] + (pool ? pool.inc[t] : 0);
   for (const t of HIT_TYPES) {
-    const b = (base[t] ?? 0) + gained(base, gainAs?.[t]);
-    if (!b) continue;
-    baseHit += b;
-    hitByType[t] = b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + (sum.inc[t] + (pool ? pool.inc[t] : 0)) / 100) * ce;
+    const own = t === 'physical' ? phys * (1 - (cvRaw * cvK) / 100) : (base[t] ?? 0);
+    const moved = t === 'physical' ? 0 : (phys * (cv[t] ?? 0) * cvK) / 100;
+    const b = own + gained(base, gainAs?.[t]);
+    if (!b && !moved) continue;
+    baseHit += b + moved;
+    const plus = moved ? moved * mulOf(t) * mulOf('physical') * Math.max(0, 1 + (incOf(t) + incOf('physical')) / 100) : 0;
+    hitByType[t] = (b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + incOf(t) / 100) + plus) * ce;
     perHit += hitByType[t] ?? 0;
   }
   const s = skill.sets.find((x) => x.label === set) ?? skill.sets[0];
