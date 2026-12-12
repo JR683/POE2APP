@@ -85,3 +85,40 @@ describe('REC1b Recommendations tab', () => {
     expect(shell).toContain("active === 'recs'");
   });
 });
+
+describe('REC2b advice on the Recommendations tab', () => {
+  it('shows the context banner with the stage and equipped gems', () => {
+    const h = html({});
+    expect(h).toContain('Level 80');
+    expect(h).toContain('Endgame (Waystones and maps) (from level)');
+    expect(h).toContain('<b>Ice Nova</b>: Spell Cascade, Fork');
+    expect(h).toContain('1 skill gem(s) and 2 support gem(s) imported.');
+    const log = html({ character: { ...CHAR, level: 12 }, log: { zone: { name: 'The Grelwood', id: 'g', level: 4, seed: '', since: 0, map: false, town: false }, level: 12 } });
+    expect(log).toContain('Act 1 (early campaign) (from Game Log: The Grelwood)');
+    const none = html({ character: { ...CHAR, offence: { main: 1, groups: [] } as unknown as Offence } });
+    expect(none).toContain('No skill gems were imported');
+  });
+  it('explains why and how for gaps and weak slots', () => {
+    const h = html({});
+    expect(h).toContain('How to upgrade');
+    expect(h).toContain('Replace Bare Ring with an item that has Life and at least one resistance');
+    expect(h).toContain('How to close the gap');
+    expect(h).toContain('target for Endgame (Waystones and maps) is 75%');
+  });
+  it('lists gear stats for every slot with a how-to tip', () => {
+    const h = html({});
+    for (const t of ['Weapon', 'Off-hand (Focus)', 'Body Armour', 'Helmet', 'Gloves', 'Boots', 'Belt', 'Rings and Amulet']) expect(h).toContain('<h4>' + t + '</h4>');
+    expect(h).toContain('% increased Movement Speed');
+    expect(h).toContain('+# to Level of all Spell Skills (amulet)');
+    expect(h).toContain('+# to Spirit (amulet)');
+    expect(h).toContain('How to get it: Buy any boots with Movement Speed');
+    expect(h).toContain('Getting gear in Endgame');
+  });
+  it('marks supports that are already equipped and says how to get the rest', () => {
+    const h = html({});
+    expect(h).toContain('Already equipped');
+    expect(h).toContain('How to get it: Already equipped (linked to Ice Nova).');
+    expect(h).toContain('Why it fits:');
+    expect(h).toContain('Cut it from a level 1 or higher Uncut Support Gem.');
+  });
+});

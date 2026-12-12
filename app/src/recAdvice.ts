@@ -101,6 +101,7 @@ export function slotStats(c: RecCharacter | null, gs: GearStats | null, st: Stag
   const skill = gs?.skill ?? 'your skill';
   const wName = w ? w.item + ' (' + w.kind.kind + ')' : 'your weapon';
   const two = !c?.gear?.some((g) => g.slot === 'Weapon 2');
+  const lvl = arch === 'spell' ? 'Spell' : arch === 'minion' ? 'Minion' : w?.kind.group === 'Melee' || !w ? 'Melee' : 'Projectile';
   const res = S('Fire, Cold and Lightning Resistance', 'Target ' + st.resTarget + '% each for ' + st.label + '.', 'high');
   const life = S('+# to maximum Life', 'Raises every max hit.', 'high');
   const fromSkill = (group: string) => (gs?.stats ?? []).filter((s) => s.group === group).map((s) => S(s.stat, s.why, s.priority));
@@ -121,10 +122,22 @@ export function slotStats(c: RecCharacter | null, gs: GearStats | null, st: Stag
     { slot: 'Gloves', why: 'Gloves can roll damage for ' + skill + ' as well as defence.', stats: [arch === 'attack' ? S('Adds # to # Physical Damage to Attacks', 'Flat damage for every attack.', 'high') : S('% increased Cast Speed', 'Faster casts.', 'medium'), arch === 'attack' ? S('% increased Attack Speed', 'More hits per second.', 'medium') : S('+# to maximum Energy Shield', 'More pool.', 'medium'), life, res] },
     { slot: 'Boots', why: 'Movement Speed first: faster play and easier dodging.', stats: [S('% increased Movement Speed', 'Only boots roll it; aim for 20% or more.', 'high'), life, res] },
     { slot: 'Belt', why: 'A cheap slot for Life, resistances and charm or flask stats.', stats: [life, res, S('Charm slots and Flask recovery', 'More charms and better flasks keep you alive.', 'medium'), S('+# to Strength', 'Strength gives Life and meets gear needs.', 'low')] },
-    { slot: 'Rings and Amulet', why: 'The best slots to fix resistances and add damage.', stats: merge([res, life, S('Chaos Resistance', 'Hard to find elsewhere.', 'medium')], fromSkill('jewellery').concat(fromSkill('armour'))) },
+    { slot: 'Rings and Amulet', why: 'The best slots to fix resistances and add damage.', stats: merge([res, life, S('+# to Level of all ' + lvl + ' Skills (amulet)', 'Every ' + lvl.toLowerCase() + ' gem, ' + skill + ' included, gains a level.', 'high'), S('+# to Spirit (amulet)', 'Spirit runs auras, buffs and minions.', 'medium'), S('Chaos Resistance', 'Hard to find elsewhere.', 'medium')], fromSkill('jewellery').concat(fromSkill('armour'))) },
   ];
-  return out.map((x) => ({ ...x, how: st.get }));
+  return out.map((x) => ({ ...x, how: SLOT_HOW.find(([k]) => x.slot.startsWith(k))?.[1] }));
 }
+
+const SLOT_HOW: [string, string][] = [
+  ['Weapon', 'Check vendors and drops for a higher base each act; a better base often beats a magic item with mods.'],
+  ['Quiver', 'Vendors sell quivers; take added damage and attack speed.'],
+  ['Off-hand', 'Shields, foci and quivers are cheap at vendors; take Life and a resistance.'],
+  ['Body', 'Pick a base that matches your attributes, then fill its sockets with Runes.'],
+  ['Helmet', 'Easy to fill with Life and a resistance from vendors or Essences.'],
+  ['Gloves', 'Added damage gloves are a big jump for attacks; keep one resistance on them.'],
+  ['Boots', 'Buy any boots with Movement Speed you see at vendors; fix Life and resistances later.'],
+  ['Belt', 'Belts roll Life and resistances often; a good one fixes a resistance gap.'],
+  ['Rings', 'Fix resistances here first; amulets can also roll +Level of skills and Spirit.'],
+];
 
 const JUNK = ['grants_active_skill', 'strength', 'dexterity', 'intelligence', 'support', 'lineage', 'sustained', 'payoff', 'conditional', 'repeatable', 'meta'];
 // The player-facing gem tags of a skill.

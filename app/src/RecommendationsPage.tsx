@@ -1,6 +1,9 @@
 // REC1b: the Recommendations tab. Five sections from the REC1a engine (recommendations.ts) and a skill switcher that works for any skill gem.
 import { useEffect, useMemo, useState } from 'react';
 import { pickPack, useDefencePacks } from './DefenceView';
+import { loadGlog } from './gameLogLib';
+import type { Zone } from './gameLogLib';
+import { cleanTags, equippedGems, gapTip, gearTip, slotStats, stageFor, supportRows } from './recAdvice';
 import { loadDefence } from './defenceUi';
 import type { MechanicsPack } from './defence/types';
 import { loadGemSet } from './offence/gemLoader';
@@ -8,20 +11,20 @@ import type { GemSet } from './offence/gemLoader';
 import { loadTree } from './offence/modPool';
 import type { Character } from './pobImport';
 import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, supportsForSkill, weakestGear } from './recommendations';
-import type { Priority, RecCharacter, Recommendations as Recs, SkillOption, StatGroup } from './recommendations';
-import { defaultSkill } from './recommendationsFallback';
+import type { Priority, RecCharacter, Recommendations as Recs, SkillOption } from './recommendations';
+import { defaultSkill, weaponKind } from './recommendationsFallback';
 import { adviceFor, loadAdvisorGame } from './tree/advisorView';
 import type { Advice } from './tree/nodeAdvisor';
 
 export const NO_CHAR = 'Import a character on the Character page to see this.';
 export const NO_GEMS = 'The gem data is not loaded yet. Download it in Settings if it is missing.';
-const GROUPS: [StatGroup, string][] = [['weapon', 'Weapon'], ['jewellery', 'Jewellery'], ['armour', 'Armour']];
 const PRI: Record<Priority, string> = { high: 'High', medium: 'Medium', low: 'Low' };
 const EMPTY: RecCharacter = { level: 1 };
 
 export interface RecsViewProps {
   character: RecCharacter | null; pack: MechanicsPack | null; set: GemSet | null; advice: Advice | null;
   pick: string | null; query: string; onPick: (name: string | null) => void; onQuery: (q: string) => void;
+  log?: { zone: Zone | null; level: number | null } | null;
 }
 
 function Pri({ p }: { p: Priority }) {
@@ -30,9 +33,20 @@ function Pri({ p }: { p: Priority }) {
 function Note({ text }: { text: string }) {
   return <p className="soon">{text}</p>;
 }
+function How({ title, steps }: { title: string; steps: string[] }) {
+  return (
+    <div className="rec-how">
+      <span>{title}</span>
+      <ul>{steps.map((t) => <li key={t}>{t}</li>)}</ul>
+    </div>
+  );
+}
 
-export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery }: RecsViewProps) {
+export function RecommendationsView({ character, pack, set, advice, pick, query, onPick, onQuery, log }: RecsViewProps) {
   const c = character ?? EMPTY;
+  const stage = stageFor(c.level || 1, log);
+  const eq = equippedGems(character, set);
+  const wk = character ? weaponKind(character) : null;
   const skills = useMemo(() => skillOptions(c, set), [c, set]);
   const dflt = defaultSkill(character, set, skills);
   const main = dflt.source === 'none' ? null : dflt.skill;
@@ -55,9 +69,17 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
     if (!rec.defence.gaps.length) return <Note text="No defence gaps flagged." />;
     return (
       <ul className="rec-list">
-        {rec.defence.gaps.map((g) => (
-          <li key={g.id}><Pri p={g.priority} /><b>{g.title}</b><span className="rec-why">{g.why}</span></li>
-        ))}
+        {rec.defence.gaps.map((g) => {
+          const t = gapTip(g, stage);
+          return (
+            <li key={g.id}>
+              <Pri p={g.priority} /><b>{g.title}</b>
+              {g.id.startsWith('res-') ? <span className={t.onTrack ? 'chip chip-ok' : 'chip rec-below'}>{t.onTrack ? 'On track for ' : 'Below target for '}{stage.label}</span> : null}
+              <span className="rec-why">{t.why}</span>
+              <How title="How to close the gap" steps={t.how} />
+            </li>
+          );
+        })}
       </ul>
     );
   };
@@ -66,9 +88,16 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
     if (!rec.gear.length) return <Note text={character.gear?.length ? 'No weak gear slots flagged.' : 'No worn gear was imported with this character.'} />;
     return (
       <ol className="rec-list">
-        {rec.gear.map((g) => (
-          <li key={g.slot}><Pri p={g.priority} /><b>{g.slot}</b> {g.item}<span className="rec-why">{g.reasons.join('; ')}</span></li>
-        ))}
+        {rec.gear.map((g) => {
+          const t = gearTip(g, stage);
+          return (
+            <li key={g.slot}>
+              <Pri p={g.priority} /><b>{g.slot}</b> {g.item}
+              <span className="rec-why">{t.why}</span>
+              <How title="How to upgrade" steps={t.how} />
+            </li>
+          );
+        })}
       </ol>
     );
   };
@@ -77,22 +106,23 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
     if (!set) return <Note text={NO_GEMS} />;
     if (!skill || !gs) return <Note text="Pick a skill below." />;
     if (!gs.found) return <Note text={'No gem data for ' + skill + '.'} />;
+    const tags = cleanTags(set, skill);
     return (
       <>
-        <p className="rec-tags">{gs.tags.join(', ')}</p>
-        {GROUPS.map(([id, label]) => {
-          const rows = gs.stats.filter((s) => s.group === id);
-          return rows.length ? (
-            <div key={id}>
-              <h4>{label}</h4>
-              <ul className="rec-list">
-                {rows.map((s) => (
-                  <li key={s.stat}><Pri p={s.priority} /><b>{s.stat}</b><span className="rec-why">{s.why}</span></li>
-                ))}
-              </ul>
-            </div>
-          ) : null;
-        })}
+        <p className="rec-tags">{(tags.length ? tags : gs.tags).join(', ')}</p>
+        <p className="rec-stage">Getting gear in {stage.label}: {stage.get}</p>
+        {slotStats(character, gs, stage).map((g) => (
+          <div key={g.slot} className="rec-slot">
+            <h4>{g.slot}</h4>
+            <span className="rec-why">{g.why}</span>
+            <ul className="rec-list">
+              {g.stats.map((x) => (
+                <li key={x.stat}><Pri p={x.priority} /><b>{x.stat}</b><span className="rec-why">{x.why}</span></li>
+              ))}
+            </ul>
+            {g.how ? <p className="rec-tip">How to get it: {g.how}</p> : null}
+          </div>
+        ))}
       </>
     );
   };
@@ -101,6 +131,7 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
     if (!set) return <Note text={NO_GEMS} />;
     if (!skill || !sp) return <Note text="Pick a skill below." />;
     if (!sp.found) return <Note text={'No gem data for ' + skill + '.'} />;
+    const rows = supportRows(sp, set, eq, stage);
     return (
       <>
         {sp.issues.length ? (
@@ -108,10 +139,15 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
             {sp.issues.map((i) => <li key={i.name}><b>{i.name}</b>: {i.issue}</li>)}
           </ul>
         ) : null}
-        <p className="soon">{sp.fitCount} support(s) fit {skill}; the best {sp.picks.length} are listed.</p>
+        <p className="soon">{sp.fitCount} support(s) fit {skill}; the best {rows.length} are listed, one tier each.</p>
         <ul className="rec-list">
-          {sp.picks.map((p) => (
-            <li key={p.name}><Pri p={p.priority} /><b>{p.name}</b>{p.linked ? <span className="chip chip-ok">linked</span> : null}<span className="rec-why">{p.does}</span></li>
+          {rows.map((p) => (
+            <li key={p.name}>
+              <Pri p={p.priority} /><b>{p.name}</b>{p.equipped ? <span className="chip chip-ok">Already equipped</span> : null}
+              <span className="rec-why">{p.does}</span>
+              <span className="rec-fit">Why it fits: {p.why}</span>
+              <span className="rec-tip">How to get it: {p.how}</span>
+            </li>
           ))}
         </ul>
       </>
@@ -137,6 +173,15 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
       <section className="card">
         <h2>Recommendations</h2>
         <p className="soon">What to upgrade next. Pick any skill to see the gear stats and supports for it.</p>
+      </section>
+      <section className="card rec-ctx">
+        <p><b>Level {c.level || '?'}</b> | {stage.label} ({stage.source === 'log' ? 'from Game Log: ' + stage.zone : 'from level'}) | Weapon: {wk ? wk.item + ' (' + wk.kind.kind + ')' : 'none found'}</p>
+        {eq.skills.some((x) => x.active) ? (
+          <ul className="rec-gems">
+            {eq.skills.filter((x) => x.active).map((x) => <li key={x.name}><b>{x.name}</b>: {x.supports.length ? x.supports.join(', ') : 'no supports linked'}</li>)}
+          </ul>
+        ) : null}
+        <p className="rec-hint">{eq.note}</p>
       </section>
       <section className="card rec-pick">
         <h3>Skill</h3>
@@ -192,5 +237,6 @@ export default function Recommendations({ character }: { character: Character | 
     return () => { live = false; };
   }, [character]);
   const pack = packs ? pickPack(packs, loadDefence().packId)?.pack ?? null : null;
-  return <RecommendationsView character={character as RecCharacter | null} pack={pack} set={set} advice={advice} pick={pick} query={query} onPick={setPick} onQuery={setQuery} />;
+  const g = useMemo(() => loadGlog(), []);
+  return <RecommendationsView character={character as RecCharacter | null} pack={pack} set={set} advice={advice} pick={pick} query={query} onPick={setPick} onQuery={setQuery} log={g} />;
 }
