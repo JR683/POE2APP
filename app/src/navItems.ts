@@ -17,7 +17,7 @@ export const NAV: NavItem[] = [
   { id: 'character', label: 'Character', icon: '\u265F', ready: true, note: 'Paste a Path of Building 2 code to fill in the dashboard.' },
   { id: 'loot', label: 'Loot Tracker', icon: '✦', ready: true, note: 'Type in your drops by session and map; values from the saved prices; kept in this browser only.' },
   { id: 'glog', label: 'Game Log', icon: '\u2630', ready: true, note: 'Zone, level, XP check, run timer and deaths from the Client.txt you pick; read in this browser only.' },
-  { id: 'recs', label: 'Recommendations', icon: '✧', ready: false, note: 'Explainable suggestions arrive in milestone M3.' },
+  { id: 'recs', label: 'Recommendations', icon: '✧', ready: true, note: 'Defence gaps, weakest gear, gear stats and supports for any skill, and top passive nodes.' },
   { id: 'settings', label: 'Settings', icon: '⚙', ready: true, note: '' },
 ];
 

@@ -76,6 +76,8 @@ export default function App() {
               <DataSettings />
               <WhatsNew />
             </>
+          ) : active === 'recs' ? (
+            <Recommendations character={character} />
           ) : (
             <section className="card">
               <h2>{current.label}</h2>
@@ -94,3 +96,5 @@ export default function App() {
     </div>
   );
 }
+
+import Recommendations from './RecommendationsPage';

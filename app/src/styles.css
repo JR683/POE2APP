@@ -793,5 +793,28 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .cmp-pipbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .cmp-pip { margin: 0; padding: 10px; background: #070a14; color: #e6e8f2; font-family: system-ui, "Segoe UI", sans-serif; font-size: 0.85rem; }
 .cmp-mini { display: flex; flex-direction: column; gap: 5px; }
+/* REC1b: the Recommendations tab. */
+.rec { display: flex; flex-direction: column; gap: 12px; }
+.rec h2 { margin: 0 0 6px; }
+.rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rec-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.rec-bar .off-btn { padding: 5px 12px; background: linear-gradient(180deg, #3a2f1a, #1d180f); color: #ffe6a8; border: 1px solid var(--gold); border-radius: 3px; cursor: pointer; font: inherit; }
+.rec-cur { margin: 4px 0; }
+.rec-opts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.rec-opts li { font-size: 0.82rem; }
+.rec-opts .chip { background: none; cursor: pointer; font: inherit; font-size: 0.8rem; }
+.rec-opts .chip.on { border-color: var(--gold); color: #ffe6a8; }
+.rec-opts small { color: var(--muted); }
+.rec-list { list-style: none; margin: 0; padding: 0; }
+.rec-list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rec-why { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+.rec-pri { display: inline-block; min-width: 4.2em; margin-right: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.72rem; text-align: center; }
+.rec-pri.rec-high { color: #ffb0b8; border-color: #8a3a44; }
+.rec-pri.rec-medium { color: #f3d27a; border-color: #8a7431; }
+.rec-pri.rec-low { color: var(--muted); }
+.rec-issues li { color: #ffb0b8; }
+.rec-tags { color: var(--muted); font-size: 0.82rem; margin: 0 0 4px; }
+.rec h4 { margin: 8px 0 2px; font-size: 0.9rem; color: #f0f1f8; }
+@media (max-width: 720px) { .rec-grid { grid-template-columns: minmax(0, 1fr); } }
 /* G3: Save to Build Planner. */
 .gm-saved { margin: 8px 0 0; padding: 6px 10px; border: 1px solid #3d8a5f; border-radius: 4px; background: rgba(61, 138, 95, 0.15); color: #9fe3bd; font-size: 0.85rem; }
