@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Changed
+- What's new page (WN1, version stays 0.22.1): easier to read and move around in. Each release has titled sections (What's New, What Was Fixed, Improvements) with a plain title and short description for every change; paste labels and test notes show only when you tick Show technical notes. A What's Still Broken card at the top lists known problems (from knownIssues.ts). A bar at the top has jump links, version buttons and a search box. New: whatsNewLib.ts, knownIssues.ts, WhatsNewParts.tsx, whatsNewLib.test.ts.
+
 ## [0.22.1] - 2026-12-12
 
 ### Fixed
