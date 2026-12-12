@@ -12,6 +12,9 @@ import { TYPE_LABEL, levelOptions, loadDefence, num, parseAccuracy, saveDefence,
 import type { DefenceSettings } from './defenceUi';
 import { DefenceRankCard } from './DefenceRank';
 import { StunAilmentCard } from './StunAilmentCard';
+import type { StunCardCharacter } from './StunAilmentCard';
+import { loadTree } from './offence/modPool';
+import type { TreeData } from './treeDataLib';
 
 let packsOnce: Promise<PackSet> | null = null;
 // Loads the rule packs once per page load (fetch, never cached by the service worker).
@@ -45,9 +48,9 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-interface BodyProps { character: CharacterLike | null; set: PackSet | null; settings: DefenceSettings; onChange: (patch: Partial<DefenceSettings>) => void }
+interface BodyProps { character: CharacterLike | null; set: PackSet | null; settings: DefenceSettings; onChange: (patch: Partial<DefenceSettings>) => void; tree?: TreeData | null }
 // Everything the tab shows, from props only, so tests can render it without fetch.
-export function DefenceBody({ character, set, settings, onChange }: BodyProps) {
+export function DefenceBody({ character, set, settings, onChange, tree = null }: BodyProps) {
   if (!character) return <Shell title="Defence"><p className="muted">Import your character on the Stats &amp; import tab first.</p></Shell>;
   if (!set) return <Shell title="Defence"><p className="muted">Loading the rule packs…</p></Shell>;
   const lp = pickPack(set, settings.packId);
@@ -104,10 +107,10 @@ export function DefenceBody({ character, set, settings, onChange }: BodyProps) {
         </div>
       </section>
       <Legend />
-      <DefenceRankCard v={v} character={character as { defence?: Record<string, number>; gear?: import('./gear').GearItem[] }} pack={lp.pack} />
+      <DefenceRankCard v={v} character={character as StunCardCharacter} pack={lp.pack} tree={tree} />
       <div className="def-grid def-a1"><MaxHitCard v={v} /><PoolsCard v={v} /></div>
       <div className="def-grid def-3"><ArmourCard v={v} /><ResistCard v={v} /><AvoidCard v={v} /></div>
-      <StunAilmentCard character={character as { defence?: Record<string, number>; gear?: import('./gear').GearItem[] }} pack={lp.pack} />
+      <StunAilmentCard character={character as StunCardCharacter} pack={lp.pack} tree={tree} />
       <div className="def-grid def-a1"><AilmentCard v={v} /><div className="def-col"><RecoveryCard v={v} /><NotCalculatedCard v={v} /></div></div>
       <TraceCard v={v} />
     </div>
@@ -122,7 +125,13 @@ export default function DefenceView({ character }: { character: CharacterLike | 
     saveDefence(n);
     setSettings(n);
   };
-  return <DefenceBody character={character} set={set} settings={settings} onChange={onChange} />;
+  const [tree, setTree] = useState<TreeData | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadTree().then((t) => { if (live) setTree(t); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  return <DefenceBody character={character} set={set} settings={settings} onChange={onChange} tree={tree} />;
 }
 
 // Dashboard card: the five max-hit tiles and a button to the Defence tab.

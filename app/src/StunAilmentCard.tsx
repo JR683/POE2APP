@@ -1,13 +1,14 @@
 // D4b: the Ailment and Stun Defence card on the Defence tab. Numbers come from defence/stunDefence.ts and the mechanics pack.
 import type { MechanicsPack } from './defence/types';
 import type { GearItem } from './gear';
-import { gearThresholdMods, thresholds } from './defence/stunDefence';
+import { characterThresholds } from './defence/treeThreshold';
+import type { TreeData } from './treeDataLib';
 import type { Thresholds } from './defence/stunDefence';
 
-export interface StunCardCharacter { defence?: Record<string, number>; gear?: GearItem[] }
+export interface StunCardCharacter { defence?: Record<string, number>; gear?: GearItem[]; tree?: { nodes: number[] } }
 
 export const NO_THRESHOLD_RULE = 'This rule pack has no player threshold rule, so the thresholds are not worked out.';
-export const TREE_NOTE = 'Passive tree and jewel bonuses to these thresholds are not read yet (coming in D8). Flasks and charms are left out, as they only apply while used.';
+export const TREE_NOTE = 'Counted: your Life, worn gear, socketed jewels and the passive tree (flat and increased Stun, Ailment and Elemental Ailment Threshold lines, plus the Add a percent of maximum Energy Shield lines, worked out as that percent of your Energy Shield added before the increased bonus). Lines that need a condition (while Channelling, on Full Life) or scale with Strength or Dexterity are not counted. Flasks and charms are left out, as they only apply while used.';
 
 const n = (x: number): string => Math.round(x).toLocaleString('en-US');
 const rule = (pack: MechanicsPack, id: string) => pack.rules.find((r) => r.id === id)?.params ?? null;
@@ -15,6 +16,15 @@ const pct = (x: number): string => (x > 0 ? '+' : '') + x + '%';
 
 function breakdown(base: number, flat: number, inc: number, life: number, factor: number): string {
   return 'Base ' + n(base) + ' (' + factor + ' x ' + n(life) + ' Life), gear ' + (flat >= 0 ? '+' : '') + n(flat) + ' flat, ' + pct(inc) + ' increased';
+}
+
+// What the passive tree adds, shown after the gear part so the gear text stays as it was.
+function treeBit(flat: number, inc: number, esPct: number, es: number): string {
+  const parts: string[] = [];
+  if (flat) parts.push((flat > 0 ? '+' : '') + n(flat) + ' flat');
+  if (esPct) parts.push('+' + n((es * esPct) / 100) + ' from ' + esPct + '% of Energy Shield');
+  if (inc) parts.push(pct(inc) + ' increased');
+  return parts.length ? ', passive tree ' + parts.join(', ') : '';
 }
 
 function rows(t: Thresholds, pack: MechanicsPack, d: Record<string, number>): [string, string][] {
@@ -35,11 +45,10 @@ function rows(t: Thresholds, pack: MechanicsPack, d: Record<string, number>): [s
   return out;
 }
 
-export function StunAilmentCard({ character, pack }: { character: StunCardCharacter; pack: MechanicsPack }) {
+export function StunAilmentCard({ character, pack, tree = null }: { character: StunCardCharacter; pack: MechanicsPack; tree?: TreeData | null }) {
   const d = character.defence ?? {};
   const life = typeof d.Life === 'number' ? d.Life : 0;
-  const mods = gearThresholdMods(character.gear);
-  const t = thresholds(life, mods, pack);
+  const { t, gear: mods, tree: tm, es } = characterThresholds(character, tree, pack);
   return (
     <section className="card def-card ail-stun">
       <h3>Ailment and Stun Defence</h3>
@@ -49,8 +58,8 @@ export function StunAilmentCard({ character, pack }: { character: StunCardCharac
             <table className="def-t ail-stun-t">
               <thead><tr><th>Threshold</th><th className="r">Value</th><th>How it is made</th></tr></thead>
               <tbody>
-                <tr><td><b>Stun Threshold</b></td><td className="r def-big">{n(t.stun)}</td><td>{breakdown(t.stunBase, mods.stunFlat, mods.stunInc, life, t.stunBase / life)}</td></tr>
-                <tr><td><b>Ailment Threshold</b></td><td className="r def-big">{n(t.ailment)}</td><td>{breakdown(t.ailmentBase, mods.ailFlat, mods.ailInc, life, t.ailmentBase / life)}</td></tr>
+                <tr><td><b>Stun Threshold</b></td><td className="r def-big">{n(t.stun)}</td><td>{breakdown(t.stunBase, mods.stunFlat, mods.stunInc, life, t.stunBase / life) + treeBit(tm.stunFlat, tm.stunInc, tm.stunEs, es)}</td></tr>
+                <tr><td><b>Ailment Threshold</b></td><td className="r def-big">{n(t.ailment)}</td><td>{breakdown(t.ailmentBase, mods.ailFlat, mods.ailInc, life, t.ailmentBase / life) + treeBit(tm.ailFlat, tm.ailInc, tm.ailEs, es)}</td></tr>
               </tbody>
             </table>
           </div>
@@ -58,6 +67,8 @@ export function StunAilmentCard({ character, pack }: { character: StunCardCharac
           <ul className="ail-stun-list">
             {rows(t, pack, d).map(([k, text]) => <li key={k}><b>{k}:</b> {text}</li>)}
           </ul>
+          {tm.lines.length ? <p className="def-hint">Passive tree lines used: {tm.lines.join('; ')}.</p> : null}
+          {!tree && character.tree ? <p className="def-hint">Loading the passive tree data. Tree lines are added when it arrives.</p> : null}
           <p className="def-hint">{TREE_NOTE}</p>
         </div>
       )}

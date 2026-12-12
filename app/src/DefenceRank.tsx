@@ -1,16 +1,17 @@
 // D7: the Defence ranking card on the Defence tab. Numbers come from defence/rank.ts, which re-orders the defence view.
 import { buildDefenceRank } from './defence/rank';
-import { gearThresholdMods, thresholds } from './defence/stunDefence';
+import { characterThresholds } from './defence/treeThreshold';
 import type { MechanicsPack } from './defence/types';
 import type { DefenceView } from './defence/view';
 import type { StunCardCharacter } from './StunAilmentCard';
+import type { TreeData } from './treeDataLib';
 
 const n = (x: number): string => Math.round(x).toLocaleString('en-US');
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const Bar = ({ pct }: { pct: number }) => <span className="rank-bar"><i style={{ width: Math.max(0, Math.min(100, pct)) + '%' }} /></span>;
 
-export function DefenceRankCard({ v, character, pack }: { v: DefenceView; character: StunCardCharacter; pack: MechanicsPack }) {
-  const t = thresholds(v.pools.life, gearThresholdMods(character.gear), pack);
+export function DefenceRankCard({ v, character, pack, tree = null }: { v: DefenceView; character: StunCardCharacter; pack: MechanicsPack; tree?: TreeData | null }) {
+  const { t } = characterThresholds(character, tree, pack);
   const r = buildDefenceRank(v, t ? { stun: t.stun, ailment: t.ailment } : null);
   return (
     <section className="card def-card def-rank" id="def-rank">

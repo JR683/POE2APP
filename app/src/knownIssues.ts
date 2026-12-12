@@ -17,11 +17,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     text: 'The app has no table of class starting values (Life 50 and 12 more per level, Mana, Evasion), so a fresh character shows only what you import.',
   },
   {
-    id: 'stun-tree', area: 'Defence', state: 'partial', title: 'Stun and ailment thresholds ignore the passive tree and jewels',
-    text: 'They count your Life and worn gear. Passive tree and jewel bonuses are not read yet.',
-    plan: 'Next: D8.',
-  },
-  {
     id: 'pob-gems', area: 'Import', state: 'partial', title: 'Path of Building codes miss brand new 1.0 gems',
     text: 'Gems Path of Building does not know yet are left out on import.',
     workaround: 'add them in Skill & Supports, My skills & supports.',

@@ -35,7 +35,7 @@ describe('D4b Ailment and Stun Defence card', () => {
     expect(h).toContain('<td class="r def-big">3,029</td><td>Base 1,889 (1 x 1,889 Life), gear +130 flat, +50% increased</td>');
     expect(h).toContain('<td class="r def-big">975</td><td>Base 945 (0.5 x 1,889 Life), gear +30 flat, 0% increased</td>');
     expect(h).toContain('Gear lines used: +100 to Stun Threshold; 50% increased Stun Threshold; +30 to Stun and Ailment Threshold.');
-    for (const s of ['Heavy Stun:', 'heavy stun lasts 3 s', 'Freeze:', 'lasts 2 s on you. Your Cold resistance is 75%', 'Chill:', '30% to 50%', 'Shock:', 'takes 20% increased damage for 4 s', 'Ignite:', 'Bleed skips Energy Shield.', 'Poison skips Energy Shield.', 'coming in D8']) expect(h).toContain(s);
+    for (const s of ['Heavy Stun:', 'heavy stun lasts 3 s', 'Freeze:', 'lasts 2 s on you. Your Cold resistance is 75%', 'Chill:', '30% to 50%', 'Shock:', 'takes 20% increased damage for 4 s', 'Ignite:', 'Bleed skips Energy Shield.', 'Poison skips Energy Shield.', 'socketed jewels and the passive tree']) expect(h).toContain(s);
     expect(h).toContain('The pack gives no lower chance below which a stun is ignored, so none is shown.');
   });
   it('shows the cahon thresholds, and says when no threshold lines are worn', () => {

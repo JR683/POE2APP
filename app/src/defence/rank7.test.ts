@@ -48,6 +48,6 @@ describe('D7 defence ranking', () => {
     for (const s of ['Defence ranking', 'Fix first:', 'Hits you survive, weakest first', 'Also counted']) expect(h).toContain(s);
     expect(h.indexOf('Defence ranking')).toBeLessThan(h.indexOf('Armour'));
     expect(KNOWN_ISSUES.some((k) => k.id === 'def-rank')).toBe(false);
-    expect(KNOWN_ISSUES.some((k) => k.id === 'stun-tree')).toBe(true);
+    expect(KNOWN_ISSUES.some((k) => k.id === 'stun-tree')).toBe(false);
   });
 });
