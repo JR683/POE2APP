@@ -149,6 +149,10 @@ export function TreeBody({ character, tree, imgs, initialQuery = '' }: { charact
         <p className="tree-legend">Keyboard: click the map, then the arrow keys move, + and - zoom, 0 shows My tree, Esc closes the card.</p>
         <p className="tree-legend"><span className="lg on" /> allocated <span className="lg" /> not allocated <span className="lg hit" /> search match <span className="lg asc" /> {ascName}, in the centre</p>
       </section>
+      <NodeAdvisorCard character={character} tree={tree} onFocus={go} />
     </div>
   );
 }
+
+// P11b: the Node Advisor card under the map (imports are hoisted, so this one sits beside the only place that draws it).
+import NodeAdvisorCard from './NodeAdvisorCard';
