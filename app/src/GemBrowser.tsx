@@ -48,29 +48,10 @@ function SupportCard({ d }: { d: SupportDetail }) {
   );
 }
 
+// G2b: the supports that fit now come with their change on one enemy and a pack, and the setup compare under them (GemCompareCard.tsx).
+import GemCompare from './GemCompareCard';
 function FitCard({ gems, skill }: { gems: GemSet; skill: string }) {
-  const rows = supportsFor(gems, skill);
-  const fits = rows.filter((r) => r.fits);
-  const not = rows.filter((r) => !r.fits);
-  return (
-    <section className="card def-card">
-      <h3>Supports that fit {skill} <span className="gm-mut gm-h3r">{fits.length} fit, {not.length} do not</span></h3>
-      <div className="table-wrap">
-        <table className="gm-t">
-          <thead><tr><th>Support</th><th>Does</th></tr></thead>
-          <tbody>{fits.map((r) => <tr key={r.name}><td><b>{r.name}</b><small className="gm-good">fits</small></td><td>{r.does || '-'}</td></tr>)}</tbody>
-        </table>
-      </div>
-      {not.length ? (
-        <details className="maths"><summary>{not.length} supports do not fit, and why</summary>
-          <div className="maths-body">
-            <table className="gm-t"><tbody>{not.map((r) => <tr key={r.name} className="gm-dim"><td><b>{r.name}</b><small className="gm-bad">does not fit</small></td><td>{r.why}</td></tr>)}</tbody></table>
-          </div>
-        </details>
-      ) : null}
-      <p className="def-hint">Fit comes from the skill types in the gem data. What each support changes in damage comes later (setup compare).</p>
-    </section>
-  );
+  return <GemCompare key={skill} gems={gems} skill={skill} fits={supportsFor(gems, skill)} />;
 }
 
 export default function GemBrowser({ gems, start = {} }: { gems: GemSet | null; start?: BrowserStart }) {

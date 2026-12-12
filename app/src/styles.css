@@ -748,3 +748,19 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .gm-btns { margin-top: 8px; }
 @media (max-width: 1200px) { .gm-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 720px) { .gm-3 { grid-template-columns: minmax(0, 1fr); } }
+/* G2b: One enemy and Pack columns (GEMS-G-C) and the setup compare (GEMS-G-B). */
+.gm-add { border: 1px solid var(--gold); color: #ffe6a8; background: #1d180f; border-radius: 3px; padding: 1px 10px; font-size: 0.76rem; cursor: pointer; }
+.gm-add:disabled { opacity: 0.5; cursor: default; }
+.gm-assume { border: 1px dashed #8a7431; border-radius: 6px; padding: 8px 12px; background: rgba(43, 36, 16, 0.35); font-size: 0.82rem; color: #d8cfae; margin: 8px 0; }
+.gm-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.gm-level { width: 64px; }
+.gm-cols { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.gm-setup { margin: 0; }
+.gm-setup h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gm-slot { display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold-dim); border-radius: 4px; padding: 6px 10px; margin: 4px 0; background: #0a0e1f; }
+.gm-slot b { flex: 1; font-weight: 400; color: #f3e6c4; }
+.gm-slot.gm-skill { border-color: var(--gold); }
+.gm-x { background: none; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 0.72rem; padding: 0 6px; cursor: pointer; }
+.gm-pick { width: 100%; margin: 4px 0 8px; }
+.gm-nums td { padding: 4px 6px; }
+.gm-change { color: #d8cfae; }
