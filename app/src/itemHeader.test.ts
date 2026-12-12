@@ -117,11 +117,11 @@ describe('P11 defence: two-line mods and base defences', () => {
     const o = r.options[0];
     expect(o.lines.map((l) => [l.state, l.line])).toEqual([['gain', '+120 to maximum Life'], ['gain', '+20% to Cold Resistance'], ['gain', '+10 to Strength']]);
     expect(o.resists.find((x) => x.type === 'cold')!.next).toBe(75);
-    expect([o.verdict.tone, o.verdict.headline]).toEqual(['mixed', 'Base armour, evasion or energy shield drops a lot']);
-    expect(o.verdict.text).toContain('Base Armour 4,000 to 391, Energy Shield 900 to 0: not in the numbers above.');
+    expect([o.verdict.tone, o.verdict.headline]).toEqual(['worse', 'Less safe']);
+    expect(o.verdict.text).toContain('Base Armour 4,000 to 391, Energy Shield 900 to 0: added as a flat change, without the percent bonuses of your passive tree.');
   });
   it('shows the base defences row on the card', () => {
     const html = renderToStaticMarkup(createElement(DefenceVsCard, { item: parseItem(BOOTS, bases), bases, character: character as never, set }));
-    expect(html).toContain('Base defences of the item, not in the numbers below: Armour 4,000 \u2192 391, Energy Shield 900 \u2192 none');
+    expect(html).toContain('Base defences of the item, added to your numbers as flat changes (no passive tree percent bonuses): Armour 4,000 \u2192 391, Energy Shield 900 \u2192 none');
   });
 });

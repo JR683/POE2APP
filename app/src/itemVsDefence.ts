@@ -154,10 +154,11 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
     const a = sumLines((w ? w.lines : []).map((l) => l.text)).sums;
     const d = Object.fromEntries((Object.keys(a) as (keyof ItemSums)[]).map((k) => [k, b[k] - a[k]])) as unknown as ItemSums;
     const mods = c.defenceMods && [...c.defenceMods.filter((m) => !(w && m.slot === slot && m.item === w.name)), ...nextLines.filter((l) => isDefenceModLine(l.text)).map((l) => ({ slot, item: name, line: l.text }))];
-    const after = run(applied(def, d, capDefault), mods);
+    const f = baseFold(w, item, a, b, d);
+    const after = run(withBase(applied(def, f.d, capDefault), f), mods);
     if (!before || !after) return no('no-defence', 'The defence engine could not work out your numbers with this item. Import the Path of Building 2 code again.');
     const stats = sumChanges(a, b);
-    const changed = stats.some((s) => ['life', 'mana', 'energyShield', 'fire', 'cold', 'lightning', 'chaos', 'maxFire', 'maxCold', 'maxLightning', 'maxChaos'].includes(s.key)) || JSON.stringify(c.defenceMods) !== JSON.stringify(mods);
+    const changed = f.moved || stats.some((s) => ['life', 'mana', 'energyShield', 'fire', 'cold', 'lightning', 'chaos', 'maxFire', 'maxCold', 'maxLightning', 'maxChaos'].includes(s.key)) || JSON.stringify(c.defenceMods) !== JSON.stringify(mods);
     const hit = (v: DefenceView, t: DmgType): number => v.maxHits.find((h) => h.type === t)!.hit;
     const maxHits = DAMAGE_TYPES.map((t) => ({ type: t, now: hit(before, t), next: hit(after, t), change: pct(hit(before, t), hit(after, t)), weakestNow: before.weakest === t, weakestNext: after.weakest === t }));
     const pools: DefOption['pools'] = { life: [before.pools.life, after.pools.life], energyShield: [before.pools.energyShield, after.pools.energyShield], mana: [before.pools.mana, after.pools.mana] };
@@ -166,14 +167,54 @@ export function compareDefence(i: DefenceCompareInput): DefenceCompare {
       return Number.isFinite(v) ? v : null;
     };
     options.push({
-      ...(base.itemClass === 'Jewel' ? { jewel: { label: jewelLabel(w ? worn.indexOf(w) + 1 : null, w ? w.name : '') } } : {}), ...(off ? { offhand: offhandView({ ...offCtx, worn: w, slot }) } : {}), slot, worn: w && { name: w.name, base: w.base, rarity: w.rarity }, changed, maxHits, pools, stats, lines: offNotes(off, diffLines(w ? w.lines : [], nextLines), !!bow), verdict: verdict(maxHits, changed, pools), confidence: after.confidence,
+      ...(base.itemClass === 'Jewel' ? { jewel: { label: jewelLabel(w ? worn.indexOf(w) + 1 : null, w ? w.name : '') } } : {}), ...(off ? { offhand: offhandView({ ...offCtx, worn: w, slot }) } : {}), slot, worn: w && { name: w.name, base: w.base, rarity: w.rarity }, changed, maxHits, pools, stats, lines: labelLines(offNotes(off, diffLines(w ? w.lines : [], nextLines), !!bow), base.itemClass), verdict: verdict(maxHits, changed, pools), confidence: after.confidence,
       resists: RES_TYPES.map((t, n) => ({ type: t, now: before.resists[n].shown, next: after.resists[n].shown, overNow: before.resists[n].over, overNext: after.resists[n].over, max: after.resists[n].max })),
       bases: PROPS.map(([label, game, f]) => ({ label, now: w && fin(w[f]) ? w[f] : null, next: prop(game) })).filter((r) => r.now !== null || r.next !== null),
     });
   }
-  for (const o of options) o.verdict = o.offhand ? offhandGuard(baseGuard(o.verdict, o.bases), o.offhand) : baseGuard(o.verdict, o.bases);
+  for (const o of options) o.verdict = flatText(o.offhand ? offhandGuard(baseGuard(o.verdict, o.bases), o.offhand) : baseGuard(o.verdict, o.bases));
   const rank = { better: 3, mixed: 2, worse: 1, unknown: 0 };
   const score = (o: DefOption): number => o.maxHits.reduce((s, h) => s + (h.change ?? 0), 0);
   const pick = options.reduce((best, o, n) => (rank[o.verdict.tone] - rank[options[best].verdict.tone] || score(o) - score(options[best])) > 0 ? n : best, 0);
-  return { kind: 'ok', reason: null, item: { name, base: base.name, itemClass: base.itemClass }, options, pick, verdict: options[pick].verdict, notCounted: DEF_NOT_COUNTED };
+  return { kind: 'ok', reason: null, item: { name, base: base.name, itemClass: base.itemClass }, options, pick, verdict: options[pick].verdict, notCounted: DEF_COUNTED_NOTES };
 }
+
+// VS-DEF1: the item's own armour, evasion and energy shield (the numbers on the item, local lines and quality already in them) move your totals as flat changes.
+// The percent bonuses of your passive tree are not applied to them. Local lines on armour pieces are in those numbers, so they are not added again.
+const LOCAL_CLASSES = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus'];
+interface BaseFold { d: ItemSums; armour: number; evasion: number; moved: boolean }
+export function baseFold(w: GearItem | null, item: ParsedItem, a: ItemSums, b: ItemSums, d: ItemSums): BaseFold {
+  const prop = (label: string): number | null => {
+    const v = Number(item.properties.find((x) => x.name === label)?.value.replace(/\(.*$/, '').replace(/,/g, '').trim());
+    return Number.isFinite(v) ? v : null;
+  };
+  const worn = (v: number | null | undefined): number | null => (fin(v) ? v : null);
+  const diff = (now: number | null, next: number | null): number => (now === null && next === null ? 0 : (next ?? 0) - (now ?? 0));
+  const nowEs = worn(w?.energyShield);
+  const nextEs = prop('Energy Shield');
+  const es = nowEs === null && nextEs === null ? d.energyShield : (nextEs ?? b.energyShield) - (nowEs ?? a.energyShield);
+  // A worn armour piece with none of the three numbers is not read, so its armour is unknown, not zero: nothing is folded then.
+  const known = !w || [w.armour, w.evasion, w.energyShield].some((v) => fin(v));
+  const armour = known ? diff(worn(w?.armour), prop('Armour')) : 0;
+  const evasion = known ? diff(worn(w?.evasion), prop('Evasion Rating')) : 0;
+  if (!known) return { d, armour, evasion, moved: false };
+  return { d: { ...d, energyShield: es }, armour, evasion, moved: armour !== 0 || evasion !== 0 || es !== d.energyShield };
+}
+export const withBase = (out: Record<string, number>, f: BaseFold): Record<string, number> => ({ ...out, Armour: Math.max(0, (out.Armour ?? 0) + f.armour), Evasion: Math.max(0, (out.Evasion ?? 0) + f.evasion) });
+const ARMOUR_WORD = '(?:Armour|Evasion(?: Rating)?|Energy Shield)';
+const LOCAL_LINE = [new RegExp('^[+-]?\\d+(?:\\.\\d+)? to (?:Armour|Evasion Rating|maximum Energy Shield)$', 'i'), new RegExp('^\\d+(?:\\.\\d+)?% (?:increased|reduced) ' + ARMOUR_WORD + '(?:(?:,| and) ' + ARMOUR_WORD + ')*$', 'i')];
+const UTILITY_LINE = [/Rarity of Items found$/i, /Light Radius$/i, /Attribute Requirements$/i, /\bGold\b/i];
+export const LOCAL_NOTE = 'in item total above';
+export const UTILITY_NOTE = 'utility';
+// Local armour, evasion and energy shield lines on armour pieces are in the item's numbers; known loot and comfort lines are not defence.
+function labelLines(lines: DefLine[], itemClass: string): DefLine[] {
+  return lines.map((l) => {
+    if (LOCAL_CLASSES.includes(itemClass) && LOCAL_LINE.some((re) => re.test(l.line))) return { ...l, note: LOCAL_NOTE };
+    return l.note === 'not worked out' && UTILITY_LINE.some((re) => re.test(l.line)) ? { ...l, note: UTILITY_NOTE } : l;
+  });
+}
+const flatText = (v: VsVerdict): VsVerdict => ({ ...v, text: v.text.replace(': not in the numbers above.', ": added as a flat change, without the percent bonuses of your passive tree.") });
+export const DEF_COUNTED_NOTES = [
+  'Your passive tree and skill supports', 'The rest of your gear and the enemy', "Percent bonuses from your passive tree on life, mana, energy shield, armour and evasion (the item's own armour, evasion and energy shield, and flat lines, are added as they read)",
+  'Ward of the item (shown only)', 'Flat armour and evasion lines on belts, rings and amulets, stun threshold, movement speed, attributes (shown only)', 'Bonded runes (they need the matching second item)',
+];

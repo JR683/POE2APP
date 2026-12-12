@@ -67,7 +67,7 @@ export default function DefenceVsCard({ item, bases, character, set, packId = nu
       <p className="iv-verdict"><span className={`verdict ${VERDICT_CLASS[v.tone]}`}>{v.label}</span> {v.text}</p>
       {o.bases.length ? (
         <p className="def-sub iv-bases">
-          Base defences of the item, not in the numbers below: {o.bases.map((b) => `${b.label} ${b.now === null ? 'none' : num(b.now)} ${'\u2192'} ${b.next === null ? 'none' : num(b.next)}`).join(', ')}
+          Base defences of the item, added to your numbers as flat changes (no passive tree percent bonuses): {o.bases.map((b) => `${b.label} ${b.now === null ? 'none' : num(b.now)} ${'\u2192'} ${b.next === null ? 'none' : num(b.next)}`).join(', ')}
         </p>
       ) : null}
       {o.offhand ? (

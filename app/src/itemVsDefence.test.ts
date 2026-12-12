@@ -34,19 +34,19 @@ describe('P10g defence compare', () => {
     const o = r.options[0];
     expect([r.kind, r.item, o.slot, o.worn!.name]).toEqual(['ok', { name: 'Dread Track', base: 'Runeforged Tasalian Greaves', itemClass: 'Boots' }, 'Boots', 'Loath Pace']);
     expect(o.resists.map((x) => [x.type, x.now, x.next, x.overNow, x.overNext])).toEqual([['fire', 67, 75, 0, 8], ['cold', 75, 75, 49, 78], ['lightning', 57, 32, 0, 0], ['chaos', 37, 13, 0, 0]]);
-    expect(o.maxHits.map((h) => [h.type, h.change])).toEqual([['physical', 2.2], ['fire', 32.1], ['cold', 2.8], ['lightning', -33.4], ['chaos', -24.3]]);
+    expect(o.maxHits.map((h) => [h.type, h.change])).toEqual([['physical', 2.1], ['fire', 31.5], ['cold', 2.3], ['lightning', -33.7], ['chaos', -24.4]]);
     expect(o.maxHits.filter((h) => h.weakestNow || h.weakestNext).map((h) => h.type)).toEqual(['chaos']);
-    expect([o.pools.life, o.pools.energyShield, o.pools.mana]).toEqual([[1889, 1985], [1339, 1339], [890, 805]]);
+    expect([o.pools.life, o.pools.energyShield, o.pools.mana]).toEqual([[1889, 1985], [1339, 1323], [890, 805]]);
     expect(o.bases).toEqual([{ label: 'Armour', now: 173, next: 391 }, { label: 'Energy Shield', now: 52, next: 36 }, { label: 'Runic Ward', now: 41, next: null }]);
     expect(r.verdict).toEqual({ tone: 'worse', label: 'Worse for your build', headline: 'Your weakest spot gets weaker',
-      text: 'Biggest hit you survive drops: Lightning 33%, Chaos 24%. Biggest hit you survive rises: Fire 32%. Weakest damage type: Chaos 4,619 before, Chaos 3,498 after. Life goes up by 96. Mana goes down by 85. Base Armour 173 to 391: not in the numbers above.' });
+      text: 'Biggest hit you survive drops: Lightning 34%, Chaos 24%. Biggest hit you survive rises: Fire 32%. Weakest damage type: Chaos 4,619 before, Chaos 3,491 after. Life goes up by 96. Energy Shield goes down by 16. Mana goes down by 85. Base Armour 173 to 391: added as a flat change, without the percent bonuses of your passive tree.' });
   });
   it('lists the lines lost, gained, changed and the same, with the reason a line is not counted', () => {
     const l = cmp(BOOTS).options[0].lines.map((x) => [x.state, x.line, x.note]);
     expect(l).toEqual([
       ['lose', 'Bonded: +20 to maximum Life', 'needs the matching second item'], ['lose', '+25% to Lightning Resistance', null], ['lose', '+24% to Chaos Resistance', null], ['lose', '+102 to Stun Threshold', 'not worked out'],
       ['gain', '+96 to maximum Life', null], ['gain', '+29% to Cold Resistance', null], ['change', '+34% to Fire Resistance', null], ['change', '+28 to maximum Mana', null],
-      ['same', '35% increased Movement Speed', null], ['same', '97% increased Armour and Energy Shield', 'not worked out'],
+      ['same', '35% increased Movement Speed', null], ['same', '97% increased Armour and Energy Shield', 'in item total above'],
     ]);
     expect(cmp(BOOTS).options[0].lines[6]).toMatchObject({ was: '+18% to Fire Resistance', kind: 'explicit' });
   });
