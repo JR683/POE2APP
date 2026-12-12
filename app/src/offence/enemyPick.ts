@@ -120,7 +120,7 @@ export function makeBasis(i: BasisIn): Basis {
     pool: i.pool,
     ticked: i.ticked ?? [],
     pick,
-    enemy,
+    enemy: enemy && i.o.enemy?.brokenInc ? { ...enemy, broken: i.o.enemy.brokenInc } : enemy,
     armourK: i.armourK ?? 0,
     weapon: i.weapon,
   };

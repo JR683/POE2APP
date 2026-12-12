@@ -78,6 +78,8 @@ export function againstEnemy(r: UseResult, e: Enemy, curses: Curse[], armourK = 
     if (t !== 'physical') {
       const res = on.reduce((n, c) => n + (c.res[t] ?? 0), 0);
       taken = damageTaken(e, t, res, (pen[t] ?? 0) + (r.pen?.[t] ?? 0)); // HIT4: penetration from supports
+    } else if (e.broken) {
+      taken *= 1 + e.broken / 100; // FBA10: fully broken armour, the enemy takes more physical and its armour no longer cuts the hit
     } else if (armourK > 0 && e.armour !== null) {
       const a = Math.max(0, e.armour - cut);
       taken *= 1 - a / (a + armourK * hit);

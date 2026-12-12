@@ -12,8 +12,8 @@ export interface EnemyRule {
 }
 export interface DmgSet { enemies: EnemyRule[]; defaultEnemy: string; maxEnemyLevel: number; tolerance?: number }
 export interface EnemyChoice { preset: string; level?: number; power?: number; res?: Res } // what the user picked, or what the import kept
-export interface OffenceEnemy { boss?: string; level?: number; power?: number; res?: Res } // PoB's Configuration tab, as imported
-export interface Enemy { preset: string; label: string; level: number; res: Record<Element, number>; unique: boolean; power: number; curseEffect: number; takenMore: number; armour: number | null; evasion: number | null }
+export interface OffenceEnemy { boss?: string; level?: number; power?: number; res?: Res; brokenInc?: number } // PoB's Configuration tab, as imported; brokenInc (FBA10) is set by the Offence tab, never saved
+export interface Enemy { broken?: number; preset: string; label: string; level: number; res: Record<Element, number>; unique: boolean; power: number; curseEffect: number; takenMore: number; armour: number | null; evasion: number | null }
 
 const PATCH = /^\d+\.\d+\.\d+(\.\d+)?$/;
 const NUMS = ['eleRes', 'chaosRes', 'power', 'armourMult', 'evasionMult', 'curseMore', 'takenMore'] as const;

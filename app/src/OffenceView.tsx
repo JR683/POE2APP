@@ -220,8 +220,11 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
   );
 }
 
+import { brokenCharacter } from './offence/fba';
 export default function OffenceView({ character }: { character: OffenceChar | null }) {
   const set = useDefencePacks();
   const game = useGameData();
-  return <OffenceBody character={character} set={set} game={game} packId={loadDefence().packId} />;
+  const packId = loadDefence().packId;
+  const shown = brokenCharacter(character, set ? (pickPack(set, packId)?.pack ?? null) : null);
+  return <OffenceBody character={shown} set={set} game={game} packId={packId} />;
 }

@@ -73,7 +73,8 @@ export const toleranceOf = (set: GemSet): number => set.dmg?.tolerance ?? 1;
 
 function pobEnemy(i: CheckIn): Enemy | null {
   if (!i.o.enemy) return null;
-  return buildEnemy(i.set.dmg, choiceFrom(i.set.dmg, i.o.enemy), i.level ?? 80, i.tables ?? undefined);
+  const e = buildEnemy(i.set.dmg, choiceFrom(i.set.dmg, i.o.enemy), i.level ?? 80, i.tables ?? undefined);
+  return e && i.o.enemy?.brokenInc ? { ...e, broken: i.o.enemy.brokenInc } : e; // FBA10
 }
 function pct(app: number, pob: number): number {
   return pob > 0 ? ((app - pob) / pob) * 100 : 0;
