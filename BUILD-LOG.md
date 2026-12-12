@@ -100,3 +100,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.21.55 | 2026-12-11 | Aftershocks from supports and the release of 0.21.55 (HIT5): Aftershock II's ... | npm run build | PASS: build ok, js 636 kB, 1 new test files pass | Harness |
 | 0.21.56 | 2026-12-11 | Added Attack Time from 1.0 and the release of 0.21.56 (ATK10): from 1.0 Total... | npm run build | PASS: build ok, js 643 kB, 1 new test files pass | Harness |
 | 0.22.0 | 2026-12-12 | Skill & Supports tab (SK2, version stays 0.21.56): the gem browser (Find a ge... | npm run build | PASS: build ok, js 763 kB, changelog, repo tooling and SK2 tests pass | Harness |
+| 0.22.1 | 2026-12-12 | Dual wielding and skill attack speed (O8c, version stays 0.22.0): checked aga... | npm run build | PASS: build ok, js 765 kB, changelog, repo tooling and dual wield tests pass | Harness |

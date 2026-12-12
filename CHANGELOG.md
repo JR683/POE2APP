@@ -6,6 +6,8 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-12
+
 ### Fixed
 - Dual wielding and skill attack speed (O8c, version stays 0.22.0): checked against the live 1.0 game on a level 14 Duelist. With a weapon in each hand a weapon attack now alternates the two hands: the hit is the average of the main hand and off hand hits, the rate is 2 / (1 / main + 1 / off) times 130% (dual wielding), and the skill's own less damage while dual wielding (Sand Scour 35%, Charged Slash 30%) comes from the gem data. A skill's own more attack speed is read from the gem data when the skill data has none (Charged Slash 15%, Earthrend 10%). Passive tree and gear lines that say while Dual Wielding are now counted or left out from the off hand instead of waiting for a tick. New: dualWield.ts, dual8.test.ts.
 
