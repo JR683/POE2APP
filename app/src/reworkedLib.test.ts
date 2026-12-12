@@ -9,9 +9,9 @@ import { parseReworked, reworkedHit, reworkedText } from './reworkedLib';
 const list = parseReworked(file);
 
 describe('LAUNCH-2b reworked uniques', () => {
-  it('ships the list with its patch and source: 48 names, 4 renames', () => {
+  it('ships the list with its patch and source: 50 names, 4 renames', () => {
     expect(list).not.toBeNull();
-    expect([list!.names.length, Object.keys(list!.renamed).length]).toEqual([48, 4]);
+    expect([list!.names.length, Object.keys(list!.renamed).length]).toEqual([50, 4]);
     expect(list!.patch).toMatch(/^\d+\.\d+\.\d+$/);
     expect(list!.source).not.toBe('');
     for (const old of Object.keys(list!.renamed)) expect(list!.names).toContain(old);
