@@ -10,6 +10,7 @@ import { RecoveryCard } from './DefenceRecovery';
 import { AilmentCard, ArmourCard, AvoidCard, Badge, Derived, Legend, MaxHitCard, MaxHitTiles, NotCalculatedCard, PoolsCard, ResistCard, TraceCard } from './DefenceParts';
 import { TYPE_LABEL, levelOptions, loadDefence, num, parseAccuracy, saveDefence, sliderMax } from './defenceUi';
 import type { DefenceSettings } from './defenceUi';
+import { DefenceRankCard } from './DefenceRank';
 import { StunAilmentCard } from './StunAilmentCard';
 
 let packsOnce: Promise<PackSet> | null = null;
@@ -103,6 +104,7 @@ export function DefenceBody({ character, set, settings, onChange }: BodyProps) {
         </div>
       </section>
       <Legend />
+      <DefenceRankCard v={v} character={character as { defence?: Record<string, number>; gear?: import('./gear').GearItem[] }} pack={lp.pack} />
       <div className="def-grid def-a1"><MaxHitCard v={v} /><PoolsCard v={v} /></div>
       <div className="def-grid def-3"><ArmourCard v={v} /><ResistCard v={v} /><AvoidCard v={v} /></div>
       <StunAilmentCard character={character as { defence?: Record<string, number>; gear?: import('./gear').GearItem[] }} pack={lp.pack} />

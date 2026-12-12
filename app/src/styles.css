@@ -835,6 +835,15 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec-slot { padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
 .rec-below { color: #ffb0b8; border-color: #8a3a44; }
 .rec .chip { margin-left: 8px; font-size: 0.72rem; }
+.def .def-rank h3, .def .def-rank h4 { font-weight: 700; color: var(--gold-hi); }
+.def .def-rank h4 { margin: 10px 0 4px; font-size: 1rem; }
+.def .rank-fix { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--gold); background: rgba(201, 162, 39, 0.08); }
+.def .rank-list { list-style: none; margin: 0; padding: 0; }
+.def .rank-list li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.def .rank-list li.rank-weak { border-left: 3px solid #f3a33a; padding-left: 8px; }
+.def .rank-why { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+.def .rank-bar { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: var(--panel-2); }
+.def .rank-bar i { display: block; height: 100%; border-radius: 3px; background: var(--purple-2); }
 .rec .card h3, .rec .rec-slot h4 { font-weight: 700; color: var(--gold-hi); }
 .rec .rec-slot h4 { margin: 0 0 4px; font-size: 1.02rem; }
 .rec .rec-how span { font-weight: 700; color: var(--gold-hi); font-size: 0.8rem; }

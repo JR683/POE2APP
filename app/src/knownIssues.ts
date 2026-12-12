@@ -22,11 +22,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     plan: 'Next: D8.',
   },
   {
-    id: 'def-rank', area: 'Defence', state: 'planned', title: 'No full defence ranking yet',
-    text: 'Recommendations lists your defence gaps and weakest gear; a full ranking is not built.',
-    plan: 'Next: D7.',
-  },
-  {
     id: 'pob-gems', area: 'Import', state: 'partial', title: 'Path of Building codes miss brand new 1.0 gems',
     text: 'Gems Path of Building does not know yet are left out on import.',
     workaround: 'add them in Skill & Supports, My skills & supports.',
