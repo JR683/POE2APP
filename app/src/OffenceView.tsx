@@ -21,7 +21,7 @@ import SourcesCard from './offence/SourcesCard';
 import { buildModPool, loadTree } from './offence/modPool';
 import OtherPanel from './offence/OtherCards';
 import GemChecks from './offence/GemChecksCard';
-import DotCard from './offence/DotCard';
+import DotCard from './offence/DotMinionCards'; // DX6b: draws the Damage over time card, then the Minion card
 import MainPickCard, { PickNote, PickedCard } from './offence/MainPickCard';
 import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMainPick, saveOf } from './offence/mainPick';
 import type { MainSave } from './offence/mainPick';
