@@ -6,8 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.4] - 2026-12-12
+
 ### Changed
 - Path of Building notice and pob-gems wording (GB72, version stays 0.23.3): the app reads its skill gems, support gems, skills, minions and game tables from Path of Building (PoE2) dev branch every hour, and a check at commit 868135a (data patch 1.0.0.2.8) found the saved data identical to it, so no gem, support, ascendancy skill, class or passive tree data was missing (586 skill gems, 658 support gems and 804 skills are already in the picker). This adds THIRD-PARTY-NOTICES.md with the Path of Building MIT copyright and permission text and the files used, links it from the README credits, and rewrites the pob-gems known issue: Path of Building desktop 0.25.0 came out before its 1.0 gem export, the app already lists every gem. New: THIRD-PARTY-NOTICES.md, gb72.test.ts.
+- 1.0 damage supports (SUP10, version stays 0.23.3): more 1.0 support gems are now worked out in the Offence support maths, checked against the Path of Building (PoE2) dev data. Calculated Traps, Concentrated Area, Deadly Herald, Decay and Delayed Reaction get their plain more damage, and Streamlined Rounds, Upheaval, Seismic Upheaval and Kaom's Madness get their less damage. Multishot and the Upheaval supports now slow the skill as they should, and Urgent Totems III speeds up the totem skill. Fire, Cold, Lightning and Chaos Attunement and Extraction add a share of the base hit as another damage type, and Chain I, II and III deal less damage on the hits after chaining. Supports that only change totems, ice crystals, energy, flask charges, knockback, movement or curse delay are listed as having no damage effect. Conditional bonuses, crit supports and the physical gain of Brutality stay uncounted. Counted supports went from 27 to 39 and supports with no damage effect from 13 to 30. New: sup10.test.ts.
 
 ## [0.23.3] - 2026-12-12
 
