@@ -104,3 +104,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.22.2 | 2026-12-12 | What's new page redesign (WN1) and damage conversion and dual wielding text (O8d) | npm run build | PASS: build ok, js 775 kB, changelog, What's new and conversion tests pass | Harness |
 | 0.23.0 | 2026-12-12 | Recommendations layout redesign (REC3), Defence ranking card (D7) and passive tree and jewel Stun and Ailment Thresholds (D8) | npm run build | PASS: build ok, js 785 kB, changelog, What's new and defence tests pass | Harness |
 | 0.23.1 | 2026-12-12 | Offence top summary card 0 DPS auto-fallback (O9) | npm run build | PASS: build ok, js 789 kB, changelog, What's new and offence tests pass | Harness |
+| 0.23.2 | 2026-12-12 | Manual-skill full damage maths (KI1) and Weakest Gear Slots gold headings (REC3b) | npm run build | PASS: build ok, js 790 kB, changelog, What's new, KI1 and REC3b tests pass | Harness |
