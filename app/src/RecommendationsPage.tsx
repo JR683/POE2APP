@@ -125,7 +125,7 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
           const t = gearTip(g, stage);
           return (
             <li key={g.slot}>
-              <Pri p={g.priority} /><b>{g.slot}</b> {g.item}
+              <Pri p={g.priority} /><b className="rec-wslot">{g.slot}:</b> <span className="rec-witem">{g.item}</span>
               <span className="rec-why">{t.why}</span>
               <How title="How to upgrade" steps={t.how} />
             </li>

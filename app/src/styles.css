@@ -847,6 +847,8 @@ footer { border-top-color: var(--line); color: var(--muted); }
 .rec .card h3, .rec .rec-slot h4 { font-weight: 700; color: var(--gold-hi); }
 .rec .rec-slot h4 { margin: 0 0 4px; font-size: 1.02rem; }
 .rec .rec-how span { font-weight: 700; color: var(--gold-hi); font-size: 0.8rem; }
+.rec-wslot { font-weight: 700; color: var(--gold-hi); text-decoration: underline; text-underline-offset: 2px; }
+.rec-witem { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
 .rec-sec { scroll-margin-top: 70px; }
 .rec-jump { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .rec-jlink, .rec-pill { padding: 3px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
