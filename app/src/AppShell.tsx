@@ -57,7 +57,7 @@ export default function App() {
           ) : active === 'item' ? (
             <ItemView character={character} />
           ) : active === 'character' ? (
-            <CharacterView character={character} onImport={importCharacter} onClear={forgetCharacter} />
+            <CharacterView character={character} onImport={importCharacter} onClear={forgetCharacter} onOpenSkills={() => setActive('skills')} />
           ) : active === 'tree' ? (
             <Suspense fallback={<section className="card"><p className="soon">Loading the passive tree{'\u2026'}</p></section>}>
               <TreeView character={character} />

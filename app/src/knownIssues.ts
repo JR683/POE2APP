@@ -8,12 +8,8 @@ export const STATE_LABEL: Record<IssueState, string> = { broken: 'Still wrong', 
 
 export const KNOWN_ISSUES: KnownIssue[] = [
   {
-    id: 'base-stats', area: 'Defence', state: 'planned', title: 'Class starting stats are not built in',
-    text: 'The app has no table of class starting values (Life 50 and 12 more per level, Mana, Evasion), so a fresh character shows only what you import.',
-  },
-  {
     id: 'pob-gems', area: 'Import', state: 'partial', title: 'Path of Building codes miss brand new 1.0 gems',
-    text: 'Gems Path of Building does not know yet are left out on import.',
-    workaround: 'add them in Skill & Supports, My skills & supports.',
+    text: 'Gems Path of Building does not know yet are left out of its code, so they are missing after import. The app cannot get them back, but the Character and Offence pages now say so when a build has no skills or 0 DPS, and point to My skills & supports.',
+    workaround: 'open Skill & Supports, My skills & supports, and pick the skill and its supports (the Character page has a button for it).',
   },
 ];

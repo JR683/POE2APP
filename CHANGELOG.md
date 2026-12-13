@@ -6,6 +6,10 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Changed
+- Hint for gems Path of Building left out (KI3, version stays 0.23.2): Path of Building does not know brand new 1.0 gems, so they are missing from its code and the app cannot get them back. The Character page now says so under your build, in a warning when Path of Building exported no skills or 0 DPS and as a quiet question otherwise, with an Open My skills & supports button that jumps to Skill & Supports. The Offence page shows the same hint above its skill picker. Nothing shows once you have picked a skill in the app. The pob-gems known issue now describes this. New: offence/gemHint.ts, GemHint.tsx, ki3.test.ts.
+- Class starting stats (KI2, version stays 0.23.2): the Defence tab has a new Class starting stats card with what your class gives at your level before gear and the passive tree: starting Strength, Dexterity and Intelligence, and Life (12 a level plus 16, plus 2 a point of Strength), Mana (4 a level plus 30, plus 2 a point of Intelligence) and Evasion 7. The values come from Path of Building (PoE2) at a named commit for all ten 1.0 classes and match the live level 1 Duelist (Life 50, Mana 48, Evasion 7). The Class starting stats known issue is removed. New: defence/classBase.ts, ClassStartCard.tsx, data/patch/class-base.json, ki2.test.ts.
+
 ## [0.23.2] - 2026-12-12
 
 ### Changed

@@ -44,7 +44,8 @@ describe('WN1 tidy changelog bullets', () => {
 describe('WN1 the page', () => {
   it('has a real list of what is still broken', () => {
     expect(new Set(KNOWN_ISSUES.map((k) => k.id)).size).toBe(KNOWN_ISSUES.length);
-    expect(KNOWN_ISSUES.some((k) => /Class starting stats/.test(k.title))).toBe(true);
+    expect(KNOWN_ISSUES.some((k) => /Path of Building codes/.test(k.title))).toBe(true);
+    expect(KNOWN_ISSUES.some((k) => k.id === 'base-stats')).toBe(false);
     expect(KNOWN_ISSUES.some((k) => k.id === 'hit-low')).toBe(false);
   });
   it('draws the jump bar, version buttons, search box and broken list, with no paste clutter', () => {

@@ -29,6 +29,7 @@ import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMai
 import type { MainSave } from './offence/mainPick';
 import { armourKOf, loadPick, loadTables } from './offence/enemyPick';
 import { appSummary, asAltItem } from './offence/summary9';
+import { GemHint } from './GemHint';
 import type { AppSummary } from './offence/summary9';
 import { loadModTable } from './modLinesLib';
 import type { ModTable } from './modLinesLib';
@@ -228,6 +229,7 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
       <ItemSkillsCard rows={itemRows} />
       <div className="def-grid def-a1">
         <Skills rows={v.skills}>
+          <GemHint offence={character.offence} here />
           {base.className ? <ManualSkillPicker character={{ className: base.className, ascendancy: base.ascendancy ?? '', level: base.level ?? 1 }} set={game.gems ?? null} /> : null}
         </Skills>
         <section className="card def-card">

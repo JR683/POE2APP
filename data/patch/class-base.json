@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "class-base",
+  "patchFrom": "1.0.0",
+  "source": {
+    "title": "Path of Building Community, PoE2 fork: TreeData/1_0/tree.lua (classes base_str, base_dex, base_int), Data/Misc.lua (characterConstants), Modules/CalcSetup.lua and Modules/CalcPerform.lua (how they are used)",
+    "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9/src/TreeData/1_0/tree.lua",
+    "commit": "868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9"
+  },
+  "constants": {
+    "lifePerLevel": 12,
+    "lifeAdded": 16,
+    "manaPerLevel": 4,
+    "manaAdded": 30,
+    "lifePerStrength": 2,
+    "manaPerIntelligence": 2,
+    "evasion": 7,
+    "maxLevel": 100
+  },
+  "classes": {
+    "Witch": { "str": 7, "dex": 7, "int": 15 },
+    "Ranger": { "str": 7, "dex": 15, "int": 7 },
+    "Duelist": { "str": 11, "dex": 11, "int": 7 },
+    "Shadow": { "str": 7, "dex": 11, "int": 11 },
+    "Warrior": { "str": 15, "dex": 7, "int": 7 },
+    "Sorceress": { "str": 7, "dex": 7, "int": 15 },
+    "Huntress": { "str": 7, "dex": 15, "int": 7 },
+    "Mercenary": { "str": 11, "dex": 11, "int": 7 },
+    "Monk": { "str": 7, "dex": 11, "int": 11 },
+    "Druid": { "str": 11, "dex": 7, "int": 11 }
+  }
+}

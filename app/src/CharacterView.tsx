@@ -4,6 +4,7 @@ import type { Character } from './pobImport';
 import BuildBanner from './BuildBanner';
 import DefenceView from './DefenceView';
 import OffenceView from './OffenceView';
+import { GemHint } from './GemHint';
 import { loadDefence, saveDefence } from './defenceUi';
 import type { DefenceSettings } from './defenceUi';
 
@@ -11,9 +12,10 @@ interface Props {
   character: Character | null;
   onImport: (c: Character) => void;
   onClear: () => void;
+  onOpenSkills?: () => void;
 }
 
-export default function CharacterView({ character, onImport, onClear }: Props) {
+export default function CharacterView({ character, onImport, onClear, onOpenSkills }: Props) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -95,6 +97,7 @@ export default function CharacterView({ character, onImport, onClear }: Props) {
             {character.ascendancy ? `, ${character.ascendancy}` : ''}
           </h3>
           <BuildBanner character={character} line />
+          <GemHint offence={character.offence} onOpen={onOpenSkills} />
           <table className="char-table">
             <tbody>
               {STAT_LABELS.filter(([k]) => k in character.stats).map(([k, label]) => (

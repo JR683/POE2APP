@@ -11,6 +11,7 @@ import { AilmentCard, ArmourCard, AvoidCard, Badge, Derived, Legend, MaxHitCard,
 import { TYPE_LABEL, levelOptions, loadDefence, num, parseAccuracy, saveDefence, sliderMax } from './defenceUi';
 import type { DefenceSettings } from './defenceUi';
 import { DefenceRankCard } from './DefenceRank';
+import { ClassStartCard } from './ClassStartCard';
 import { StunAilmentCard } from './StunAilmentCard';
 import type { StunCardCharacter } from './StunAilmentCard';
 import { loadTree } from './offence/modPool';
@@ -112,6 +113,7 @@ export function DefenceBody({ character, set, settings, onChange, tree = null }:
       <div className="def-grid def-3"><ArmourCard v={v} /><ResistCard v={v} /><AvoidCard v={v} /></div>
       <StunAilmentCard character={character as StunCardCharacter} pack={lp.pack} tree={tree} />
       <div className="def-grid def-a1"><AilmentCard v={v} /><div className="def-col"><RecoveryCard v={v} /><NotCalculatedCard v={v} /></div></div>
+      <ClassStartCard className={(character as { className?: string }).className} level={character.level} />
       <TraceCard v={v} />
     </div>
   );
