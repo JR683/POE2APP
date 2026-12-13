@@ -2,6 +2,7 @@
 // numbers as the damage cards below it), the card shows that estimate with its source; if not, it says why. Plain data; OffenceView.tsx draws it.
 import type { MechanicsPack } from '../defence/types';
 import type { SkillData } from '../skillDataLib';
+import type { AltItem } from './altView';
 import { attackView } from './attackView';
 import { critBonusOf } from './crit';
 import type { OffHand } from './dualWield';
@@ -20,7 +21,7 @@ import type { WeaponStats } from './weapon';
 export interface AppSummary { status: 'app' | 'none'; skill: string; level: number; supports: string[]; tiles: Tile[]; note: string; maths: string[]; reason: string }
 export interface SummaryIn {
   offence: Offence | undefined; set: GemSet | null | undefined; pool: ModPool; ws: WeaponStats | null; cls: string | null; off?: OffHand | null;
-  skills: SkillData | null; level?: number; tables?: Record<string, number[]> | null; pack: MechanicsPack | null; pick?: EnemyPick; ticked?: string[];
+  skills: SkillData | null; level?: number; tables?: Record<string, number[]> | null; pack: MechanicsPack | null; pick?: EnemyPick; ticked?: string[]; manual?: boolean;
 }
 
 const none = (reason: string): AppSummary => ({ status: 'none', skill: '', level: 0, supports: [], tiles: [], note: '', maths: [], reason });
@@ -28,14 +29,14 @@ const big = (v: number): string => fmt(v, v >= 100 ? 0 : 1);
 
 // Null when Path of Building worked the skill out (the card stays as it was); otherwise the app's own Hit, Rate and DPS, or the reason it has none.
 export function appSummary(main: MainView, i: SummaryIn): AppSummary | null {
-  if (main.status !== 'not-worked-out' || !i.offence) return null;
+  if ((main.status !== 'not-worked-out' && !i.manual) || !i.offence) return null;
   if (!i.set || !i.set.gems || !i.set.skills) return none('POE2APP could not work this skill out either: the gem and skill data is not loaded.');
   const use = damageUse(i.offence, i.set).use;
   const skill = use.skill;
   if (!skill || (use.status !== 'ok' && use.status !== 'attack')) return none('POE2APP could not work this skill out either: the gem data has no skill called ' + (use.name || main.name) + '.');
   const same = use.name === main.name;
   const supports = use.supports.map((s) => s.support.name);
-  const head = 'Path of Building exported 0 DPS for ' + main.name + ", so these numbers are POE2APP's own estimate for " + use.name + (same ? '' : ', the first damage skill the app can work out') + ' (level ' + use.level + ').';
+  const head = (i.manual ? 'You picked ' + main.name + ' in the app' : 'Path of Building exported 0 DPS for ' + main.name) + ", so these numbers are POE2APP's own estimate for " + use.name + (same ? '' : ', the first damage skill the app can work out') + ' (level ' + use.level + ').';
   let tiles: Tile[];
   let maths: string[];
   let counted: string;
@@ -63,4 +64,10 @@ export function appSummary(main: MainView, i: SummaryIn): AppSummary | null {
     counted = 'Counted: the gem at its level, its supports, passive tree and gear lines that apply. Not counted: critical hits, conditions you have not ticked, and the enemy.';
   }
   return { status: 'app', skill: use.name, level: use.level, supports, tiles, maths, reason: '', note: head + ' ' + counted + ' Path of Building has not checked them; the cards below show how they are made.' };
+}
+
+// KI1: a main skill picked in the app (SK1b) shows these full numbers (passive tree, gear, off hand), not skill and weapon only.
+export function asAltItem(a: AltItem, s: AppSummary | null): AltItem {
+  if (!s || s.status !== 'app') return a;
+  return { ...a, tiles: s.tiles, note: s.note, maths: s.maths, notCounted: '' };
 }

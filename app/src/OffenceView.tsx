@@ -28,7 +28,7 @@ import MainPickCard, { PickNote, PickedCard } from './offence/MainPickCard';
 import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMainPick, saveOf } from './offence/mainPick';
 import type { MainSave } from './offence/mainPick';
 import { armourKOf, loadPick, loadTables } from './offence/enemyPick';
-import { appSummary } from './offence/summary9';
+import { appSummary, asAltItem } from './offence/summary9';
 import type { AppSummary } from './offence/summary9';
 import { loadModTable } from './modLinesLib';
 import type { ModTable } from './modLinesLib';
@@ -210,8 +210,11 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
   const bad = picked ? notWorked(o2, game.gems, game.skills, ws, cls) : null;
   const picker = choices.length ? <MainPickCard choices={choices} current={res.index ?? pobAt} onPick={choose} /> : null;
   const note = <PickNote shown={picked ? (o2?.groups[(o2?.main ?? 1) - 1]?.name ?? null) : null} pob={pobName} stale={res.stale} onBack={() => choose(null)} />;
-  const chosen = alt.items.find((i) => i.name === (pick ?? (manual ? mainG?.name : null))) ?? null;
-  const app = picked || manual || chosen ? null : appSummary(v.main, { offence: character.offence, set: game.gems, pool, ws, cls, off, skills: game.skills ?? null, level: character.level, tables: game.tables, pack, pick: loadPick(), ticked: loadTicks() });
+  const found = alt.items.find((i) => i.name === (pick ?? (manual ? mainG?.name : null))) ?? null;
+  const sIn = { offence: character.offence, set: game.gems, pool, ws, cls, off, skills: game.skills ?? null, level: character.level, tables: game.tables, pack, pick: loadPick(), ticked: loadTicks() };
+  // KI1: a main skill picked in the app gets the full numbers (passive tree, gear, off hand), not skill and weapon only.
+  const chosen = found && manual && !pick ? asAltItem(found, appSummary({ ...v.main, name: found.name }, { ...sIn, manual: true })) : found;
+  const app = picked || manual || chosen ? null : appSummary(v.main, sIn);
   const itemRows = itemSkillRows(character.offence, game.skills ?? null);
   return (
     <div className="def">

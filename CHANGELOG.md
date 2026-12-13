@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Changed
+- Offence top card for a skill picked in the app (KI1, version stays 0.23.1): a main skill you pick under My skills & supports (for 1.0 gems Path of Building does not know yet) is now worked out with the full maths, counting the passive tree, gear lines and the off hand like the damage cards below, instead of skill and weapon only. That was why hit damage read about 1.5 times low on a new 1.0 Duelist (the tree's increased Attack Damage was left out), so the issue is removed from the Still Broken list. New: offence/ki1.test.ts.
+
 ## [0.23.1] - 2026-12-12
 
 ### Changed
