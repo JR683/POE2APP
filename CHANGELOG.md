@@ -6,6 +6,9 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+### Changed
+- Path of Building notice and pob-gems wording (GB72, version stays 0.23.3): the app reads its skill gems, support gems, skills, minions and game tables from Path of Building (PoE2) dev branch every hour, and a check at commit 868135a (data patch 1.0.0.2.8) found the saved data identical to it, so no gem, support, ascendancy skill, class or passive tree data was missing (586 skill gems, 658 support gems and 804 skills are already in the picker). This adds THIRD-PARTY-NOTICES.md with the Path of Building MIT copyright and permission text and the files used, links it from the README credits, and rewrites the pob-gems known issue: Path of Building desktop 0.25.0 came out before its 1.0 gem export, the app already lists every gem. New: THIRD-PARTY-NOTICES.md, gb72.test.ts.
+
 ## [0.23.3] - 2026-12-12
 
 ### Changed
