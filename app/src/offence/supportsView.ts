@@ -43,6 +43,8 @@ export function fxOf(r: GemRule, v: number, speed: string): Fx {
   if (r.effect === 'noCrit') return { text: 'cannot crit', tone: 'nc' };
   if (r.effect === 'noDamage') return { text: `deals no ${scopeOf(r)}damage`, tone: 'less' };
   if (r.effect === 'penetrate') return { text: `penetrates ${tidy(v)}% ${scopeOf(r)}resistance`, tone: 'more' };
+  if (r.effect === 'gainAs') return { text: tidy(v) + '% of the base hit gained as ' + String(r.params?.type ?? 'extra') + ' damage', tone: 'more' };
+  if (r.effect === 'chainMore') return { text: signed(v) + '% more damage after chaining', tone: v < 0 ? 'less' : 'more' };
   return { text: 'not counted: critical hits', tone: 'nc' };
 }
 
@@ -70,7 +72,7 @@ export function buildSupportsView(use: MainUse, set: GemSet | null | undefined, 
     const nc = r.notCounted.filter((n) => n.source === support.name && !mine.some((f) => f.name === n.stat));
     fx.push(...nc.map((n) => ({ text: `not counted: ${short(n.stat)}`, tone: 'nc' as FxTone })));
     const counted = mine.some((f) => f.kind !== 'later');
-    const onlySpeed = counted && mine.every((f) => f.kind !== 'perHit');
+    const onlySpeed = counted && mine.every((f) => f.kind !== 'perHit' && f.kind !== 'gain');
     if (fx.length === 0) fx.push({ text: 'no damage effect', tone: 'none' });
     rows.push({ gem: support.name, sub: `support, level ${level}${onlySpeed ? DOT + 'speed or hits only' : ''}`, fx, hit: counted ? n1(use.steps[i] ?? r.perHit) + (onlySpeed ? ' / hit' : '') : DASH, off: !counted });
   });
@@ -81,7 +83,9 @@ export function buildSupportsView(use: MainUse, set: GemSet | null | undefined, 
   for (const name of use.missing) rows.push({ gem: name, sub: 'support', fx: [{ text: 'not in the gem data', tone: 'nc' }], hit: DASH, off: true });
 
   const hitParts = [n1(r.baseHit), ...r.factors.filter((f) => f.kind === 'perHit').map((f) => fmt(1 + f.value / 100, 2))];
-  const hitText = hitParts.length > 1 ? hitParts.join(X) : 'no support changes the hit';
+  const gainBits = r.factors.filter((f) => f.kind === 'gain').map((f) => tidy(f.value) + '% gained as ' + String(rules.find((x) => x.id === f.ruleId)?.params?.type ?? 'extra'));
+  const gainTxt = gainBits.length ? ' (with ' + gainBits.join(', ') + ')' : '';
+  const hitText = hitParts.length > 1 ? hitParts.join(X) + gainTxt : gainBits.length ? n1(r.baseHit) + gainTxt : 'no support changes the hit';
   const baseRate = skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
   const speedInc = r.factors.filter((f) => f.kind === 'rate' && rules.find((x) => x.id === f.ruleId)?.effect === 'speedInc').reduce((t, f) => t + f.value, 0);
   const speedMore = r.factors.filter((f) => f.kind === 'rate' && rules.find((x) => x.id === f.ruleId)?.effect === 'speedMore').map((f) => fmt(1 + f.value / 100, 2));

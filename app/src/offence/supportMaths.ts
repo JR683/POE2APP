@@ -8,13 +8,13 @@ import type { GemRule } from '../gemRulesLib';
 export type HitType = 'physical' | 'fire' | 'cold' | 'lightning' | 'chaos';
 export const HIT_TYPES: HitType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 export type SkillKind = 'spell' | 'attack';
-export type FactorKind = 'perHit' | 'hits' | 'rate' | 'later';
+export type FactorKind = 'perHit' | 'hits' | 'rate' | 'later' | 'gain';
 export interface Factor { name: string; source: string; kind: FactorKind; ruleId: string; value: number }
 export interface NotCounted { source: string; stat: string; reason: string }
 export interface SupportUse { support: SupportEntry; level: number }
 export interface SupportSum {
   more: Record<HitType, number>; inc: Record<HitType, number>; speedMore: number; speedInc: number;
-  projectiles: number; chains: number; extraAreas: number; extraUses: number; noCrit: boolean; pen: Partial<Record<HitType, number>>; aftershock: number;
+  projectiles: number; chains: number; chainMult: number; gain: Partial<Record<HitType, number>>; extraAreas: number; extraUses: number; noCrit: boolean; pen: Partial<Record<HitType, number>>; aftershock: number;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; ruleIds: string[]; confidence: GemRule['confidence'] | null; // null: no rule was used
 }
 
@@ -26,7 +26,7 @@ export const weakest = (list: GemRule['confidence'][]): GemRule['confidence'] =>
 
 // Adds up the supports that fit the skill (skill types from the gem data). A support that does not fit is listed and not used.
 export function sumSupports(list: SupportUse[], skillTypes: string[], kind: SkillKind, rules: GemRule[]): SupportSum {
-  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, extraAreas: 0, extraUses: 0, noCrit: false, pen: {}, aftershock: 0, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
+  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, chainMult: 1, gain: {}, extraAreas: 0, extraUses: 0, noCrit: false, pen: {}, aftershock: 0, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
   const used: GemRule['confidence'][] = [];
   for (const { support, level } of list) {
     if (!supportFits(support, skillTypes)) {
@@ -46,6 +46,7 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
         continue;
       }
       const use = r.params?.use;
+      const to = r.params?.type;
       if (typeof use === 'string' && use !== kind) continue;
       const f = (k: FactorKind): void => void s.factors.push({ name: stat, source: support.name, kind: k, ruleId: r.id, value });
       if (r.effect === 'more') for (const t of typesOf(r)) s.more[t] *= 1 + value / 100;
@@ -54,6 +55,8 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
       else if (r.effect === 'speedInc') s.speedInc += value;
       else if (r.effect === 'projectiles') s.projectiles += value;
       else if (r.effect === 'chains') s.chains += value;
+      else if (r.effect === 'chainMore') s.chainMult *= 1 + value / 100; // SUP10: less damage on the hits after chaining
+      else if (r.effect === 'gainAs' && typeof to === 'string' && !r.params?.needs) s.gain[to as HitType] = (s.gain[to as HitType] ?? 0) + value; // SUP10: Attunements, Extraction
       else if (r.effect === 'extraArea') s.extraAreas += 2 * value;
       else if (r.effect === 'extraUse') s.extraUses += value;
       else if (r.effect === 'noCrit') s.noCrit = true;
@@ -65,7 +68,7 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
         s.notCounted.push({ source: support.name, stat, reason: 'critical hits are not in the average hit yet' });
         continue;
       }
-      f(r.effect === 'more' || r.effect === 'inc' ? 'perHit' : r.effect === 'speedMore' || r.effect === 'speedInc' ? 'rate' : r.effect === 'noCrit' ? 'later' : 'hits');
+      f(r.effect === 'more' || r.effect === 'inc' ? 'perHit' : r.effect === 'gainAs' ? 'gain' : r.effect === 'speedMore' || r.effect === 'speedInc' ? 'rate' : r.effect === 'noCrit' ? 'later' : 'hits');
       if (!s.ruleIds.includes(r.id)) s.ruleIds.push(r.id);
       used.push(r.confidence);
     }

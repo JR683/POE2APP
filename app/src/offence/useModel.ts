@@ -74,10 +74,11 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
     const own = t === 'physical' ? phys * (1 - (cvRaw * cvK) / 100) : (base[t] ?? 0);
     const moved = t === 'physical' ? 0 : (phys * (cv[t] ?? 0) * cvK) / 100;
     const b = own + gained(base, gainAs?.[t]);
-    if (!b && !moved) continue;
+    const bs = b + gained(base, sum.gain[t]); // SUP10: damage the supports gain as this type
+    if (!bs && !moved) continue;
     baseHit += b + moved;
     const plus = moved ? moved * mulOf(t) * mulOf('physical') * Math.max(0, 1 + (incOf(t) + incOf('physical')) / 100) : 0;
-    hitByType[t] = (b * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + incOf(t) / 100) + plus) * ce;
+    hitByType[t] = (bs * sum.more[t] * (pool ? pool.more[t] : 1) * Math.max(0, 1 + incOf(t) / 100) + plus) * ce;
     perHit += hitByType[t] ?? 0;
   }
   const s = skill.sets.find((x) => x.label === set) ?? skill.sets[0];
@@ -87,7 +88,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const mainReach: Reach = isProj ? 'projectile' : flags.includes('area') || flags.includes('is_area_damage') ? 'area' : 'target';
   const parts: HitPart[] = [{ label: skill.name, source: skill.name, count: projectiles, damageMult: 1, reach: mainReach }];
   const chains = statAt(skill, set, 'number_of_chains', level) + sum.chains;
-  if (isProj && chains > 0) parts.push({ label: 'Chains', source: 'chains', count: chains, damageMult: 1, reach: 'others' });
+  if (isProj && chains > 0) parts.push({ label: 'Chains', source: 'chains', count: chains, damageMult: sum.chainMult, reach: 'others' });
   if (sum.extraAreas > 0) parts.push({ label: 'Extra areas', source: 'supports', count: sum.extraAreas, damageMult: 1, reach: 'adjacent' });
   const repeats = 1 + sum.extraUses;
   const hits = (one: boolean): number => repeats * parts.reduce((t, p) => t + enemiesHit(p.reach, p.count, assumptions, one) * p.damageMult, 0);

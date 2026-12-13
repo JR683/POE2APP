@@ -73,12 +73,12 @@ describe('use model: projectiles, chains and what is not counted (O6c)', () => {
     const all = evaluate({ skill: SPARK, level: 1, supports: [] }, { pack: 3, allProjectilesHit: true }, RULES);
     expect(all.hitsPerUse).toEqual({ one: 9, pack: 27 });
   });
-  it('Multishot adds projectiles and less damage; its speed stat has no rule and is listed', () => {
+  it('Multishot adds projectiles, less damage and less speed, with nothing left uncounted', () => {
     const r = evaluate({ skill: SPARK, level: 1, supports: [{ support: MULTI, level: 1 }] }, { pack: 5, allProjectilesHit: false }, RULES);
     expect(r.parts[0].count).toBe(11);
     expect(r.perHit).toBeCloseTo(113.5 * 0.65);
     expect(r.hitsPerUse).toEqual({ one: 1, pack: 5 });
-    expect(r.notCounted).toEqual([{ source: 'Multishot I', stat: 'support_scattershot_skill_speed_+%_final', reason: 'no gem rule for this stat yet' }]);
+    expect(r.notCounted).toEqual([]);
   });
   it('chains reach other enemies in a pack only', () => {
     const r = evaluate({ skill: SPARK, level: 1, supports: [{ support: CHAIN, level: 1 }] }, undefined, RULES);

@@ -28,7 +28,7 @@ const HIDDEN = ['support', 'grants_active_skill', 'strength', 'dexterity', 'inte
 const TAG_WORD: Record<string, string> = { area: 'AoE', aoe: 'AoE', physical: 'Physical', critical: 'Critical', projectile: 'Projectile', duration: 'Duration' };
 const DMG = /^(?:spell|secondary|attack)_(minimum|maximum)_base_(physical|fire|cold|lightning|chaos)_damage$/;
 const LEVELS = [1, 10, 20];
-const FX = ['more', 'inc', 'speedInc', 'speedMore', 'projectiles', 'chains', 'extraArea', 'extraUse', 'noCrit', 'noDamage', 'penetrate'];
+const FX = ['more', 'inc', 'speedInc', 'speedMore', 'projectiles', 'chains', 'extraArea', 'extraUse', 'noCrit', 'noDamage', 'penetrate', 'gainAs', 'chainMore'];
 
 // A tag key from the gem data in words (area becomes AoE, cold_skill becomes Cold Skill).
 export const tagWord = (t: string): string => TAG_WORD[t] ?? t.split('_').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
