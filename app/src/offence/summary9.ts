@@ -53,15 +53,16 @@ export function appSummary(main: MainView, i: SummaryIn): AppSummary | null {
     maths = a.maths;
     counted = 'Counted: the weapon hit, its supports, passive tree and gear lines that apply. Not counted: ' + (a.notCounted || 'nothing more the app knows of') + '.';
   } else {
-    const r = evaluate({ skill, level: use.level, supports: use.supports, pool: pickPool(i.pool.lines, skill.types, 'spell', i.ticked ?? []) }, { pack: DEFAULT_PACK, allProjectilesHit: false }, i.set.rules);
+    const r = evaluate({ skill, level: use.level, supports: use.supports, pool: pickPool(i.pool.lines, skill.types, 'spell', i.ticked ?? []) }, { pack: DEFAULT_PACK, allProjectilesHit: false, critBase: critBonusOf(i.pack) }, i.set.rules);
+    const cr = r.crit; // H2-2: spell crit
     if (!(r.perSecond.one > 0)) return none('POE2APP could not work ' + use.name + ' out either: it has no hit damage the app knows (a buff, a trigger or damage over time only).');
     tiles = [
       { label: 'Hit (average)', value: big(r.perHit), sub: 'with supports, passive tree and gear' },
       { label: 'Rate', value: fmt(r.usesPerSecond, 2), sub: 'casts a second' },
-      { label: 'DPS', value: big(r.perSecond.one), sub: 'one enemy, before critical hits' },
+      { label: 'DPS', value: big(r.perSecond.one), sub: !cr ? 'one enemy, before critical hits' : cr.never ? 'one enemy, cannot crit' : 'one enemy, with ' + fmt(cr.chance, 2) + '% crits' },
     ];
-    maths = ['Hit: ' + big(r.perHit) + ' average', 'Rate: ' + fmt(r.usesPerSecond, 2) + ' a second', 'DPS: ' + big(r.perHit) + ' x ' + fmt(r.hitsPerUse.one) + ' hits x ' + fmt(r.usesPerSecond, 2) + ' a second = ' + big(r.perSecond.one)];
-    counted = 'Counted: the gem at its level, its supports, passive tree and gear lines that apply. Not counted: critical hits, conditions you have not ticked, and the enemy.';
+    maths = ['Hit: ' + big(r.perHit) + ' average', 'Rate: ' + fmt(r.usesPerSecond, 2) + ' a second', 'DPS: ' + big(r.perHit) + ' x ' + fmt(r.hitsPerUse.one) + ' hits x ' + fmt(r.usesPerSecond, 2) + ' a second = ' + big(r.perSecond.one), ...(cr ? ['Crit: ' + fmt(cr.chance, 2) + '% chance x ' + fmt(cr.bonus) + '% bonus, average x ' + fmt(cr.effect, 3)] : [])];
+    counted = 'Counted: the gem at its level, its supports, passive tree and gear lines that apply' + (cr ? ', and critical hits' : '') + '. Not counted: ' + (cr ? '' : 'critical hits, ') + 'conditions you have not ticked, and the enemy.';
   }
   return { status: 'app', skill: use.name, level: use.level, supports, tiles, maths, reason: '', note: head + ' ' + counted + ' Path of Building has not checked them; the cards below show how they are made.' };
 }

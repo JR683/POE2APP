@@ -22,7 +22,7 @@ export interface OffenceView { main: MainView; weapon: WeaponView; skills: Skill
 export const NOT_WORKED_OUT_LIST = [
   "Herald of Ash burn and Repulsion's Fragility",
   'Cries, heralds and curses on spells (they are worked out for weapon attacks)',
-  'Critical hits (passive tree and gear for weapon attacks are worked out; for spells see Where the damage comes from); buffs and charges',
+  'Critical hits on the Support gems card, which shows the gems alone (supports, passive tree and gear for weapon attacks and spells are worked out in the top card and Where the damage comes from); buffs and charges',
   'Minions are not covered yet',
   "Damage over time worked out by the app (Path of Building's number is shown)",
 ];

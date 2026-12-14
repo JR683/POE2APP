@@ -120,7 +120,7 @@ export function buildSourcesView(use: MainUse, set: GemSet | null | undefined, p
     }
     if (use.result && set) {
     const r = evaluate({ skill, level: use.level, supports: use.supports, pool: pickPool(pool.lines, skill.types, kind, ticked) }, a, set.rules);
-    hit = ['Hit with passive tree and gear: ', n1(r.perHit), ` average (was ${n1(use.result.perHit)} with gems only); one enemy ${n1(r.perSecond.one)} a second (was ${n1(use.result.perSecond.one)}).`];
+    hit = ['Hit with passive tree and gear: ', n1(r.perHit), ` average (was ${n1(use.result.perHit)} with gems only); one enemy ${n1(r.perSecond.one)} a second (was ${n1(use.result.perSecond.one)})${r.crit && !r.crit.never ? `, with ${fmt(r.crit.chance, 2)}% crits` : ''}.`]; // H2-2
   }
   return {
     show: true, chip: CONF_LABEL.unverified, sub: `Increased damage added up, by source (total ${pct(sum)})`,

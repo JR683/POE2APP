@@ -9,6 +9,7 @@ import type { GameIndex, ItemBase } from '../gameDataLib';
 import { loadModTable } from '../modLinesLib';
 import type { ModTable } from '../modLinesLib';
 import { loadBases } from '../offence/bases';
+import { critBonusOf } from '../offence/crit';
 import { loadGemSet } from '../offence/gemLoader';
 import type { GemSet } from '../offence/gemLoader';
 import { loadMainPick, pickedOffence, resolvePick } from '../offence/mainPick';
@@ -34,7 +35,7 @@ export function loadAdvisorGame(): Promise<AdvisorGame> {
 export interface AdvisorResult { advice: Advice; skill: string; why: string }
 export interface AdvisorIn { ticked?: string[]; main?: MainSave | null }
 export function adviceFor(c: Character, tree: TreeData, g: AdvisorGame, opts: AdviceOpts = {}, given: AdvisorIn = {}): AdvisorResult {
-  const a = { pack: DEFAULT_PACK, allProjectilesHit: false };
+  const a = { pack: DEFAULT_PACK, allProjectilesHit: false, critBase: critBonusOf(g.pack) }; // H2-2: spell crit nodes score
   const ticked = given.ticked ?? loadTicks();
   const main = given.main !== undefined ? given.main : loadMainPick();
   const o = c.offence ? pickedOffence(c.offence, resolvePick(c.offence, main).index, c.gear) : undefined;

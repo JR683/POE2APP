@@ -14,10 +14,10 @@ import type { Offence } from './skills';
 import { buildSourcesView } from './sourcesView';
 import { DEFAULT_PACK } from './useModel';
 
-interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[]; ws?: WeaponStats | null; skills?: SkillData | null; children?: ReactNode }
-export default function SourcesCard({ character, set, tree, table, initialTicks, ws, skills, children }: Props) {
+interface Props { character: PoolInput & { offence?: Offence }; set: GemSet | null | undefined; tree: TreeData | null | undefined; table: ModTable | null | undefined; initialTicks?: string[]; ws?: WeaponStats | null; skills?: SkillData | null; children?: ReactNode; critBase?: number }
+export default function SourcesCard({ character, set, tree, table, initialTicks, ws, skills, children, critBase }: Props) {
   const [ticked, setTicked] = useState<string[]>(() => initialTicks ?? loadTicks());
-  const a = { pack: DEFAULT_PACK, allProjectilesHit: false };
+  const a = { pack: DEFAULT_PACK, allProjectilesHit: false, critBase };
   const pool = buildModPool(character, tree ?? null, table ?? null);
   const pick = damageUse(character.offence, set, a);
     const v = buildSourcesView(pick.use, set, pool, ticked, a, ws && skills ? { ws, skills } : undefined);

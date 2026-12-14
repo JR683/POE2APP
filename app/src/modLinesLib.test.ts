@@ -41,7 +41,7 @@ describe('mod lines table (O7a)', () => {
     expect(st('10% increased Damage with Two Handed Weapons')).toBe('condition');
   });
   it('keeps crit, levels and per lines for later, and counts penetration and gains (H1-1)', () => {
-    expect(st('20% increased Critical Spell Damage Bonus')).toBe('later');
+    expect(st('20% increased Critical Spell Damage Bonus')).toBe('counted'); // H2-2
     expect(st('Damage Penetrates 6% Lightning Resistance')).toBe('counted');
     expect(st('Gain 4% of Damage as Extra Cold Damage')).toBe('counted');
     expect(st('+1 to Level of all Spell Skills')).toBe('counted'); // H1-2

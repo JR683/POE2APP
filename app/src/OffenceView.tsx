@@ -28,6 +28,7 @@ import MainPickCard, { PickNote, PickedCard } from './offence/MainPickCard';
 import { choicesOf, loadMainPick, notWorked, pickedOffence, resolvePick, saveMainPick, saveOf } from './offence/mainPick';
 import type { MainSave } from './offence/mainPick';
 import { armourKOf, loadPick, loadTables } from './offence/enemyPick';
+import { critBonusOf } from './offence/crit';
 import { appSummary, asAltItem } from './offence/summary9';
 import { GemHint } from './GemHint';
 import type { AppSummary } from './offence/summary9';
@@ -223,7 +224,7 @@ export function OffenceBody({ character: base, set, game, packId = null, initial
       {bad ? <PickedCard name={o2?.groups[(o2?.main ?? 1) - 1]?.name ?? ''} why={bad} /> : <SupportsCard offence={character.offence} set={game.gems} check={{ level: character.level, tables: game.tables, armourK: armourKOf(pack) }} />}
       <OtherPanel offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} off={off} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       {bad ? null : <DotCard offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />}
-      {bad ? null : <SourcesCard character={{ ...character, weaponClass: cls }} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null}>
+      {bad ? null : <SourcesCard character={{ ...character, weaponClass: cls }} set={game.gems} tree={game.tree} table={game.mods} ws={ws} skills={game.skills ?? null} critBase={critBonusOf(pack)}>
         <GemChecks offence={character.offence} set={game.gems} pool={pool} ws={ws} cls={cls} skills={game.skills ?? null} level={character.level} tables={game.tables} pack={pack} />
       </SourcesCard>}
       <ItemSkillsCard rows={itemRows} />

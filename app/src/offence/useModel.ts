@@ -8,12 +8,15 @@ import type { Factor, HitType, NotCounted, SkillKind, SupportUse } from './suppo
 import type { PoolMods } from './modPool';
 import type { EnemyChoice } from './enemy';
 import { skillDot } from './ailment';
+import { setLevel } from '../gemDataLib';
+import { critOf } from './crit';
+import type { CritFlat } from './crit';
 import type { SkillDot } from './ailment';
 
 export const DEFAULT_PACK = 3;
 export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
-export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice } // DX2: enemy = what the numbers are shown against
+export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice; critBase?: number } // DX2: enemy = what the numbers are shown against
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean; conv?: Partial<Record<HitType, number>> } // HIT2: final = the rate already has the speed lines in it
 export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>>; crit?: number } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
@@ -22,6 +25,7 @@ export interface UseResult {
   parts: HitPart[]; repeats: number; hitsPerUse: Scenarios; usesPerSecond: number; perUse: Scenarios; perSecond: Scenarios;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; noCrit: boolean; ruleIds: string[]; confidence: GemRule['confidence'] | null; assumptions: Assumptions;
   pen?: Partial<Record<HitType, number>>; // HIT4: resistance penetration from supports
+  crit?: CritFlat; // H2-2: a spell's critical hits, worked out when assumptions.critBase (the base crit bonus) is given
   dot?: SkillDot[]; // DX5a: the skill's own damage over time a second (Contagion), apart from hit DPS
 }
 
@@ -76,7 +80,10 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const hitByType: Partial<Record<HitType, number>> = {};
   let baseHit = 0;
   let perHit = 0;
-  const ce = setup.crit && !sum.noCrit ? setup.crit : 1; // HIT3: 1 + crit chance x crit bonus
+  const cb = kind === 'spell' && !weapon && !setup.crit ? assumptions.critBase : undefined; // H2-2: the spell's own base crit chance
+  const cbase = valueAt(setLevel(skill, skill.sets.find((x) => x.label === set) ?? skill.sets[0], 'critChance') ?? 0, level);
+  const crit = cb === undefined || !(cbase > 0) ? undefined : critOf(cbase, pool?.critInc ?? 0, cb + (pool?.critAdd ?? 0), pool?.critBonus ?? 0, sum.noCrit, 0, sum);
+  const ce = setup.crit && !sum.noCrit ? setup.crit : crit ? crit.effect : 1; // HIT3: 1 + crit chance x crit bonus
   // O8d: physical turned into another type scales with the increased and more of both types, as Path of Building does.
   const cv = weapon?.conv ?? {};
   const cvRaw = HIT_TYPES.reduce((n, t) => n + (t === 'physical' ? 0 : (cv[t] ?? 0)), 0);
@@ -117,6 +124,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
     skill: skill.name, kind, baseHit, perHit, hitByType, parts, repeats, hitsPerUse, usesPerSecond, perUse,
     perSecond: { one: perUse.one * usesPerSecond, pack: perUse.pack * usesPerSecond },
     factors: sum.factors, notCounted: sum.notCounted, notFitting: sum.notFitting, noCrit: sum.noCrit, ruleIds: sum.ruleIds, confidence: sum.confidence, assumptions,
+    ...(crit ? { crit } : {}),
     ...(dot.length ? { dot } : {}),
     ...(Object.keys(pen).length ? { pen } : {}),
   };
