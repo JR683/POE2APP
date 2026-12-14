@@ -107,3 +107,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.23.2 | 2026-12-12 | Manual-skill full damage maths (KI1) and Weakest Gear Slots gold headings (REC3b) | npm run build | PASS: build ok, js 790 kB, changelog, What's new, KI1 and REC3b tests pass | Harness |
 | 0.23.3 | 2026-12-12 | Class starting stats card from PoB-PoE2 (KI2) and missing 1.0 gem hint (KI3) | npm run build | PASS: build ok, js 796 kB, changelog, What's new, KI2 and KI3 tests pass | Harness |
 | 0.23.4 | 2026-12-12 | Path of Building notice and pob-gems wording (GB72) and 1.0 damage supports (SUP10) | npm run build | PASS: build ok, js 799 kB, changelog, What's new, GB72 and SUP10 tests pass | Harness |
+| 0.23.5 | 2026-12-14 | Tree and gear penetration and gain as extra (H1-1) and gem levels, added spell damage and skill type lines (H1-2) | npm run build | PASS: build ok, js 802 kB, changelog, What's new, H1-1 and H1-2 tests pass | Harness |

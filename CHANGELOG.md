@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.5] - 2026-12-14
+
+### Changed
+- Tree and gear penetration and damage gained as extra (H1-1, version stays 0.23.4): the Offence maths now counts passive tree and gear lines that make your damage penetrate enemy resistances, and lines that gain a share of your damage as extra fire, cold, lightning, chaos or physical damage. They are worked out the same way as the support gems that do this. Penetration covers fire, cold, lightning, all elements, attack or spell elemental and weapon chaos lines. Lines with a condition, such as while Shapeshifted, are ticks you can turn on, and the gain as a random element is still not counted. The attack card's Passive tree and gear row shows the gains and the penetration. 121 of the 481 passive tree lines that were not counted are now in the maths. New: h1lines.test.ts.
+- Gem levels, added spell damage and skill type lines (H1-2, version stays 0.23.4): +1 to Level of all Skills lines on gear and the tree now raise your main skill's gem level in the maths, and so do the Spell, Attack, Melee, Cold, Fire, Lightning, Chaos, Physical spell and Projectile versions. Flat added damage to spells now joins the spell's own hit. Passive tree lines for Herald, Triggered, Channelling, Fissure, Fragment, Grenade, Hazard, Trap, Parry and Ballista skills count only for skills of that type, and Invocated spell, Empowered Attack and Opening Blow lines are ticks. The attack card shows the extra gem levels. 85 more passive tree lines are read (58 counted, 27 as ticks), which leaves 275 not counted yet. Changed tests: modLinesLib, modPool, offenceSources and nodeAdvisor (the Herald and gem level lines are counted now). New: h12lines.test.ts.
+
 ## [0.23.4] - 2026-12-12
 
 ### Changed
