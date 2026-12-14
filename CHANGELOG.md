@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.10] - 2026-12-14
+
+### Changed
+- Weapons on the Gear notes card (H9, version stays 0.23.9): the Weapon set 1 and Weapon set 2 rows now show the weapons of your import (main hand and off hand) with their first two lines, instead of a bare no item skill when no weapon grants a skill, and the same text goes into the .build file's Weapon1 and Weapon2 notes. A build saved before this release has none of them: the card shows a button, Add my weapons to the notes, which adds them and keeps your own notes. New: h9weapons.test.ts.
+
 ## [0.23.9] - 2026-12-14
 
 ### Changed

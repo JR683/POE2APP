@@ -112,3 +112,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.23.7 | 2026-12-14 | Evade and block by hit type from Path of Building on the Defence tab (H5) | npm run build | PASS: build ok, js 808 kB, changelog, What's new, H5 tests pass | Harness |
 | 0.23.8 | 2026-12-14 | Attack hit chance from Accuracy against enemy Evasion (H4) | npm run build | PASS: build ok, js 811 kB, changelog, What's new, H4 tests pass | Harness |
 | 0.23.9 | 2026-12-14 | Added attack time of attack skills from the Path of Building gem data (AT1) | npm run build | PASS: build ok, js 812 kB, changelog, What's new, AT1 tests pass | Harness |
+| 0.23.10 | 2026-12-14 | Weapons on the Gear notes card, with an Add my weapons button for older plans (H9) | npm run build | PASS: build ok, js 813 kB, changelog, What's new, H9 tests pass | Harness |
