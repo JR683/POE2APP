@@ -5,6 +5,7 @@ import type { SkillData, SkillEntry } from '../skillDataLib';
 import type { Offence } from './skills';
 import { WEAPON_DMG, weaponStats } from './weapon';
 import { weaponBaseOf } from './bases';
+import { speedOf } from './dualWield';
 import type { GameIndex, ItemBase } from '../gameDataLib';
 import type { MechanicsPack } from '../defence/types';
 import type { WeaponDmg, WeaponStats } from './weapon';
@@ -62,7 +63,8 @@ export function addedAttackMs(skill: ActiveEntry | null | undefined, part: strin
   return v === undefined ? 0 : Math.max(0, levelValue(v, level));
 }
 // ATK10: a skill's own attack time: the gem data first (additional_weapon_base_attack_time_ms, Path of Building's Added Attack Time stat; then
-// 0.5 total_attack_time_+_ms, added after attack speed), else data/patch/added-attack-time.json for gem data with the attack speed it names.
+// 0.5 total_attack_time_+_ms, added after attack speed). AT1: then additionalAttackTime in the gem skill data, in seconds (Path of Building 0.26.0,
+// 33 skills), divided by the skill's own attack speed as Path of Building does. Else data/patch/added-attack-time.json for gem data with the attack speed it names.
 export interface AttackTime { ms: number; scales: boolean; minMs: number; from: string; note: string }
 export const NO_TIME: AttackTime = { ms: 0, scales: false, minMs: 0, from: '', note: '' };
 export interface TimeEntry { skill: string; addedMs: number | null; speed: number; note?: string; claim: string }
@@ -88,6 +90,13 @@ export function attackTimeOf(skill: ActiveEntry | null | undefined, e: SkillEntr
   if (own !== null) return { ...NO_TIME, ms: own, scales: true, minMs, from: 'the gem data' };
   const total = stat('total_attack_time_+_ms');
   if (total !== null) return { ...NO_TIME, ms: total, minMs, from: 'the gem data' };
+  const aat = skill.levels?.additionalAttackTime; // AT1
+  const add = aat === undefined ? 0 : levelValue(aat, level);
+  if (add > 0) {
+    const by = stat('skill_added_attack_time_by_distance_ms');
+    const div = Math.max(0.01, 1 + speedOf(skill, e, level) / 100);
+    return { ms: Math.round((add * 1e6) / div) / 1000, scales: true, minMs, from: 'the gem data', note: by ? `a long leap adds up to ${by / 1000} s more (not counted)` : '' };
+  }
   const f = file?.skills.find((x) => x.skill === e.name && x.speed === levelValue(e.speed, level));
   if (!f || !file) return { ...NO_TIME, minMs };
   if (f.addedMs === null) return { ...NO_TIME, minMs, note: `${e.name}'s added attack time (not worked out yet)` };

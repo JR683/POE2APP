@@ -44,7 +44,8 @@ describe('ATK10: where the attack time comes from', () => {
     expect(attackTimeOf(FH, FH10, 20).ms).toBe(300);
     expect(attackTimeOf(FH, ent('Forge Hammer', 'Impact', -30, 8), 20)).toEqual(NO_TIME);
     expect(attackTimeOf(undefined, D, 9)).toEqual(NO_TIME);
-    const t = attackTimeOf(sk('Rolling Slam', 'Rolling Slam', []), ent('Rolling Slam', 'Rolling Slam', 0), 10);
+    const none = parseTimeFile('{"schema": 1, "id": "x", "patchFrom": "1.0.0", "source": {"title": "t", "url": "https://x"}, "skills": [{"skill": "Rolling Slam", "addedMs": null, "speed": 0, "claim": "Not worked out yet"}]}');
+    const t = attackTimeOf(sk('Rolling Slam', 'Rolling Slam', []), ent('Rolling Slam', 'Rolling Slam', 0), 10, none);
     expect([t.ms, t.note]).toEqual([0, "Rolling Slam's added attack time (not worked out yet)"]);
   });
   it('the file: patchFrom 1.0.0, a source, and every number in its quoted line', () => {

@@ -3,7 +3,7 @@
   "id": "added-attack-time",
   "patchFrom": "1.0.0",
   "source": {"title": "the 1.0.0 patch notes", "by": "Grinding Gear Games (pathofexile2.com forum, post 683)", "url": "https://exilesbase.com/poe2/patch-notes/1.0.0", "accessed": "2026-12-11"},
-  "about": "ATK10: from 1.0.0 Total Attack Time became Added Attack Time, added to the weapon's time before attack speed; the 1.0 gem data has no number for it yet. An entry counts only for gem data with its speed (the skill's attack speed in the 1.0 gem data) and no attack time stat of its own. addedMs null: not worked out yet.",
+  "about": "ATK10: from 1.0.0 Total Attack Time became Added Attack Time, added to the weapon's time before attack speed; the gem data of Path of Building 0.26.0 has the number and the app reads it first; this file is only for gem data that has none. An entry counts only for gem data with its speed (the skill's attack speed in the 1.0 gem data) and no attack time stat of its own. addedMs null: not worked out yet.",
   "skills": [
     {"skill": "Armour Breaker", "addedMs": 150, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.15 seconds Added Attack Time."},
     {"skill": "Earthshatter", "addedMs": 100, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and now has 0.1 seconds Added Attack Time."},
@@ -24,9 +24,9 @@
     {"skill": "Hand of Chayula", "addedMs": 500, "speed": 0, "claim": "Now has an Attack Speed of 100% of Base, and an Added Attack Time of 0.5 seconds."},
     {"skill": "Vaulting Impact", "addedMs": 1000, "speed": 0, "claim": "Now has 1 second Added Attack Time."},
     {"skill": "Whirling Assault", "addedMs": 1500, "speed": 0, "claim": "Now has 1.5 seconds added attack time."},
-    {"skill": "Shattering Spite", "addedMs": 450, "speed": 0, "claim": "Now has 0.45 seconds Added Attack Time."},
+    {"skill": "Shattering Spite", "addedMs": 500, "speed": 0, "claim": "The 1.0.0 notes said 0.45 seconds Added Attack Time; Path of Building 0.26.0 has 0.5 seconds."},
     {"skill": "Molten Crash", "addedMs": 650, "speed": 0, "claim": "Now has 0.65 seconds Added Attack Time."},
     {"skill": "Starborn Onslaught", "addedMs": 1500, "speed": 0, "claim": "Now has 1.5 seconds Added Attack Time."},
-    {"skill": "Rolling Slam", "addedMs": null, "speed": 0, "claim": "Not worked out yet: the notes give no number for Rolling Slam, only that every Total Attack Time became Added Attack Time."}
+    {"skill": "Rolling Slam", "addedMs": 1000, "speed": 0, "claim": "The notes gave no number for Rolling Slam; Path of Building 0.26.0 has 1 second Added Attack Time."}
   ]
 }
