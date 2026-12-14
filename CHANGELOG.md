@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.7] - 2026-12-14
+
+### Changed
+- Evade and block by hit type (H5, version stays 0.23.6): the Defence tab now reads Path of Building's evade chance for melee, projectile, spell and spell projectile hits, and its spell block chance. The Evade, Deflect, Block card has a new By hit type list with the evade, block and expected damage of the example hit for each type, as Path of Building works them out against its own default enemy, and spell hits use spell block. The Defence ranking lists them under Also counted when the hit types differ. A saved build without these numbers shows the card as before, and nothing is assumed for it. New: defence/h5hits.test.ts.
+
 ## [0.23.6] - 2026-12-14
 
 ### Changed
