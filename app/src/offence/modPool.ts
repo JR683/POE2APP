@@ -12,7 +12,7 @@ export type PoolSource = 'tree' | 'gear';
 export interface PoolLine extends LineResult { source: PoolSource; from: string }
 export interface ModPool { lines: PoolLine[]; nodes: number; missing: number; items: number; patch: string | null; table: boolean; noTree: boolean; noGear: boolean }
 export interface PoolGain { to: HitType; pct: number; from?: HitType[] } // H1-1: pct of the base hit (or of its from types) gained as to
-export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number; critInc?: number; critBonus?: number; critAdd?: number; pen?: Partial<Record<HitType, number>>; gain?: PoolGain[]; level?: number; added?: Added } // H1-2: level = gem levels, added = flat added damage
+export interface PoolMods { inc: Record<HitType, number>; more: Record<HitType, number>; speedInc: number; critInc?: number; critBonus?: number; critAdd?: number; acc?: number; accInc?: number; pen?: Partial<Record<HitType, number>>; gain?: PoolGain[]; level?: number; added?: Added } // H1-2: level = gem levels, added = flat added damage
 export interface PoolInput { tree?: CharacterTree; gear?: GearItem[]; offence?: { weaponSet: 1 | 2 }; weaponClass?: string | null; dual?: boolean } // HIT2: weaponClass = the item class of the weapon (One Hand Mace); O8c: dual = an off hand weapon
 
 export const CONDITIONS_KEY = 'poe2app.conditions';
@@ -91,6 +91,8 @@ export function pickPool(lines: PoolLine[], types: string[], kind: SkillKind, ti
     else if (m.kind === 'crit') p.critInc = (p.critInc ?? 0) + m.value; // HIT3
     else if (m.kind === 'critBonus') p.critBonus = (p.critBonus ?? 0) + m.value;
     else if (m.kind === 'critAdd') p.critAdd = (p.critAdd ?? 0) + m.value; // H2-2
+    else if (m.kind === 'acc') p.acc = (p.acc ?? 0) + m.value; // H4
+    else if (m.kind === 'accInc') p.accInc = (p.accInc ?? 0) + m.value;
     else if (m.kind === 'pen') {
       const pen = (p.pen = p.pen ?? {});
       for (const t of m.types) pen[t] = (pen[t] ?? 0) + m.value; // H1-1

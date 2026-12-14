@@ -18,7 +18,7 @@ export type Reach = 'target' | 'area' | 'projectile' | 'others' | 'adjacent';
 export interface HitPart { label: string; source: string; count: number; damageMult: number; reach: Reach }
 export interface Assumptions { pack: number; allProjectilesHit: boolean; enemy?: EnemyChoice; critBase?: number } // DX2: enemy = what the numbers are shown against
 export interface WeaponHit { byType: Partial<Record<HitType, number>>; rate: number; final?: boolean; conv?: Partial<Record<HitType, number>> } // HIT2: final = the rate already has the speed lines in it
-export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>>; crit?: number } // O7b: pool = tree and gear mods
+export interface UseSetup { skill: ActiveEntry; level: number; supports: SupportUse[]; set?: string; weapon?: WeaponHit; pool?: PoolMods; gainAs?: Partial<Record<HitType, number>>; crit?: number; hitChance?: number } // O7b: pool = tree and gear mods
 export interface Scenarios { one: number; pack: number }
 export interface UseResult {
   skill: string; kind: SkillKind; baseHit: number; perHit: number; hitByType: Partial<Record<HitType, number>>;
@@ -116,7 +116,8 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const hitsPerUse = { one: hits(true), pack: hits(false) };
   const baseRate = weapon ? weapon.rate : skill.castTime && skill.castTime > 0 ? 1 / skill.castTime : 0;
   const usesPerSecond = Math.max(0, weapon?.final ? baseRate : baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
-  const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
+  const hk = setup.hitChance !== undefined ? setup.hitChance / 100 : 1; // H4: attacks that miss do no damage; perHit stays the hit that lands
+  const perUse = { one: perHit * hitsPerUse.one * hk, pack: perHit * hitsPerUse.pack * hk };
   const dot = weapon ? [] : skillDot(skill, level, rules, set);
   const pen: Partial<Record<HitType, number>> = { ...sum.pen };
   for (const t of HIT_TYPES) if (pool?.pen?.[t]) pen[t] = (pen[t] ?? 0) + (pool.pen[t] ?? 0); // H1-1: tree and gear penetration

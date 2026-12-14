@@ -46,6 +46,8 @@
     { "id": "crit-attack-chance", "line": "#% increased Critical Hit Chance for Attacks", "kind": "crit", "use": "attack" },
     { "id": "crit-spell-chance", "line": "#% increased Critical Hit Chance for Spells", "kind": "crit", "use": "spell" },
     { "id": "crit-add-bonus", "line": "+#% to Critical Damage Bonus", "kind": "critAdd" },
+    { "id": "acc-flat", "line": "+# to Accuracy Rating", "kind": "acc", "use": "attack" },
+    { "id": "acc-inc", "line": "#% increased Accuracy Rating", "kind": "accInc", "use": "attack" },
     { "id": "crit-flat", "line": "+#% to Critical Hit Chance", "kind": "later", "why": "critical hits", "local": true },
     { "id": "pen-fire", "line": "Damage Penetrates #% Fire Resistance", "kind": "pen", "types": "fire" },
     { "id": "pen-cold", "line": "Damage Penetrates #% Cold Resistance", "kind": "pen", "types": "cold" },

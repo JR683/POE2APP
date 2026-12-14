@@ -94,6 +94,7 @@ export interface Basis {
   enemy: Enemy | null;
   armourK: number;
   weapon?: Ranges;
+  level?: number; // H4: the player level, for Accuracy
 }
 export interface BasisIn {
   o: Offence;
@@ -123,6 +124,7 @@ export function makeBasis(i: BasisIn): Basis {
     enemy: enemy && i.o.enemy?.brokenInc ? { ...enemy, broken: i.o.enemy.brokenInc } : enemy,
     armourK: i.armourK ?? 0,
     weapon: i.weapon,
+    ...(i.level !== undefined ? { level: i.level } : {}),
   };
 }
 // The other warcries and heralds of the build, with the power of the enemy one cry reaches.

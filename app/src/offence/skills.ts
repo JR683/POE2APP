@@ -23,6 +23,7 @@ export interface Offence {
 export const OFFENCE_STATS = [
   'TotalDPS', 'CombinedDPS', 'FullDPS', 'AverageHit', 'AverageDamage', 'Speed', 'PreEffectiveCritChance', 'CritChance', 'CritMultiplier', 'HitChance',
   'TotalDot', 'TotalDotDPS', 'IgniteDPS', 'BleedDPS', 'PoisonDPS', 'Cooldown',
+  'Dex', // H4: Dexterity, for Accuracy (saved from 0.23.8 on)
 ];
 const MAX_GROUPS = 40;
 const MAX_SUPPORTS = 12;

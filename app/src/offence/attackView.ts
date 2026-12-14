@@ -27,6 +27,8 @@ import { atkPick, timeText, treeRow } from './treeGear';
 import type { OffHand } from './dualWield';
 import { critOf, critRow, critText } from './crit';
 import type { Crit } from './crit';
+import { hitChanceOf, hitRow, hitTexts } from './hitChance';
+import type { HitChance } from './hitChance';
 import type { MainUse, SkillHit } from './skillMaths';
 import { HIT_TYPES, sumSupports } from './supportMaths';
 import type { Fx } from './supportsView';
@@ -71,6 +73,7 @@ export interface AttackView {
   open: string[]; // HIT1: the supports not worked out yet, or not in the gem data
   maths: string[];
   crit?: Crit | null; // HIT3
+  hit?: HitChance | null; // H4: null when every hit is counted as landing
 }
 export interface AtkIn {
   skills: SkillData | null;
@@ -227,12 +230,13 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const ss = sumSupports(use.supports, skill.types, 'attack', b.set.rules); // H2-1: the crit supports count in the crit row
   const never = ss.noCrit;
   const cr = a.critBonus === undefined ? null : critOf(a.ws.critChance, pk.pool.critInc ?? 0, a.critBonus + (pk.pool.critAdd ?? 0), pk.pool.critBonus ?? 0, never, b.o.critWeak ?? 0, ss);
+  const hc = hitChanceOf(b.level, b.o.stats.Dex, b.enemy?.evasion, pk.pool.acc ?? 0, pk.pool.accInc ?? 0); // H4
   const byType: Partial<Record<(typeof WEAPON_DMG)[number], number>> = {};
   for (const t of WEAPON_DMG) if (pk.h.ranges[t]) byType[t] = (pk.h.ranges[t]!.min + pk.h.ranges[t]!.max) / 2;
   const asm = { pack: DEFAULT_PACK, allProjectilesHit: false };
   const run = (gainAs = {}): UseResult => {
     return evaluate(
-      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true, conv: pk.conv }, pool: pk.pool, gainAs, crit: cr?.effect },
+      { skill, level: use.level, supports: use.supports, weapon: { byType, rate: h.rate, final: true, conv: pk.conv }, pool: pk.pool, gainAs, crit: cr?.effect, hitChance: hc?.chance },
       asm,
       b.set.rules,
     );
@@ -302,6 +306,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     rows.push(...sup.rows);
   rows.push(treeRow(pk, ctx, skill.types, base.hitByType, base.perHit / (cr?.effect ?? 1))); // HIT2
   if (cr) rows.push(critRow(cr, base.perHit));
+  if (hc) rows.push(hitRow(hc, base.perHit));
   const key = scenario;
   const was = names.length ? `was ${n1(base.perSecond[key])} without ${list(names)}` : '';
   const hitSub =
@@ -310,6 +315,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const held = h.rate < h.freeRate;
   const speed = `weapon ${fmt(a.ws.attackRate, 2)} a second${addedMs > 0 ? `, the skill adds ${fmt(addedMs / 1000, 2)} s to each attack${at.scales ? ' before attack speed' : ''}${at.minMs > 0 ? `, at least ${fmt(at.minMs / 1000, 2)} s a use` : ''}` : ''}, skill ${sign(h.speedMult)}%${pk.mod !== 1 ? `, supports, tree and gear ${sign(Number(((pk.mod - 1) * 100).toFixed(2)))}%` : ''}`;
   const second = [
+    hc ? fmt(hc.chance) + '% of attacks hit' : '',
     was,
     scenario === 'pack'
       ? `pack of ${DEFAULT_PACK} · one enemy ${n1(one.r.perSecond.one)}`
@@ -333,7 +339,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   const lost = vs && vs.skipped.length ? `${list(vs.skipped)} (do not work on this ${word})` : '';
   const unread = b.pool.lines.filter((l) => l.status === 'unknown').length; // HIT2
   const tree = unread ? `${unread} tree and gear lines not read yet (see Where the damage comes from)` : '';
-  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, aftSup, at.note, tree, cr ? '' : 'critical hits', lost]
+  const notCounted = [sup.open.length ? 'supports not worked out yet (' + list(sup.open) + ')' : '', aftershock, aftSup, at.note, tree, cr ? '' : 'critical hits', hc ? '' : b.o.stats.Dex === undefined ? 'hit chance (import the build again to read Dexterity)' : 'hit chance (no enemy Evasion)', lost]
     .filter(Boolean)
     .join(DOT);
   const gains = Object.entries(cur.gain)
@@ -344,6 +350,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
   ];
   if (vs) maths.push(`against this ${word}: ${typed(vs.byType)} = ${n1(vs.perHit)}`);
   if (cr) maths.push(critText(cr));
+  if (hc) maths.push(...hitTexts(hc), 'damage a second: ' + n1(cur.r.perSecond[key] / (hc.chance / 100)) + ' x ' + hc.chance + '% = ' + n1(cur.r.perSecond[key]));
   if (vs) maths.push(
       `${n1(vs.perHit)} \u00d7 ${fmt(one.r.hitsPerUse.one)} \u00d7 ${fmt(one.r.usesPerSecond, 3)} = ${n1(vs.perSecond.one)} a second`,
     );
@@ -351,6 +358,7 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     const time = `attacks a second: ${timeText(pk, a.ws.attackRate)}`;
     maths.splice(1, 0, time);
   }
+  if (hc && vs) maths.push('against this ' + word + ' with the hit chance: ' + n1(vs.perSecond.one) + ' x ' + hc.chance + '% = ' + n1((vs.perSecond.one * hc.chance) / 100));
   const id = enemyId(b.set.dmg, b.pick.enemy);
   const said = `${shortName(id, b.set.dmg)} is ${id === DEFAULT_ENEMY ? 'the default you picked' : 'your pick'}.`;
   const own = shortName(b.set.dmg?.defaultEnemy ?? '', b.set.dmg).toLowerCase();
@@ -377,5 +385,6 @@ export function attackView(use: MainUse, b: Basis, a: AtkIn, scenario: Scenario)
     open: sup.open,
     maths,
     crit: cr,
+    hit: hc,
   };
 }

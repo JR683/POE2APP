@@ -51,6 +51,7 @@ export interface CheckIn extends CheckCtx {
   name: string;
   r: UseResult;
   crit?: Crit | null; // HIT3
+  hit?: number; // H4: the app's hit chance, when it counts one
   missing: string[];
 }
 
@@ -91,10 +92,10 @@ export function pobCheck(i: CheckIn): PobCheck {
   const pobName = i.o.groups[(i.o.pobMain ?? i.o.main) - 1]?.name ?? '';
   const st = i.o.stats;
   const hc = st.HitChance ?? 100; // HIT3: Path of Building's DPS counts misses; divided by its hit chance, hits that land are compared
-  const pob = [st.AverageHit ?? 0, st.Speed ?? 0, hc > 0 ? (st.TotalDPS ?? 0) / (hc / 100) : 0];
+  const pob = [st.AverageHit ?? 0, st.Speed ?? 0, i.hit !== undefined ? st.TotalDPS ?? 0 : hc > 0 ? (st.TotalDPS ?? 0) / (hc / 100) : 0]; // H4: with the app's own hit chance both count misses
   const e = pobEnemy(i);
   const vs = e ? againstEnemy(i.r, e, cursesFor(i.o, i.set).curses, i.armourK ?? 0) : null;
-  const app = [vs ? vs.perHit : i.r.perHit, i.r.usesPerSecond, vs ? vs.perSecond.one : i.r.perSecond.one];
+  const app = [vs ? vs.perHit : i.r.perHit, i.r.usesPerSecond, vs ? vs.perSecond.one * ((i.hit ?? 100) / 100) : i.r.perSecond.one];
   const missing = e ? [...i.missing] : [...i.missing, IMPORT_AGAIN];
   const same = !picked && pobName === i.name;
   const tol = toleranceOf(i.set);
@@ -119,7 +120,7 @@ export function pobCheck(i: CheckIn): PobCheck {
     diff: same && pob[k] > 0 ? signed(diffs[k]) : '',
     fx: fxOf(k),
   }));
-  if (i.crit) rows.push(...critRows(i.crit, st, same));
+  if (i.crit) rows.push(...critRows(i.crit, st, same, i.hit));
   const where = e ? `against its own enemy (${e.label.toLowerCase()}, level ${e.level})` : 'before the enemy';
   const text = textOf(state, i.name, pobName, where, tol);
   const LABELS: Record<CheckState, string> = {
@@ -149,7 +150,7 @@ export function pobCheck(i: CheckIn): PobCheck {
 }
 
 // HIT3: the crit and hit chance rows (mockup HIT-B), Path of Building's CritChance, CritMultiplier and HitChance beside the app's.
-function critRows(c: Crit, st: Offence['stats'], same: boolean): CheckRow[] {
+function critRows(c: Crit, st: Offence['stats'], same: boolean, hit?: number): CheckRow[] {
   const pc = st.CritChance ?? 0;
   const pb = ((st.CritMultiplier ?? 1) - 1) * 100;
   const hc = st.HitChance ?? 100;
@@ -157,7 +158,9 @@ function critRows(c: Crit, st: Offence['stats'], same: boolean): CheckRow[] {
   return [
     { label: 'Critical hit chance', app: `${fmt(c.chance, 2)}%`, pob: `${fmt(pc, 2)}%`, diff: '', fx: fx(Math.abs(c.chance - pc) < 0.05) },
     { label: 'Critical bonus damage', app: `+${fmt(c.bonus)}%`, pob: `+${fmt(pb)}%`, diff: '', fx: fx(Math.abs(c.bonus - pb) < 0.5) },
-    { label: 'Hit chance', app: '100% (every hit lands)', pob: `${fmt(hc)}%`, diff: '', fx: hc < 100 ? { text: 'its DPS is divided by it', tone: 'none' } : fx(true) },
+    hit !== undefined
+      ? { label: 'Hit chance', app: `${fmt(hit)}%`, pob: `${fmt(hc)}%`, diff: '', fx: fx(Math.abs(hit - hc) < 0.5) } // H4: the app's own hit chance
+      : { label: 'Hit chance', app: '100% (every hit lands)', pob: `${fmt(hc)}%`, diff: '', fx: hc < 100 ? { text: 'its DPS is divided by it', tone: 'none' } : fx(true) },
   ];
 }
 

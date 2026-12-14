@@ -309,7 +309,7 @@ export default function OtherPanel(p: PanelProps) {
   // HIT1: only the supports not worked out yet keep a match from being claimed.
   const missing = attackMissing(a ? a.open : [], !!a?.crit);
   const ctx = { level: p.level, tables: p.tables, armourK: armourKOf(p.pack ?? null), picker: true };
-  const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, crit: a.crit, missing, ...ctx }) : null;
+  const ck = a ? pobCheck({ o: p.offence, set: p.set, name: use.name, r: a.result, crit: a.crit, hit: a.hit?.chance, missing, ...ctx }) : null;
   return (
     <>
       {a ? (
