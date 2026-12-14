@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.9] - 2026-12-14
+
+### Changed
+- Added attack time (AT1, version stays 0.23.8): the attack rate of a weapon skill now counts the Added Attack Time that Path of Building 0.26.0 gives 33 attack skills, read from the game data. 10 skills had none (Boneshatter, Earthquake, Whirling Blades, Righteous Descent and 6 more), so their attacks a second were too high; Shattering Spite is 0.5 s (was 0.45) and Rolling Slam 1 s (was not worked out). The skill's own attack speed divides the added time, as in Path of Building. New: offence/at1time.test.ts.
+
 ## [0.23.8] - 2026-12-14
 
 ### Changed
