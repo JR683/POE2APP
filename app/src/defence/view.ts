@@ -4,7 +4,7 @@ import { ailmentDamage } from './ailments';
 import { accuracyTable, resolveAccuracy, ruleNote } from './accuracy';
 import type { AccuracyInfo, RuleNote } from './accuracy';
 import type { Ailment } from './ailments';
-import { hitReport } from './avoidance';
+import { HIT_SOURCES, avoidance, hitReport } from './avoidance';
 import { findRule } from './pack';
 import { buildRecovery } from './recoveryView';
 import type { RecoveryView } from './recoveryView';
@@ -14,7 +14,7 @@ import { profileFromPob } from './profile';
 import { classifyMods } from './mods';
 import type { ModLine } from './mods';
 import { DAMAGE_TYPES, RES_TYPES } from './types';
-import type { Confidence, DmgType, MechanicsPack, ResType, TraceStep } from './types';
+import type { Confidence, DmgType, HitSource, MechanicsPack, ResType, TraceStep } from './types';
 
 export interface ViewInput { type: DmgType; size: number; accuracy: number | null; level: number | null }
 export interface CharacterLike { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[] }
@@ -35,6 +35,7 @@ export function defaultInput(character: CharacterLike, pack: MechanicsPack): Vie
 
 export interface TraceRow { stage: number; layer: string; change: string; why: string | null; applies: boolean; rules: RuleNote[] }
 export interface MaxHitRow { type: DmgType; hit: number; deflectedHit: number; pob: number | null; diffPct: number | null; confidence: Confidence; maxAssumed: boolean; weakest: boolean }
+export interface HitRow { source: HitSource; label: string; evadePct: number; blockPct: number; landsPct: number; expected: number } // H5
 export interface ResistRow { type: ResType; shown: number; max: number; over: number; maxAssumed: boolean; penetration: number | null }
 export interface AilmentRow { ailment: Ailment; label: string; from: DmgType; size: number; perSecond: number; durationSec: number; total: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; confidence: Confidence; notes: string[]; rules: RuleNote[]; net: number; regenPerSec: number; regenCut: number; regenSec: number }
 
@@ -44,7 +45,7 @@ export interface DefenceView {
   pools: { life: number; energyShield: number; ward: number; mana: number; total: number; rules: RuleNote[] };
   maxHits: MaxHitRow[]; weakest: DmgType; resists: ResistRow[];
   armour: { armour: number; k: number | null; reductionPct: number; pobTotal: number | null; pobEnemyHit: number | null; pobArmourPct: number | null; extraPdr: number; extraOrigin: string | null; derived: boolean; capPct: number | null; curve: Array<{ size: number; reductionPct: number }>; rules: RuleNote[] };
-  avoid: { evadePct: number; deflectPct: number; blockPct: number; landsPct: number; evasion: number; deflectionRating: number; worst: number; expected: number; notes: string[]; rules: RuleNote[] };
+  avoid: { evadePct: number; deflectPct: number; blockPct: number; landsPct: number; evasion: number; deflectionRating: number; worst: number; expected: number; notes: string[]; rules: RuleNote[]; byHit: HitRow[] };
   example: { type: DmgType; size: number; taken: number; expected: number; lifeLeft: number; esLeft: number; wardLeft: number; survived: boolean; margin: number };
   ailments: AilmentRow[]; trace: TraceRow[]; recovery: RecoveryView | null; notCalculated: string[]; assumptions: string[];
   mods: { read: boolean; armour: string[]; shift: string[]; note: string; rules: RuleNote[] };
@@ -114,6 +115,11 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
     }
   }
   const av = rep.avoid;
+  // H5: Path of Building's own numbers by hit type (its default enemy, so no typed accuracy), when the export has them.
+  const byHit: HitRow[] = profile.evadeBy || profile.spellBlockPct !== undefined ? HIT_SOURCES.map(({ source, label }) => {
+    const a = avoidance(profile, { ...ev, enemy: undefined, source }, pack);
+    return { source, label, evadePct: a.evadePct, blockPct: a.blockPct, landsPct: a.multiplier * 100, expected: w.hit.total * a.multiplier };
+  }) : [];
   const rec = buildRecovery(profile, pack, { taken: w.hit.taken, total: w.hit.total, esLeft: w.pools.esLeft }, ailments.find((a) => a.ailment === 'bleed')?.perSecond ?? null);
   const roll = (stage: number, layer: string, pct: number, ruleId: string, on: string, off: string): TraceRow => ({ stage, layer, change: `${pct.toFixed(1)}%`, why: pct > 0 ? on : off, applies: pct > 0, rules: notes(pack, [ruleId]) });
   const trace: TraceRow[] = [
@@ -137,7 +143,7 @@ export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, 
         pobArmourPct: fin(pobHit) ? armourReduction(profile.armour, pobHit, pack) * 100 : null, extraPdr: profile.pdr, extraOrigin: profile.origin.pdr ?? null, derived: profile.origin.pdr?.startsWith('derived') === true,
         capPct: fin(pdrCap) ? pdrCap : null, curve, rules: notes(pack, ['armour.hit_dr', 'pdr.additive', 'pdr.cap']),
       },
-      avoid: { evadePct: av.evadePct, deflectPct: av.deflectPct, blockPct: av.blockPct, landsPct: av.multiplier * 100, evasion: profile.evasion, deflectionRating: profile.deflectionRating, worst: w.hit.total, expected: rep.expectedTotal, notes: av.notes, rules: notes(pack, av.ruleIds) },
+      avoid: { evadePct: av.evadePct, deflectPct: av.deflectPct, blockPct: av.blockPct, landsPct: av.multiplier * 100, evasion: profile.evasion, deflectionRating: profile.deflectionRating, worst: w.hit.total, expected: rep.expectedTotal, notes: av.notes, rules: notes(pack, av.ruleIds), byHit },
       example: { type, size, taken: w.hit.total, expected: rep.expectedTotal, lifeLeft: w.pools.lifeLeft, esLeft: w.pools.esLeft, wardLeft: w.pools.wardLeft, survived: w.pools.survived, margin: w.pools.margin },
       ailments, trace, recovery: rec.view, notCalculated: NOT_CALCULATED, assumptions: [...new Set([...profile.assumptions, ...w.hit.assumptions])],
     },

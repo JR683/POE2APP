@@ -169,6 +169,18 @@ export function AvoidCard({ v }: { v: DefenceView }) {
         <dt>Block</dt><dd>{pct(a.blockPct, 0)}</dd>
         <dt>Hit lands in full</dt><dd>{pct(a.landsPct)}</dd>
       </dl>
+      {a.byHit.length ? (
+        <>
+          <h4>By hit type, from Path of Building</h4>
+          <p className="def-hint">Path of Building works these out against its own default enemy, so evade can differ from the line above. Spell hits use spell block.</p>
+          <dl className="kv">
+            {a.byHit.map((h) => [
+              <dt key={h.source}>{h.label} hits</dt>,
+              <dd key={h.source + '-v'}>evade {pct(h.evadePct)}, block {pct(h.blockPct, 0)}, expected {num(h.expected)}</dd>,
+            ])}
+          </dl>
+        </>
+      ) : null}
       <div className="sum">
         <div><small>Worst case</small><b>{num(a.worst)}</b></div>
         <div><small>Expected</small><b>{num(a.expected)}</b></div>

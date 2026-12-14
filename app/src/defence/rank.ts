@@ -42,6 +42,8 @@ export function buildDefenceRank(v: DefenceView, th: { stun: number; ailment: nu
   if (rc && rc.lifeRegen > 0) extras.push({ label: 'Life regeneration', value: n(rc.lifeRegen) + ' per second (' + r1(rc.lifeRegenPct) + '% of Life)' });
   if (rc && rc.hasEs) extras.push({ label: 'Energy Shield recharge', value: n(rc.esPerSec) + ' per second after ' + r1(rc.esDelaySec) + ' s' });
   if (rc && rc.recoup) extras.push({ label: 'Recoup', value: rc.recoup.text + ' over ' + rc.recoup.overSec + ' s' });
+  const bh = v.avoid.byHit; // H5: only worth a line when the hit types differ
+  if (bh.some((h) => h.evadePct !== bh[0].evadePct || h.blockPct !== bh[0].blockPct)) extras.push({ label: 'By hit type', value: bh.map((h) => h.label + ' evade ' + r1(h.evadePct) + '%, block ' + r1(h.blockPct) + '%').join('; ') });
   if (th) extras.push({ label: 'Stun Threshold', value: n(th.stun) }, { label: 'Ailment Threshold', value: n(th.ailment) });
   return { types, layers, pools, fixFirst, extras };
 }

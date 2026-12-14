@@ -3,7 +3,15 @@
 import { rollup, rule } from './pack';
 import { outcome } from './pools';
 import type { Outcome } from './pools';
-import type { Confidence, DamageEvent, DefenceProfile, MechanicsPack } from './types';
+import type { Confidence, DamageEvent, DefenceProfile, HitSource, MechanicsPack } from './types';
+
+// H5: the hit types Path of Building gives its own evade chance for, in the order the Defence tab shows them.
+export const HIT_SOURCES: { source: HitSource; label: string }[] = [
+  { source: 'melee', label: 'Melee' },
+  { source: 'projectile', label: 'Projectile' },
+  { source: 'spell', label: 'Spell' },
+  { source: 'spellProjectile', label: 'Spell projectile' },
+];
 
 const n = (pack: MechanicsPack, id: string, key: string, patch: string): number => {
   const v = rule(pack, id, patch).params[key];
@@ -42,6 +50,9 @@ export function avoidance(profile: DefenceProfile, ev: DamageEvent, pack: Mechan
   else if (acc !== undefined) {
     evadePct = evadeChance(profile.evasion, acc, pack, patch);
     ids.push('evade.formula');
+  } else if (ev.source && profile.evadeBy?.[ev.source] !== undefined) {
+    evadePct = profile.evadeBy[ev.source] ?? 0; // H5: Path of Building's number for this hit type
+    notes.push(`Evade ${evadePct}% against ${(HIT_SOURCES.find((h) => h.source === ev.source)?.label ?? '').toLowerCase()} hits is Path of Building's number`);
   } else if (profile.evadePct) {
     evadePct = profile.evadePct;
     notes.push(`Evade ${evadePct}% is Path of Building's number against its own default enemy`);
@@ -56,10 +67,12 @@ export function avoidance(profile: DefenceProfile, ev: DamageEvent, pack: Mechan
   }
   const less = deflectPct > 0 ? n(pack, 'deflect.amount', 'lessPct', patch) : 0;
   if (deflectPct > 0) ids.push('deflect.amount');
+  const spell = ev.source === 'spell' || ev.source === 'spellProjectile';
+  const bp = spell && profile.spellBlockPct !== undefined ? profile.spellBlockPct : profile.blockPct; // H5: spell hits use spell block
   let blockPct = 0;
   if (ev.blockable === false) notes.push('This hit cannot be blocked');
-  else if (profile.blockPct > 0) {
-    blockPct = Math.min(profile.blockPct, n(pack, 'block.cap', 'hardMaxPct', patch));
+  else if (bp > 0) {
+    blockPct = Math.min(bp, n(pack, 'block.cap', 'hardMaxPct', patch));
     ids.push('block.cap', 'block.prevents_all');
   }
   const multiplier = (1 - evadePct / 100) * (1 - (deflectPct / 100) * (less / 100)) * (1 - blockPct / 100);

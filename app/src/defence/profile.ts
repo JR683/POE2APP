@@ -3,7 +3,7 @@ import { rule } from './pack';
 import { armourReduction } from './pipeline';
 import { recoveryFromPob } from './recovery';
 import { RES_TYPES } from './types';
-import type { DefenceProfile, MechanicsPack, ResType } from './types';
+import type { DefenceProfile, HitSource, MechanicsPack, ResType } from './types';
 
 const NAME: Record<ResType, string> = { fire: 'Fire', cold: 'Cold', lightning: 'Lightning', chaos: 'Chaos' };
 
@@ -35,6 +35,17 @@ export function profileFromPob(defence: Record<string, number>, pack: MechanicsP
     blockPct: stat('EffectiveBlockChance', 'blockPct'), evadePct: stat('EvadeChance', 'evadePct'), deflectPct: stat('DeflectChance', 'deflectPct'), resist, pdr: 0, armourAppliesTo: {}, shift: [], damageTakenInc: 0, damageTakenMore: [], recovery: recoveryFromPob(defence, origin),
     provenance: 'pob', origin, assumptions,
   };
+  // H5: evade by hit type and spell block, only when the export has them (older exports do not, and nothing is assumed then).
+  const BY: [HitSource, string][] = [['melee', 'MeleeEvadeChance'], ['projectile', 'ProjectileEvadeChance'], ['spell', 'SpellEvadeChance'], ['spellProjectile', 'SpellProjectileEvadeChance']];
+  for (const [s, key] of BY) {
+    if (!Number.isFinite(defence[key])) continue;
+    (profile.evadeBy ??= {})[s] = defence[key];
+    origin['evadeBy.' + s] = 'PoB stat ' + key;
+  }
+  if (Number.isFinite(defence.EffectiveSpellBlockChance)) {
+    profile.spellBlockPct = defence.EffectiveSpellBlockChance;
+    origin.spellBlockPct = 'PoB stat EffectiveSpellBlockChance';
+  }
   // PoB shows one total (Armour plus extra PDR) against its own enemy hit. Extra PDR = that total minus Armour alone, never below 0.
   const enemyHit = config.enemyPhysicalDamage;
   const pobPdr = defence.PhysicalDamageReduction;
