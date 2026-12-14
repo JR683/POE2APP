@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.6] - 2026-12-14
+
+### Changed
+- Crit supports on the attack card (H2-1, version stays 0.23.5): support gems that change critical hits now count on the weapon attack card instead of being listed as not counted. Pinpoint Critical gives more crit chance and less crit bonus, Supercritical adds crit bonus for less crit chance, and Overextend gives more crit bonus, so the Critical hits row, the average hit and the DPS include them. The Critical hits row says crit supports counted, and its maths line shows the support multiplier on the chance. The Support gems card names what each crit support does, but it still shows the gems alone, before critical hits. New: offence/h21crit.test.ts.
+- Critical hits for spells (H2-2, version stays 0.23.5): spells now get critical hits in the app's own maths, from the spell's own base crit chance in the gem data and the base crit bonus for the patch. Increased Critical Hit Chance for Spells, increased Critical Spell Damage Bonus and +% to Critical Damage Bonus lines on the tree and gear count, so do crit supports, and a support that says the skill cannot crit turns them off. The top card for a skill Path of Building did not work out shows the crit chance in its DPS tile and a Crit line in its maths, Where the damage comes from adds crits to the spell's hit, and Top Passive Nodes scores spell crit nodes. Readied, projectile distance, Invocation and Archon crit bonus lines are ticks, and crit lines about ailments, Armour Break, Arcane Surge or enemy crits against you are set aside. 59 more passive tree lines are read (18 counted, 11 as ticks, 30 set aside), which leaves 216 not counted yet. Changed tests: modLinesLib and modPool (the spell crit lines are counted now). New: h22crit.test.ts.
+
 ## [0.23.5] - 2026-12-14
 
 ### Changed
