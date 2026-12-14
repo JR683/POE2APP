@@ -44,6 +44,9 @@ export function fxOf(r: GemRule, v: number, speed: string): Fx {
   if (r.effect === 'noDamage') return { text: `deals no ${scopeOf(r)}damage`, tone: 'less' };
   if (r.effect === 'penetrate') return { text: `penetrates ${tidy(v)}% ${scopeOf(r)}resistance`, tone: 'more' };
   if (r.effect === 'gainAs') return { text: tidy(v) + '% of the base hit gained as ' + String(r.params?.type ?? 'extra') + ' damage', tone: 'more' };
+  if (r.effect === 'critChanceMore') return { text: signed(v) + '% more critical hit chance', tone: v < 0 ? 'less' : 'more' }; // H2-1
+  if (r.effect === 'critMultiMore') return { text: signed(v) + '% more critical damage bonus', tone: v < 0 ? 'less' : 'more' };
+  if (r.effect === 'critMultiAdd') return { text: signed(v) + '% to critical damage bonus', tone: v < 0 ? 'less' : 'more' };
   if (r.effect === 'chainMore') return { text: signed(v) + '% more damage after chaining', tone: v < 0 ? 'less' : 'more' };
   return { text: 'not counted: critical hits', tone: 'nc' };
 }
@@ -71,7 +74,7 @@ export function buildSupportsView(use: MainUse, set: GemSet | null | undefined, 
     });
     const nc = r.notCounted.filter((n) => n.source === support.name && !mine.some((f) => f.name === n.stat));
     fx.push(...nc.map((n) => ({ text: `not counted: ${short(n.stat)}`, tone: 'nc' as FxTone })));
-    const counted = mine.some((f) => f.kind !== 'later');
+    const counted = mine.some((f) => f.kind !== 'later' && f.kind !== 'crit'); // H2-1: this card is before critical hits
     const onlySpeed = counted && mine.every((f) => f.kind !== 'perHit' && f.kind !== 'gain');
     if (fx.length === 0) fx.push({ text: 'no damage effect', tone: 'none' });
     rows.push({ gem: support.name, sub: `support, level ${level}${onlySpeed ? DOT + 'speed or hits only' : ''}`, fx, hit: counted ? n1(use.steps[i] ?? r.perHit) + (onlySpeed ? ' / hit' : '') : DASH, off: !counted });

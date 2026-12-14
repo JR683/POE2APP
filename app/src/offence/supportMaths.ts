@@ -8,13 +8,13 @@ import type { GemRule } from '../gemRulesLib';
 export type HitType = 'physical' | 'fire' | 'cold' | 'lightning' | 'chaos';
 export const HIT_TYPES: HitType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 export type SkillKind = 'spell' | 'attack';
-export type FactorKind = 'perHit' | 'hits' | 'rate' | 'later' | 'gain';
+export type FactorKind = 'perHit' | 'hits' | 'rate' | 'later' | 'gain' | 'crit'; // H2-1: crit = crit chance or bonus from a support
 export interface Factor { name: string; source: string; kind: FactorKind; ruleId: string; value: number }
 export interface NotCounted { source: string; stat: string; reason: string }
 export interface SupportUse { support: SupportEntry; level: number }
 export interface SupportSum {
   more: Record<HitType, number>; inc: Record<HitType, number>; speedMore: number; speedInc: number;
-  projectiles: number; chains: number; chainMult: number; gain: Partial<Record<HitType, number>>; extraAreas: number; extraUses: number; noCrit: boolean; pen: Partial<Record<HitType, number>>; aftershock: number;
+  projectiles: number; chains: number; chainMult: number; gain: Partial<Record<HitType, number>>; extraAreas: number; extraUses: number; noCrit: boolean; pen: Partial<Record<HitType, number>>; aftershock: number; critMore: number; bonusMore: number; bonusAdd: number;
   factors: Factor[]; notCounted: NotCounted[]; notFitting: string[]; ruleIds: string[]; confidence: GemRule['confidence'] | null; // null: no rule was used
 }
 
@@ -26,7 +26,7 @@ export const weakest = (list: GemRule['confidence'][]): GemRule['confidence'] =>
 
 // Adds up the supports that fit the skill (skill types from the gem data). A support that does not fit is listed and not used.
 export function sumSupports(list: SupportUse[], skillTypes: string[], kind: SkillKind, rules: GemRule[]): SupportSum {
-  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, chainMult: 1, gain: {}, extraAreas: 0, extraUses: 0, noCrit: false, pen: {}, aftershock: 0, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
+  const s: SupportSum = { more: each(1), inc: each(0), speedMore: 1, speedInc: 0, projectiles: 0, chains: 0, chainMult: 1, gain: {}, extraAreas: 0, extraUses: 0, noCrit: false, pen: {}, aftershock: 0, critMore: 1, bonusMore: 1, bonusAdd: 0, factors: [], notCounted: [], notFitting: [], ruleIds: [], confidence: null };
   const used: GemRule['confidence'][] = [];
   for (const { support, level } of list) {
     if (!supportFits(support, skillTypes)) {
@@ -63,12 +63,15 @@ export function sumSupports(list: SupportUse[], skillTypes: string[], kind: Skil
       else if (r.effect === 'noDamage') for (const t of typesOf(r)) s.more[t] = 0; // HIT4: Brutality
       else if (r.effect === 'penetrate') for (const t of typesOf(r)) s.pen[t] = (s.pen[t] ?? 0) + value;
       else if (r.effect === 'aftershockChance') s.aftershock += value; // HIT5: Aftershock II, counted only when ticked
+      else if (r.effect === 'critChanceMore') s.critMore *= 1 + value / 100; // H2-1: crit supports, counted in the crit chance and bonus
+      else if (r.effect === 'critMultiMore') s.bonusMore *= 1 + value / 100;
+      else if (r.effect === 'critMultiAdd') s.bonusAdd += value;
       else {
         f('later');
         s.notCounted.push({ source: support.name, stat, reason: 'critical hits are not in the average hit yet' });
         continue;
       }
-      f(r.effect === 'more' || r.effect === 'inc' ? 'perHit' : r.effect === 'gainAs' ? 'gain' : r.effect === 'speedMore' || r.effect === 'speedInc' ? 'rate' : r.effect === 'noCrit' ? 'later' : 'hits');
+      f(r.effect === 'critChanceMore' || r.effect === 'critMultiMore' || r.effect === 'critMultiAdd' ? 'crit' : r.effect === 'more' || r.effect === 'inc' ? 'perHit' : r.effect === 'gainAs' ? 'gain' : r.effect === 'speedMore' || r.effect === 'speedInc' ? 'rate' : r.effect === 'noCrit' ? 'later' : 'hits');
       if (!s.ruleIds.includes(r.id)) s.ruleIds.push(r.id);
       used.push(r.confidence);
     }
