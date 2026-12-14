@@ -40,11 +40,11 @@ describe('mod lines table (O7a)', () => {
     expect(val('10% reduced Cast Speed when on Full Life')).toBe(-10);
     expect(st('10% increased Damage with Two Handed Weapons')).toBe('condition');
   });
-  it('keeps crit, penetration, gains, levels and per lines for later', () => {
+  it('keeps crit, levels and per lines for later, and counts penetration and gains (H1-1)', () => {
     expect(st('20% increased Critical Spell Damage Bonus')).toBe('later');
-    expect(st('Damage Penetrates 6% Lightning Resistance')).toBe('later');
-    expect(st('Gain 4% of Damage as Extra Cold Damage')).toBe('later');
-    expect(st('+1 to Level of all Spell Skills')).toBe('later');
+    expect(st('Damage Penetrates 6% Lightning Resistance')).toBe('counted');
+    expect(st('Gain 4% of Damage as Extra Cold Damage')).toBe('counted');
+    expect(st('+1 to Level of all Spell Skills')).toBe('counted'); // H1-2
     expect(classifyLine('2% increased Spell Damage per 10 Strength', T).why).toContain('scales');
   });
   it('leaves defence lines out and lists unknown damage lines', () => {
@@ -52,7 +52,8 @@ describe('mod lines table (O7a)', () => {
     expect(st('Minions deal 15% increased Damage')).toBe('other');
     expect(st('15% increased Projectile Speed for Spell Skills')).toBe('other');
     expect(st('+30% of Armour also applies to Cold Damage')).toBe('other');
-    expect(st('Herald Skills deal 20% increased Damage')).toBe('unknown');
+    expect(st('Projectiles deal 20% increased Damage against Heavy Stunned Enemies')).toBe('unknown');
+    expect(st('Herald Skills deal 20% increased Damage')).toBe('counted'); // H1-2
   });
   it('leaves local weapon lines to the weapon card', () => {
     expect(st('298% increased Physical Damage', true)).toBe('other');

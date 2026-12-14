@@ -4,16 +4,16 @@
 import { HIT_TYPES } from './offence/supportMaths';
 import type { HitType, SkillKind } from './offence/supportMaths';
 
-export type ModKind = 'inc' | 'more' | 'speed' | 'added' | 'later' | 'crit' | 'critBonus'; // HIT3: crit = increased crit chance
+export type ModKind = 'inc' | 'more' | 'speed' | 'added' | 'later' | 'crit' | 'critBonus' | 'pen' | 'gain' | 'level'; // HIT3: crit = increased crit chance; H1-1: pen, gain; H1-2: level = gem levels
 export type LineStatus = 'counted' | 'condition' | 'later' | 'other' | 'unknown';
-export interface ModTemplate { id: string; line: string; kind: ModKind; types?: string; use?: SkillKind; needs?: string; local?: boolean; why?: string; cond?: string }
+export interface ModTemplate { id: string; line: string; kind: ModKind; types?: string; use?: SkillKind; needs?: string; local?: boolean; why?: string; cond?: string; from?: string } // H1-1: from = the types a gain is taken from
 export interface CountWord { words: string; times: number }
 export interface ModTable { schema: 1; about?: string; conditions: string[]; scaling: string[]; other: string[]; damageWords: string[]; templates: ModTemplate[]; notDamage?: string[]; defence?: string[]; counted?: CountWord[] }
-export interface LineMod { id: string; kind: Exclude<ModKind, 'later'>; value: number; max?: number; types: HitType[]; use?: SkillKind; needs?: string }
+export interface LineMod { id: string; kind: Exclude<ModKind, 'later'>; value: number; max?: number; types: HitType[]; use?: SkillKind; needs?: string; from?: HitType[] }
 export interface LineResult { line: string; status: LineStatus; mod?: LineMod; condition?: string; why?: string }
 
 export const MOD_LINES_FILE = 'gems/mod-lines.json';
-const KINDS: ModKind[] = ['inc', 'more', 'speed', 'added', 'later', 'crit', 'critBonus'];
+const KINDS: ModKind[] = ['inc', 'more', 'speed', 'added', 'later', 'crit', 'critBonus', 'pen', 'gain', 'level'];
 const NUM = '([0-9]+(?:\\.[0-9]+)?)';
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
@@ -37,8 +37,9 @@ const reOf = (t: ModTemplate, tail: boolean): RegExp => new RegExp('^' + esc(t.l
 const starts = (tail: string, words: string[]): boolean => words.some((w) => tail.toLowerCase().startsWith(w.toLowerCase() + ' '));
 function modOf(t: ModTemplate, m: RegExpExecArray, sign: number): LineMod | undefined {
   if (t.kind === 'later') return undefined;
-  const types = t.types ? (t.types.split(',').filter((x) => HIT_TYPES.includes(x as HitType)) as HitType[]) : HIT_TYPES;
-  return { id: t.id, kind: t.kind, value: sign * Number(m[1]), ...(t.kind === 'added' ? { max: Number(m[2]) } : {}), types, use: t.use, needs: t.needs };
+  const list = (s: string): HitType[] => s.split(',').filter((x) => HIT_TYPES.includes(x as HitType)) as HitType[];
+  const types = t.types ? list(t.types) : HIT_TYPES;
+  return { id: t.id, kind: t.kind, value: sign * Number(m[1]), ...(t.kind === 'added' ? { max: Number(m[2]) } : {}), types, use: t.use, needs: t.needs, ...(t.kind === 'gain' && t.from ? { from: list(t.from) } : {}) };
 }
 
 // One line. weapon: the line sits on a weapon, so a local line (counted by the weapon card) is not about the skill hit here.

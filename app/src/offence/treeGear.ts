@@ -43,13 +43,14 @@ export function atkPick(use: MainUse, e: SkillEntry, ws: WeaponStats, c: Ctx, on
   const added = on ? pickAdded(c.lines, types, 'attack', c.ticked) : {};
   const sum = sumSupports(use.supports, types, 'attack', c.rules);
   const mod = speedMod(sum.speedInc + pool.speedInc, sum.speedMore);
-  const at = attackTimeOf(use.skill, e, use.level); // ATK10
+  const lv = use.level + (pool.level ?? 0); // H1-2: gem level lines on the tree and gear
+  const at = attackTimeOf(use.skill, e, lv); // ATK10
   const ms = at.ms;
-  const e2 = { ...e, speed: speedOf(use.skill, e, use.level) }; // O8c: the gem data's own more attack speed
-  const hm = skillHit(e2, use.level, ws, added, at, mod);
+  const e2 = { ...e, speed: speedOf(use.skill, e, lv) }; // O8c: the gem data's own more attack speed
+  const hm = skillHit(e2, lv, ws, added, at, mod);
   const off = c.off && e.weapons.includes(c.off.cls) ? c.off : null;
-  const less = skillStat(use.skill, e.part, DUAL_LESS, use.level);
-  const ho = off ? skillHit(e2, use.level, off.ws, added, at, mod) : null;
+  const less = skillStat(use.skill, e.part, DUAL_LESS, lv);
+  const ho = off ? skillHit(e2, lv, off.ws, added, at, mod) : null;
   const h = ho ? dualHit(hm, ho, less) : hm;
   const byType: AtkPick['byType'] = {};
   for (const t of HIT_TYPES) if (h.ranges[t]) byType[t] = (h.ranges[t]!.min + h.ranges[t]!.max) / 2;
@@ -89,6 +90,9 @@ export function treeRow(
   if (inc) fx.push({ text: `${pct(inc)} increased damage`, tone: 'more' });
   if (more !== 1) fx.push({ text: `\u00d7${String(Number(more.toFixed(3)))} more damage`, tone: 'more' });
   if (p.pool.speedInc) fx.push({ text: `${pct(p.pool.speedInc)} attack speed`, tone: 'speed' });
+  for (const g of p.pool.gain ?? []) fx.push({ text: `${pct(g.pct)} gained as ${g.to}`, tone: 'more' }); // H1-1
+  for (const t of HIT_TYPES) if (p.pool.pen?.[t]) fx.push({ text: `${String(p.pool.pen[t])}% ${t} penetration (against the enemy)`, tone: 'more' });
+  if (p.pool.level) fx.push({ text: `${p.pool.level > 0 ? '+' : ''}${String(p.pool.level)} to the skill gem level`, tone: 'more' }); // H1-2
   if (!fx.length) fx.push({ text: 'no tree or gear line changes this hit', tone: 'none' });
   const sub = `${used.length} lines counted \u00b7 ${cond.size} need a condition`;
   return { gem: 'Passive tree and gear', kind: '', sub, fx, hit: fmt(hit, 1), off: false };

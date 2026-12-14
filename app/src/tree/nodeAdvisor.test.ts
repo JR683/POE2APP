@@ -58,7 +58,7 @@ describe('Node Advisor ranking (P11a)', () => {
     const by = (id: number) => c.find((x) => x.id === id)!;
     expect(by(6).uncounted).toEqual([{ line: '+20 to maximum Life', from: 'Spell Focus', why: 'not a damage line' }]);
     expect(by(12).uncounted[0].why).toBe('needs a condition: if you have consumed an Elemental Infusion Recently');
-    expect(by(7).uncounted[0].why).toBe('not read by the line templates');
+    expect(by(7).uncounted[0].why).toBe('does not reach this skill'); // H1-2
     expect(by(6).reason).toBe('Spell Focus (Keystone): +34.5% damage a second for 2 points (+17.3% a point, 1 travel node); 1 line not counted.');
     expect(by(6).note).toBe('Node Advisor: +34.5% DPS (+17.3%/pt, 2 pts) - Spell Focus; 1 line not counted');
     expect(by(5).note).toBe('Node Advisor: +7.3% DPS (+7.3%/pt, 1 pt) - Cold Snap');

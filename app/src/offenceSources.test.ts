@@ -21,7 +21,8 @@ describe('sources card on the Offence tab (O7b2)', () => {
   it('draws one card under the supports card', () => {
     const h = tab(C);
     const want = ['Where the damage comes from', 'Passive tree +32%', 'More / less'];
-    for (const t of [...want, 'Conditions are off by default', 'Not understood yet (1)']) expect(h).toContain(t);
+    for (const t of [...want, 'Conditions are off by default']) expect(h).toContain(t);
+    expect(h).not.toContain('Not understood yet'); // H1-2: the Herald line is counted now
     expect(h).toContain('type="checkbox"');
     expect(h.indexOf('Ice Nova worked out here')).toBeLessThan(h.indexOf('Where the damage comes from'));
     expect(h.indexOf('Where the damage comes from')).toBeLessThan(h.indexOf('Not worked out yet'));

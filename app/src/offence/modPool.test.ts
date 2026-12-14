@@ -60,9 +60,9 @@ describe('sources view (O7b1, mockups O7-B bar and O7-A table)', () => {
     const v = view(C);
     expect(v.conditions.map((c) => c.line)).toContain(INF);
     expect(v.conditions.every((c) => !c.on)).toBe(true);
-    expect(v.unknown).toEqual(['Herald Skills deal 20% increased Damage (Herald Damage)']);
+    expect(v.unknown).toEqual([]); // H1-2: the Herald line is counted, for Herald skills only
     expect(v.later).toContain('critical hits (1 line)');
-    expect(v.later).toContain('gem levels (1 line)');
+    expect(v.later).not.toContain('gem levels (1 line)');
     expect(v.notes.join(' ')).toContain('1 allocated passives are not');
   });
   it('tells an old import to import again', () => {

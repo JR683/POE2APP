@@ -44,6 +44,19 @@ const statAt = (sk: ActiveEntry, set: string | undefined, stat: string, level: n
 
 // DX3a: gain as: pct of the whole base hit is gained as one more type (a warcry's uptime is already in pct), then that type's mods apply.
 const gained = (base: Partial<Record<HitType, number>>, pct = 0): number => (HIT_TYPES.reduce((n, t) => n + (base[t] ?? 0), 0) * pct) / 100;
+// H1-1: tree and gear gains, the same way as the support gains (SUP10); a gain with from types takes only those parts of the base hit.
+const poolGained = (base: Partial<Record<HitType, number>>, pool: PoolMods | undefined, to: HitType): number =>
+  (pool?.gain ?? []).filter((g) => g.to === to).reduce((n, g) => n + ((g.from ?? HIT_TYPES).reduce((m, f) => m + (base[f] ?? 0), 0) * g.pct) / 100, 0);
+// H1-2: flat added spell damage (the middle of each range) joins the spell's own base hit; a skill with no hit of its own gets none.
+const withAdded = (base: Partial<Record<HitType, number>>, added: PoolMods['added']): Partial<Record<HitType, number>> => {
+  if (!added || !HIT_TYPES.some((t) => (base[t] ?? 0) > 0)) return base;
+  const out = { ...base };
+  for (const t of HIT_TYPES) {
+    const a = added[t];
+    if (a) out[t] = (out[t] ?? 0) + (a.min + a.max) / 2;
+  }
+  return out;
+};
 // How many enemies one hit of a part reaches in each scenario.
 export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boolean): number {
   const n = Math.max(1, Math.floor(a.pack));
@@ -55,10 +68,11 @@ export function enemiesHit(reach: Reach, count: number, a: Assumptions, one: boo
 }
 
 export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEFAULT_PACK, allProjectilesHit: false }, rules: GemRule[] = []): UseResult {
-  const { skill, level, set, weapon, pool, gainAs } = setup;
+  const { skill, set, weapon, pool, gainAs } = setup;
+  const level = setup.level + (pool?.level ?? 0); // H1-2: gem level lines on the tree and gear
   const kind: SkillKind = weapon || skill.types.includes('Attack') ? 'attack' : 'spell';
   const sum = sumSupports(setup.supports, skill.types, kind, rules);
-  const base = weapon ? weapon.byType : skillBaseHit(skill, level, set);
+  const base = weapon ? weapon.byType : withAdded(skillBaseHit(skill, level, set), kind === 'spell' ? pool?.added : undefined); // H1-2
   const hitByType: Partial<Record<HitType, number>> = {};
   let baseHit = 0;
   let perHit = 0;
@@ -74,7 +88,7 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
     const own = t === 'physical' ? phys * (1 - (cvRaw * cvK) / 100) : (base[t] ?? 0);
     const moved = t === 'physical' ? 0 : (phys * (cv[t] ?? 0) * cvK) / 100;
     const b = own + gained(base, gainAs?.[t]);
-    const bs = b + gained(base, sum.gain[t]); // SUP10: damage the supports gain as this type
+    const bs = b + gained(base, sum.gain[t]) + poolGained(base, pool, t); // SUP10: damage the supports gain as this type; H1-1: and the tree and gear
     if (!bs && !moved) continue;
     baseHit += b + moved;
     const plus = moved ? moved * mulOf(t) * mulOf('physical') * Math.max(0, 1 + (incOf(t) + incOf('physical')) / 100) : 0;
@@ -97,11 +111,13 @@ export function evaluate(setup: UseSetup, assumptions: Assumptions = { pack: DEF
   const usesPerSecond = Math.max(0, weapon?.final ? baseRate : baseRate * sum.speedMore * (1 + (sum.speedInc + (pool ? pool.speedInc : 0)) / 100));
   const perUse = { one: perHit * hitsPerUse.one, pack: perHit * hitsPerUse.pack };
   const dot = weapon ? [] : skillDot(skill, level, rules, set);
+  const pen: Partial<Record<HitType, number>> = { ...sum.pen };
+  for (const t of HIT_TYPES) if (pool?.pen?.[t]) pen[t] = (pen[t] ?? 0) + (pool.pen[t] ?? 0); // H1-1: tree and gear penetration
   return {
     skill: skill.name, kind, baseHit, perHit, hitByType, parts, repeats, hitsPerUse, usesPerSecond, perUse,
     perSecond: { one: perUse.one * usesPerSecond, pack: perUse.pack * usesPerSecond },
     factors: sum.factors, notCounted: sum.notCounted, notFitting: sum.notFitting, noCrit: sum.noCrit, ruleIds: sum.ruleIds, confidence: sum.confidence, assumptions,
     ...(dot.length ? { dot } : {}),
-    ...(Object.keys(sum.pen).length ? { pen: sum.pen } : {}),
+    ...(Object.keys(pen).length ? { pen } : {}),
   };
 }
