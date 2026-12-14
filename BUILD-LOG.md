@@ -110,3 +110,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.23.5 | 2026-12-14 | Tree and gear penetration and gain as extra (H1-1) and gem levels, added spell damage and skill type lines (H1-2) | npm run build | PASS: build ok, js 802 kB, changelog, What's new, H1-1 and H1-2 tests pass | Harness |
 | 0.23.6 | 2026-12-14 | Crit supports on the attack card (H2-1) and critical hits for spells with the crit tree lines (H2-2) | npm run build | PASS: build ok, js 805 kB, changelog, What's new, H2-1 and H2-2 tests pass | Harness |
 | 0.23.7 | 2026-12-14 | Evade and block by hit type from Path of Building on the Defence tab (H5) | npm run build | PASS: build ok, js 808 kB, changelog, What's new, H5 tests pass | Harness |
+| 0.23.8 | 2026-12-14 | Attack hit chance from Accuracy against enemy Evasion (H4) | npm run build | PASS: build ok, js 811 kB, changelog, What's new, H4 tests pass | Harness |

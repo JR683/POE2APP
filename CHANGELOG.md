@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.8] - 2026-12-14
+
+### Changed
+- Attack hit chance (H4, version stays 0.23.7): attack damage a second now counts the attacks that miss. The app works out your Accuracy from your level, Dexterity and the Accuracy lines on the passive tree and gear, and your chance to hit the picked enemy's Evasion with Path of Building's formula. The attack card has a Hit chance row, the damage a second and its maths include it, and the Path of Building check compares the two hit chances. Builds saved before this release have no Dexterity, so import the build again to see it; until then every hit lands, as before. Distance is not counted: the enemy is taken as within 2 metres, as Path of Building does by default. New: offence/h4hit.test.ts.
+
 ## [0.23.7] - 2026-12-14
 
 ### Changed
