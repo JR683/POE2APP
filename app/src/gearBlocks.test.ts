@@ -63,10 +63,10 @@ describe('GN1 plan and file', () => {
   it('keeps the base of each item that grants a skill, and a snapshot of the eight other worn items', () => {
     const p = planFromCharacter(character([mace, helm, ring, boots]), tree).plan!;
     expect(p.left.map((l) => l.base)).toEqual(['Flanged Mace', 'Runemastered Glacial Fortress', 'Runemastered Glacial Fortress']);
-    expect(p.worn?.map((w) => w.id)).toEqual(['Helm1', 'Ring1', 'Boots1']);
-    expect(p.worn?.[0]).toEqual({ id: 'Helm1', name: 'Dread Crown', base: 'Divine Crown', rarity: 'RARE', lines: ['Armour 391, energy shield 36', 'Life +96, fire 34%, cold 29%'] });
+    expect(p.worn?.map((w) => w.id)).toEqual(['Weapon2', 'Helm1', 'Ring1', 'Boots1']); // H9: the weapons are worn items too
+    expect(p.worn?.[1]).toEqual({ id: 'Helm1', name: 'Dread Crown', base: 'Divine Crown', rarity: 'RARE', lines: ['Armour 391, energy shield 36', 'Life +96, fire 34%, cold 29%'] });
     expect(planFromCharacter(character(), tree).plan).not.toHaveProperty('worn');
-    expect(wornOf([helm, { ...helm, name: 'Second' }, mace])).toHaveLength(1);
+    expect(wornOf([helm, { ...helm, name: 'Second' }, mace])).toHaveLength(2); // H9: one helmet and the weapon
   });
   it('writes the new text per slot, a worn unique with its unique name, and stays longer than the old one-line text', () => {
     const p = planFromCharacter(character([mace, helm, ring, boots]), tree).plan!;

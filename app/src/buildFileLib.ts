@@ -177,20 +177,33 @@ export function slotBlocks(plan: Plan): [string, GearBlock[]][] {
     b.skills.push({ name: x.name, supports: (x.supports ?? []).filter(Boolean) });
     by.set(id, list);
   }
-  for (const w of plan.worn ?? []) if (!by.has(w.id)) by.set(w.id, [{ name: w.name, base: w.base, unique: /^unique$/i.test(w.rarity), skills: [], lines: w.lines }]);
+  // H9: a weapon set holds two items; one that grants a skill already has its block above, the other is added here as a worn item.
+  for (const w of plan.worn ?? []) {
+    const block: GearBlock = { name: w.name, base: w.base, unique: /^unique$/i.test(w.rarity), skills: [], lines: w.lines };
+    const list = by.get(w.id);
+    if (!list) by.set(w.id, [block]);
+    else if (WEAPON_IDS.includes(w.id) && !list.some((b) => b.name === w.name)) list.push(block);
+  }
   return [...by];
 }
-export const WORN_IDS = ['Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2'];
-// GN1: the worn items of the eight slots that are not weapons, one per slot: a snapshot of the import, not advice.
+// H9: a weapon set holds two items (main hand and off hand), so the two weapon ids take two worn items each; every other slot takes one.
+export const WEAPON_IDS = ['Weapon1', 'Weapon2'];
+export const WORN_IDS = ['Helm1', 'BodyArmour1', 'Gloves1', 'Boots1', 'Amulet1', 'Belt1', 'Ring1', 'Ring2', ...WEAPON_IDS];
+// GN1: the worn items of the ten slots (H9: weapons too), a snapshot of the import, not advice.
 export function wornOf(gear: GearItem[] | undefined): PlanWorn[] {
   const out: PlanWorn[] = [];
   for (const g of gear ?? []) {
     const id = slotIdOf(g.slot);
-    if (!id || !WORN_IDS.includes(id) || !g.name || out.some((w) => w.id === id)) continue;
+    if (!id || !WORN_IDS.includes(id) || !g.name || out.filter((w) => w.id === id).length >= (WEAPON_IDS.includes(id) ? 2 : 1)) continue;
     out.push({ id, name: g.name, base: g.base, rarity: g.rarity, lines: wornLines(g) });
   }
   return out;
 }
+// H9: a plan made before weapons were kept has none of the import's weapons; withWorn reads the worn items again and changes nothing else.
+export function weaponsMissing(plan: Plan, gear: GearItem[] | undefined): boolean {
+  return wornOf(gear).some((w) => WEAPON_IDS.includes(w.id) && !(plan.worn ?? []).some((x) => x.id === w.id && x.name === w.name));
+}
+export const withWorn = (plan: Plan, gear: GearItem[] | undefined): Plan => ({ ...plan, worn: wornOf(gear) });
 // GN1: one note per inventory id, in the block layout (gearBlocks.ts). unique_name only when exactly one unique item feeds the entry.
 export function itemSlotNotes(p: Plan): BuildSlot[] {
   return slotBlocks(p).map(([id, all]) => {

@@ -50,10 +50,10 @@ describe('GN1b card and saved plan', () => {
   });
   it('saves base and worn with the plan, cleaned', () => {
     const p = planFromCharacter(character([mace, helm]), tree).plan!;
-    const c = cleanPlan(JSON.parse(JSON.stringify({ ...p, worn: [...(p.worn ?? []), { id: 'Weapon1', name: 'x', base: '', rarity: '', lines: [] }, { id: 'Helm1', name: 'Again', lines: [] }, { id: 'Ring2', name: 'R', lines: ['a\u0001b', 5, 'c', 'd'] }] })));
+    const c = cleanPlan(JSON.parse(JSON.stringify({ ...p, worn: [...(p.worn ?? []), { id: 'Flask1', name: 'x', base: '', rarity: '', lines: [] }, { id: 'Helm1', name: 'Again', lines: [] }, { id: 'Ring2', name: 'R', lines: ['a\u0001b', 5, 'c', 'd'] }] })));
     expect(c?.left[0].base).toBe('Flanged Mace');
-    expect(c?.worn?.map((w) => w.id)).toEqual(['Helm1', 'Ring2']);
-    expect(c?.worn?.[1].lines).toEqual(['a b', 'c']);
+    expect(c?.worn?.map((w) => w.id)).toEqual(['Weapon2', 'Helm1', 'Ring2']); // H9
+    expect(c?.worn?.[2].lines).toEqual(['a b', 'c']);
     expect(cleanPlan({ ...p, worn: undefined })).not.toHaveProperty('worn');
   });
 });

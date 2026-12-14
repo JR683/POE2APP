@@ -21,6 +21,8 @@ export function wornLines(g: GearItem): string[] {
   const { sums } = sumLines(g.lines.map((l) => l.text));
   const defs: [string, number | null][] = [['armour', g.armour], ['evasion', g.evasion], ['energy shield', g.energyShield], ['ward', g.ward]];
   const def = defs.filter(([, v]) => typeof v === 'number' && v > 0).map(([k, v]) => `${k} ${n(v ?? 0)}`);
+  // H9: a weapon has no defences, so its first two lines say what it is (the card shows the whole item).
+  if (!def.length && /^Weapon [12]/.test(g.slot)) return g.lines.filter((l) => l.kind !== 'rune').slice(0, 2).map((l) => l.text.slice(0, WORN_LINE_MAX));
   const pools: [string, number][] = [['life', sums.life], ['mana', sums.mana], ['spirit', sums.spirit]];
   if (!def.length) pools.push(['energy shield', sums.energyShield]);
   const pool = pools.filter(([, v]) => v > 0).map(([k, v]) => `${k} +${n(v)}`);

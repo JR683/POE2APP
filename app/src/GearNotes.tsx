@@ -1,6 +1,6 @@
 // P10b: the inside of the "Gear notes in the file" card on the Build Planner page: what each slot's note will say in the game, your own notes, and the description.
 import { useState } from 'react';
-import { NOTE_MAX, withAlsoUses } from './buildFileLib';
+import { NOTE_MAX, weaponsMissing, withAlsoUses, withWorn } from './buildFileLib';
 import type { Plan } from './buildFileLib';
 import { gearRows, withSlotNote } from './gearRows';
 import type { GearBlock } from './gearBlocks';
@@ -66,6 +66,7 @@ export default function GearNotes({ plan, onChange, initialEdit = '', gear, game
         </table>
       </div>
       {oldPlan ? <p className="def-hint">Some item skills in this plan have no slot, because it was made before slots were kept. Import your character again on the Character page, then press Start again from my character.</p> : null}
+      {weaponsMissing(plan, gear) ? <p className="def-hint">Your import has weapons that this plan does not hold yet. <button type="button" className="plan-add" onClick={() => onChange(withWorn(plan, gear))}>Add my weapons to the notes</button> Your own notes stay as they are.</p> : null}
       {plan.worn === undefined ? <p className="def-hint">The other slots show your worn items (name, base and two short lines) once you press Start again from my character; that needs a character imported with 0.21.22 or later.</p> : null}
       <p className="def-hint">Slot ids: GGG's docs show Weapon1, Helm1, BodyArmour1, Gloves1, Boots1, Belt1, Ring1, Ring2 and Amulet1. Weapon2 for the swap weapon set (and Flask1 and Charm1) comes from another tool's game-tested files, not from GGG's docs, so check it once in game. There is no off hand slot: a shield goes on Weapon1 or Weapon2 with the weapon of its set. Two items on one slot share one entry.</p>
       <h4 className="item-group">Description in the file</h4>
