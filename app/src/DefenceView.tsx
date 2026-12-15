@@ -57,7 +57,7 @@ export function DefenceBody({ character, set, settings, onChange, tree = null }:
   const lp = pickPack(set, settings.packId);
   if (!lp) return <Shell title="Defence"><p className="muted">The rule packs did not load: {set.errors.join('; ') || 'no packs found'}.</p></Shell>;
   const input = inputFor(character, lp, settings);
-  const r = buildDefenceView(character, lp.pack, input);
+  const r = buildDefenceView(character, lp.pack, input, tree); // H6: with the passive tree lines
   if (!r.ok) return <Shell title="Defence"><p className="muted">{r.reason}</p></Shell>;
   const v = r.view;
   const acc = v.accuracy;

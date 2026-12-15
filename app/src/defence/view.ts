@@ -11,13 +11,14 @@ import type { RecoveryView } from './recoveryView';
 import { armourReduction, takeHit } from './pipeline';
 import { maxHit } from './pools';
 import { profileFromPob } from './profile';
-import { classifyMods } from './mods';
+import { TREE_SLOT, classifyMods, treeModLines } from './mods';
 import type { ModLine } from './mods';
+import type { TreeData } from '../treeDataLib';
 import { DAMAGE_TYPES, RES_TYPES } from './types';
 import type { Confidence, DmgType, HitSource, MechanicsPack, ResType, TraceStep } from './types';
 
 export interface ViewInput { type: DmgType; size: number; accuracy: number | null; level: number | null }
-export interface CharacterLike { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[] }
+export interface CharacterLike { level: number; defence?: Record<string, number>; config?: Record<string, boolean | number>; defenceMods?: ModLine[]; tree?: { nodes: number[] } }
 
 const CURVE_SIZES = [100, 200, 400, 700, 1000, 2000, 4000, 7000, 10000, 20000];
 
@@ -54,9 +55,9 @@ export type DefenceViewResult = { ok: true; view: DefenceView } | { ok: false; r
 
 const LAYER: Record<string, string> = { 'taken as': 'Damage taken as', 'damage reduction': 'Armour', 'extra PDR': 'Extra physical reduction', armour: 'Armour', resistance: 'Resistance', 'damage taken': 'Damage taken modifiers', 'energy shield': 'Energy Shield', 'runic ward': 'Runic Ward', life: 'Life' };
 const NOT_CALCULATED = [
-  'Armour applies to and damage taken as mods on the passive tree (items and socketed jewels are read; the app has no passive tree data yet)',
-  // Damage taken as is now read from item mods (mods.ts, D5).
-  'Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup from the passive tree (not in the Path of Building export)',
+  // H6: Armour applies to, damage taken as and Recoup are now read from the items and the allocated passive tree (mods.ts).
+  'Guard and Nightguard (Guard from flasks or blocking, Nightguard on the Lich) are known but not in the maths',
+  'Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup as Mana or Energy Shield',
   'Necrotic Poison (new in 1.0, does not count toward the poison limit) and Electrocute (the notes give no numbers) are known but not in the maths',
 ];
 
@@ -65,19 +66,24 @@ function row(s: TraceStep, pack: MechanicsPack): TraceRow {
   return { stage: s.stage, layer: LAYER[s.layer] ?? cap(s.layer), change: extra ? `${s.before.toFixed(2)}%` : s.applies ? `${fmt(s.before)} to ${fmt(s.after)}` : 'no change', why: s.note ?? s.whyNot ?? null, applies: s.applies, rules: notes(pack, s.ruleIds) };
 }
 
-export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, input: ViewInput): DefenceViewResult {
+// H6: tree is the passive tree data (loadTree); with it, the character's allocated tree and ascendancy lines are read too.
+export function buildDefenceView(character: CharacterLike, pack: MechanicsPack, input: ViewInput, tree: TreeData | null = null): DefenceViewResult {
   const d = character.defence;
   if (!d || !fin(d.Life) || d.Life <= 0) return { ok: false, reason: 'This character was saved without defence numbers. Import the Path of Building 2 code again.' };
   const config = character.config ?? {};
   const profile = profileFromPob(d, pack, config);
   // D5: Armour applies to and damage taken as, from the worn items and socketed jewels.
-  const mods = classifyMods(character.defenceMods, pack);
+  const fromTree = treeModLines(tree, character.tree?.nodes); // H6
+  const mods = classifyMods(character.defenceMods === undefined && !fromTree.lines.length ? undefined : [...(character.defenceMods ?? []), ...fromTree.lines], pack);
   profile.armourAppliesTo = mods.armourAppliesTo;
   profile.shift = mods.shift;
   profile.recovery = { ...(profile.recovery ?? { lifeRegen: 0, wardRegen: 0 }), recoup: mods.recoup }; // D6b: Recoup from item lines
   const said = (m: ModLine) => `${m.item} (${m.slot}): ${m.line}`;
-  const items = new Set(mods.found.map((m) => m.item)).size;
-  const modNote = character.defenceMods === undefined ? 'Saved before version 0.19.0, so item mods are not read. Import the build again.' : items ? `Armour and damage taken as mods read from ${items} equipped item${items > 1 ? 's' : ''}. The passive tree is not read yet.` : 'No Armour applies to or damage taken as mods on the equipped items. The passive tree is not read yet.';
+  const items = new Set(mods.found.filter((m) => m.slot !== TREE_SLOT).map((m) => m.item)).size;
+  const treeRead = [...mods.found, ...mods.recoupFound].filter((m) => m.slot === TREE_SLOT).length;
+  const notCounted = fromTree.notCounted.length ? ` Not counted: ${fromTree.notCounted.map((m) => `${m.line} (${m.item})`).join('; ')}.` : '';
+  const treeNote = !tree ? ' The passive tree is not read yet.' : !character.tree ? ' This character was saved without its passive tree, so tree lines are not read. Import the build again.' : (treeRead ? ` ${treeRead} line${treeRead > 1 ? 's' : ''} read from the allocated passive tree and ascendancy.` : ' None on the allocated passive tree and ascendancy.') + notCounted;
+  const modNote = (character.defenceMods === undefined ? 'Saved before version 0.19.0, so item mods are not read. Import the build again.' : items ? `Armour and damage taken as mods read from ${items} equipped item${items > 1 ? 's' : ''}.` : 'No Armour applies to or damage taken as mods on the equipped items.') + treeNote;
   const type = DAMAGE_TYPES.includes(input.type) ? input.type : 'physical';
   const size = fin(input.size) && input.size >= 1 ? input.size : defaultInput(character, pack).size;
   const accuracy = resolveAccuracy(pack, fin(input.accuracy) && input.accuracy >= 0 ? input.accuracy : null, input.level);

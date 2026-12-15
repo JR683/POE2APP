@@ -48,7 +48,7 @@ describe('D6b recovery in the view model', () => {
     expect(row.change).toBe(`+${Math.round(a.example.taken * 0.2).toLocaleString('en-US')} Life over 8 s`);
     expect(row.why).toContain('damage taken, as Life (hits only)');
     expect(b.trace.some((t) => t.layer === 'Recoup')).toBe(false);
-    expect(a.notCalculated[1]).toBe('Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup from the passive tree (not in the Path of Building export)');
+    expect(a.notCalculated[1]).toBe('Leech, flask and charm recovery, Energy Shield recharge speed mods, and Recoup as Mana or Energy Shield'); // H6
   });
 });
 

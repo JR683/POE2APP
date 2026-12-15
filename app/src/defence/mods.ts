@@ -1,6 +1,7 @@
 // D5: reads "X% of Armour also applies to <type> Damage" and "X% of <type> Damage taken as <type> Damage" from the
 // equipped items and socketed jewels of an imported build, and turns them into the hit core's armourAppliesTo and shift.
-// The passive tree is not read: the app has no passive tree data yet. Which slots count follows Path of Building 2.
+// H6: the allocated passive tree and ascendancy nodes are read too (treeModLines). Which slots count follows Path of Building 2.
+import type { TreeData } from '../treeDataLib';
 import { findRule } from './pack';
 import { DAMAGE_TYPES, RES_TYPES } from './types';
 import type { DmgType, MechanicsPack, ResType } from './types';
@@ -34,7 +35,7 @@ export function classifyMods(lines: ModLine[] | undefined, pack: MechanicsPack):
   const skip = list(r.params.skipSlots);
   const split = typeof r.params.randomElementSplit === 'number' && r.params.randomElementSplit > 0 ? r.params.randomElementSplit : 0;
   const pairs = new Map<string, number>();
-  for (const m of lines.slice(0, MAX_LINES)) {
+  for (const m of lines.slice(0, MAX_LINES * 2)) { // H6: up to 40 gear lines, then the passive tree lines
     const eff: ModEffect = { ...m, armour: {}, shift: [] };
     let a: RegExpExecArray | null;
     let recouped = false;
@@ -127,6 +128,28 @@ export function gearModLines(xml: string): ModLine[] {
   if (spec) {
     const alloc = new Set((attr(spec[1], 'nodes') ?? '').split(','));
     for (const s of (spec[2] ?? '').matchAll(/<Socket\b([^>]*?)\/?>/g)) if (alloc.has(attr(s[1], 'nodeId') ?? '-')) add('Jewel socket', attr(s[1], 'itemId'));
+  }
+  return out;
+}
+
+// H6: the defence lines of the allocated passive tree and ascendancy nodes, in tree order. Lines the readers above know go in lines;
+// other lines about Armour applying, damage taken as, Recoup or Guard (with a condition, Mana or Energy Shield Recoup, minions,
+// Nightguard) go in notCounted, so the Defence tab can name them.
+export const TREE_SLOT = 'Passive tree';
+const TREE_NEAR = /Armour also applies|taken as|Recouped as|Guard/i;
+export function treeModLines(tree: TreeData | null | undefined, nodes: number[] | undefined): { lines: ModLine[]; notCounted: ModLine[] } {
+  const out: { lines: ModLine[]; notCounted: ModLine[] } = { lines: [], notCounted: [] };
+  if (!tree || !nodes?.length) return out;
+  const want = new Set(nodes);
+  const nl = String.fromCharCode(10);
+  for (const n of tree.nodes) {
+    if (!want.has(n[0])) continue;
+    for (const row of (n[5] ?? []).join(nl).split(nl)) {
+      const line = row.trim().slice(0, 120);
+      const m: ModLine = { slot: TREE_SLOT, item: (n[4] || 'Passive').slice(0, 60), line };
+      if (isDefenceModLine(line)) out.lines.push(m);
+      else if (line && TREE_NEAR.test(line)) out.notCounted.push(m);
+    }
   }
   return out;
 }
