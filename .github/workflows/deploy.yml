@@ -1,6 +1,8 @@
 # Deploys the app and fresh poe.ninja prices to GitHub Pages: on every push to main, every hour, and on demand (Run workflow).
 # Prices are NOT committed to git. They are fetched here, built into the site and deployed. The last published prices and game data are restored first, so a list that fails keeps its last copy.
 # If the whole fetch fails on the hourly run the job stops before deploy and the live site keeps its previous copy.
+# M2: no step hides a failure. A game data or tree art step that fails falls back to the restored copy with a warning (game data stops
+# the job when there is no copy); check-gems and the full test suite run on every run, the hourly one too, and stop the job when they fail.
 # Public repos: GitHub pauses hourly runs after 60 days with no commits. Click Enable workflow at https://github.com/JR683/POE2APP/actions if it emails you.
 # Assumes the repository root is the POE2APP folder (CHANGELOG.md sits beside app/).
 # Jerry decides when to commit and push. Nothing here runs on this PC; the workflow runs on GitHub.
@@ -46,10 +48,9 @@ jobs:
           done
           if [ -f data/prices/index.json ]; then
             node -e "const i=JSON.parse(require('fs').readFileSync('data/prices/index.json','utf8'));for(const f of i.files||[])console.log(f.file)" |
-            while read -r f; do curl -fsSL --retry 2 --max-time 60 "$BASE/prices/$f" -o "data/prices/$f" || rm -f "data/prices/$f"; done
+            while read -r f; do curl -fsSL --retry 2 --max-time 60 "$BASE/prices/$f" -o "data/prices/$f" || rm -f "data/prices/$f"; done || echo "::warning::The published price index could not be read; the price lists start empty."
           fi
           ls data/prices | wc -l
-        continue-on-error: true
       - name: Fetch poe.ninja prices
         shell: bash
         run: |
@@ -63,22 +64,30 @@ jobs:
         continue-on-error: ${{ github.event_name != 'schedule' }}
         env:
           POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
-      - run: node scripts/fetch-game-data.mjs
+      - name: Fetch game data
+        shell: bash
+        run: |
+          if node scripts/fetch-game-data.mjs; then exit 0; fi
+          for f in bases.json tree.json skills.json gems.json gem-skills.json; do
+            if [ ! -f "../data/game/$f" ]; then echo "::error::The game data fetch failed and there is no published data/game/$f to fall back on."; exit 1; fi
+          done
+          echo "::warning::The game data fetch failed; the last published game data is used."
         working-directory: app
-        continue-on-error: true
         env:
           POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
       - run: node scripts/check-gems.mjs
         working-directory: app
-        continue-on-error: true
-      - run: node scripts/fetch-tree-art.mjs
+      - name: Build the passive tree art
+        shell: bash
+        run: |
+          if node scripts/fetch-tree-art.mjs; then exit 0; fi
+          if [ -f ../data/game/tree/art.json ]; then echo "::warning::The tree art build failed; the last published art is used."; exit 0; fi
+          echo "::warning::The tree art build failed and there is no published art; the Passive tree map has no art until a later run."
         working-directory: app
-        continue-on-error: true
         env:
           POE2APP_CONTACT: ${{ github.server_url }}/${{ github.repository }}
       - run: npm run test:run
         working-directory: app
-        if: github.event_name == 'push'
       - run: npm run build
         working-directory: app
       - uses: actions/configure-pages@v6
