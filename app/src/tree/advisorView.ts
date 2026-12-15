@@ -4,6 +4,7 @@
 import type { Plan, PlanPassive } from '../buildFileLib';
 import { defaultPack, loadPacks } from '../defence/packLoader';
 import type { MechanicsPack } from '../defence/types';
+import { buildDefenceView, defaultInput } from '../defence/view';
 import { loadGameIndex } from '../gameDataLib';
 import type { GameIndex, ItemBase } from '../gameDataLib';
 import { loadModTable } from '../modLinesLib';
@@ -21,7 +22,7 @@ import type { Character } from '../pobImport';
 import type { SkillData } from '../skillDataLib';
 import type { TreeData } from '../treeDataLib';
 import { adviseNodes, attackScorer, spellScorer } from './nodeAdvisor';
-import type { Advice, AdviceOpts, Candidate } from './nodeAdvisor';
+import type { Advice, AdviceOpts, Candidate, DefenceScorer } from './nodeAdvisor';
 
 export interface AdvisorGame { bases: ItemBase[]; index: GameIndex | null; skills: SkillData | null; gems: GemSet | null; mods: ModTable | null; pack: MechanicsPack | null }
 let once: Promise<AdvisorGame> | null = null;
@@ -50,7 +51,19 @@ export function adviceFor(c: Character, tree: TreeData, g: AdvisorGame, opts: Ad
     scorer = ws && entry ? attackScorer(use, entry, ws, rules, a, ticked) : null;
   }
   const lines = buildModPool({ ...c, offence: o, weaponClass: cls }, tree, g.mods).lines;
-  return { advice: adviseNodes(tree, c.tree, g.mods, lines, scorer, { ...opts, weaponClass: cls }), skill: use.name, why: pick.why };
+  const defence = opts.defence ?? defenceScorer(c, tree, g.pack); // H6
+  return { advice: adviseNodes(tree, c.tree, g.mods, lines, scorer, { ...opts, weaponClass: cls, defence }), skill: use.name, why: pick.why };
+}
+
+// H6: the Defence tab's five max hits for the character with a path's nodes added to its allocated tree (buildDefenceView with the tree).
+export function defenceScorer(c: Character, tree: TreeData, pack: MechanicsPack | null): DefenceScorer | undefined {
+  const t0 = c.tree;
+  if (!pack || !t0) return undefined;
+  return (path) => {
+    const ch = { ...c, tree: { ...t0, nodes: [...t0.nodes, ...path] } };
+    const r = buildDefenceView(ch, pack, defaultInput(ch, pack), tree);
+    return r.ok ? Object.fromEntries(r.view.maxHits.map((m) => [m.type, m.hit])) : null;
+  };
 }
 
 // The plan with the path's nodes added (in GGG's string ids, as the .build file needs) and the note on the target node.

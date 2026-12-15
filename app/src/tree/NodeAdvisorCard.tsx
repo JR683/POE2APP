@@ -12,7 +12,7 @@ import { kindName } from './treeLib';
 
 export const ADVISOR_BUDGETS = [3, 5, 8];
 export const ADVISOR_SHOWN = 10;
-const SORTS: [AdvisorSort, string][] = [['perPoint', 'Per point'], ['gain', 'Total gain']];
+const SORTS: [AdvisorSort, string][] = [['perPoint', 'Per point'], ['gain', 'Total gain'], ['defence', 'Max hit']]; // H6
 const pct = (v: number): string => (v < 0 ? '-' : '+') + Math.abs(v).toFixed(1) + '%';
 
 interface Props { character: Character; tree: TreeData; onFocus: (id: number) => void; game?: AdvisorGame; given?: AdvisorIn; store?: Store | null }
@@ -43,7 +43,7 @@ export default function NodeAdvisorCard({ character, tree, onFocus, game, given,
     'no-damage': 'The main skill does no damage a second here, so there is nothing to rank by.',
   };
   if (a.status !== 'ok') return <section className="card def-card adv-card">{head}<p className="def-hint">{why[a.status]}</p></section>;
-  const good = a.candidates.filter((c) => c.gain >= 0.05);
+  const good = a.candidates.filter((c) => c.gain >= 0.05 || (c.defGain ?? 0) >= 0.05);
   const shown = good.slice(0, ADVISOR_SHOWN);
   const save = (id: number): void => {
     const c = a.candidates.find((x) => x.id === id);
@@ -70,19 +70,21 @@ export default function NodeAdvisorCard({ character, tree, onFocus, game, given,
       {shown.length ? (
         <div className="table-wrap">
           <table className="sup-t dx-stack">
-            <thead><tr><th>Node</th><th>Points</th><th>Damage a second</th><th>Per point</th><th /></tr></thead>
+            <thead><tr><th>Node</th><th>Points</th><th>Damage a second</th><th>Per point</th><th>Max hit</th><th /></tr></thead>
             <tbody>
               {shown.map((c) => (
                 <tr key={c.id}>
                   <td data-l="Node">
                     <button type="button" className="adv-node" onClick={() => onFocus(c.id)}><b>{c.name}</b></button> <small>{kindName(c.kind)}</small>
                     <small>{c.reason}</small>
+                    {c.defLines?.length ? <small className="fx">Defence: {c.defLines.join('; ')}</small> : null}
                     {c.uncounted.length ? <small className="fx nc">Not counted: {c.uncounted.map((u) => u.line + ' (' + u.why + ')').join('; ')}</small> : null}
                     {msg[c.id] ? <small className="adv-msg" role="status">{msg[c.id]}</small> : null}
                   </td>
                   <td data-l="Points">{c.points} pt{c.points === 1 ? '' : 's'}</td>
                   <td data-l="Damage a second">{pct(c.gain)}</td>
                   <td data-l="Per point">{pct(c.perPoint)}/pt</td>
+                  <td data-l="Max hit">{typeof c.defGain === 'number' ? pct(c.defGain) + ' ' + (c.defType ?? '') : '-'}</td>
                   <td><button type="button" className="seg-btn" onClick={() => save(c.id)}>Save to plan</button></td>
                 </tr>
               ))}
@@ -91,7 +93,7 @@ export default function NodeAdvisorCard({ character, tree, onFocus, game, given,
         </div>
       ) : <p className="def-hint">No notable or keystone within {budget} points adds damage a second that the app can read.</p>}
       {a.candidates.length > shown.length ? <p className="def-hint">{a.candidates.length - shown.length} more in reach add less, or nothing the app can read.</p> : null}
-      <p className="def-hint">Same maths as the Offence tab, with condition ticks from there. Defence lines are listed, not scored yet; ascendancy nodes are not included. Click a name to find it on the map.</p>
+      <p className="def-hint">Same maths as the Offence tab, with condition ticks from there. Max hit is the biggest change in a max hit on the Defence tab, from the Armour applies to and damage taken as lines; ascendancy nodes are not included. Click a name to find it on the map.</p>
     </section>
   );
 }

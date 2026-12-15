@@ -2,9 +2,10 @@
 // For every unallocated main-tree notable or keystone within a few points of the character's tree it finds the shortest path
 // (breadth-first over GGG's tree edges), reads the path's lines with the app's own line templates (buildModPool) and works out the
 // main skill's damage a second with and without them, through the same evaluators the Offence tab uses (evaluate, atkPick, atkRun).
-// Ascendancy nodes are left out (A1-A7 is not built yet). Defence lines are listed as not counted, never scored: the app has no reader
-// for life, energy shield, armour, evasion or resistance lines on the tree yet.
+// Ascendancy nodes are left out (A1-A7 is not built yet). H6: with a defence scorer (advisorView.ts), the lines the Defence tab reads
+// (Armour applies to, damage taken as, Recoup) are scored by the biggest change in a max hit; other defence lines are listed as not counted.
 import { NOTE_MAX, cleanNote } from '../buildFileLib';
+import { isDefenceModLine } from '../defence/mods';
 import type { GemRule } from '../gemRulesLib';
 import type { ModTable } from '../modLinesLib';
 import { buildModPool, lineUsed, pickPool } from '../offence/modPool';
@@ -86,13 +87,16 @@ export function attackScorer(use: MainUse, entry: SkillEntry, ws: WeaponStats, r
   return { kind: 'attack', types: use.skill.types, ticked, dps: run };
 }
 
-export type AdvisorSort = 'perPoint' | 'gain';
-export interface AdviceOpts { maxPoints?: number; kinds?: TreeKind[]; sort?: AdvisorSort; limit?: number; weaponClass?: string | null }
+export type AdvisorSort = 'perPoint' | 'gain' | 'defence';
+// H6: the five max hits (by damage type) with a path's nodes added to the allocated tree, through the Defence tab's maths; null if none.
+export type DefenceScorer = (path: number[]) => Record<string, number> | null;
+export interface AdviceOpts { maxPoints?: number; kinds?: TreeKind[]; sort?: AdvisorSort; limit?: number; weaponClass?: string | null; defence?: DefenceScorer }
 export interface Uncounted { line: string; from: string; why: string }
 export interface Candidate {
   id: number; name: string; kind: TreeKind; path: number[]; points: number;
   dps: number; gain: number; perPoint: number; // gain: percent more damage a second than now; perPoint: gain / points
   counted: string[]; uncounted: Uncounted[]; reason: string; note: string;
+  defGain?: number | null; defType?: string | null; defLines?: string[]; // H6: biggest max hit change in percent, its damage type, the lines read
 }
 export type AdviceStatus = 'ok' | 'no-tree' | 'no-table' | 'no-skill' | 'no-damage';
 export interface Advice { status: AdviceStatus; base: number; candidates: Candidate[]; reached: number }
@@ -103,11 +107,12 @@ const plural = (n: number, w: string): string => n + ' ' + w + (n === 1 ? '' : '
 // Why a line on the path adds nothing to the number, so nothing is silently zero.
 function whyNot(l: PoolLine, s: Scorer): string | null {
   if (lineUsed(l, s.types, s.kind, s.ticked)) return null;
+  if (/Guard/i.test(l.line)) return 'Guard and Nightguard are not in the maths yet'; // H6
   if (l.status === 'condition') return 'needs a condition: ' + (l.condition ?? 'not ticked');
   if (l.status === 'counted') return 'does not reach this skill';
   if (l.status === 'later') return l.why ?? 'not in the maths yet';
   if (l.status === 'unknown') return 'not read by the line templates';
-  if (l.why === 'belongs to Defence') return 'a defence line, not scored yet';
+  if (l.why === 'belongs to Defence') return 'a defence line Path of Building works out, not scored here';
   return l.why ?? 'not a damage line';
 }
 
@@ -120,6 +125,7 @@ export function adviseNodes(tree: TreeData | null, ch: CharacterTree | undefined
   if (!(base > 0)) return none('no-damage', base);
   const byId = new Map(tree.nodes.map((n) => [n[0], n] as const));
   const paths = shortestPaths(tree, ch, opts.maxPoints ?? ADVISOR_MAX_POINTS, opts.kinds ?? ADVISOR_KINDS);
+  const defBase = opts.defence ? opts.defence([]) : null; // H6: the max hits now
   const candidates = paths.map((t): Candidate => {
     const n = byId.get(t.id) as TreeNode;
     const name = n[4] || kindName(n[3]);
@@ -129,19 +135,36 @@ export function adviseNodes(tree: TreeData | null, ch: CharacterTree | undefined
     const perPoint = gain / t.points;
     const counted: string[] = [];
     const uncounted: Uncounted[] = [];
+    const defLines: string[] = [];
     for (const l of extra) {
+      if (defBase && isDefenceModLine(l.line)) {
+        defLines.push(l.line);
+        continue;
+      }
       const why = whyNot(l, scorer);
       if (why) uncounted.push({ line: l.line, from: l.from, why });
       else counted.push(l.line);
     }
+    let defGain: number | null = null;
+    let defType: string | null = null;
+    const hits = defBase && defLines.length && opts.defence ? opts.defence(t.path) : null;
+    for (const [k, v] of Object.entries(hits ?? {})) {
+      const was = defBase?.[k] ?? 0;
+      const g = was > 0 ? (v / was - 1) * 100 : null;
+      if (g !== null && (defGain === null || g > defGain)) {
+        defGain = g;
+        defType = k;
+      }
+    }
+    const def = defGain !== null && Math.abs(defGain) >= 0.05 ? '; ' + pct(defGain) + ' biggest ' + defType + ' hit' : '';
     const travel = t.points - 1;
     const left = uncounted.length ? '; ' + plural(uncounted.length, 'line') + ' not counted' : '';
     const change = Math.abs(gain) < 0.05 ? 'no change to damage a second from the lines the app reads' : pct(gain) + ' damage a second';
-    const reason = name + ' (' + kindName(n[3]) + '): ' + change + ' for ' + plural(t.points, 'point') + ' (' + pct(perPoint) + ' a point' + (travel ? ', ' + plural(travel, 'travel node') : '') + ')' + left + '.';
-    const note = cleanNote('Node Advisor: ' + pct(gain) + ' DPS (' + pct(perPoint) + '/pt, ' + t.points + ' pt' + (t.points === 1 ? '' : 's') + ') - ' + name + left).slice(0, NOTE_MAX);
-    return { id: t.id, name, kind: n[3], path: t.path, points: t.points, dps, gain, perPoint, counted, uncounted, reason, note };
+    const reason = name + ' (' + kindName(n[3]) + '): ' + change + ' for ' + plural(t.points, 'point') + ' (' + pct(perPoint) + ' a point' + (travel ? ', ' + plural(travel, 'travel node') : '') + ')' + def + left + '.';
+    const note = cleanNote('Node Advisor: ' + pct(gain) + ' DPS (' + pct(perPoint) + '/pt, ' + t.points + ' pt' + (t.points === 1 ? '' : 's') + ') - ' + name + def + left).slice(0, NOTE_MAX);
+    return { id: t.id, name, kind: n[3], path: t.path, points: t.points, dps, gain, perPoint, counted, uncounted, reason, note, defGain, defType, defLines };
   });
-  const key = opts.sort === 'gain' ? (c: Candidate): number => c.gain : (c: Candidate): number => c.perPoint;
+  const key = opts.sort === 'defence' ? (c: Candidate): number => c.defGain ?? -1e9 : opts.sort === 'gain' ? (c: Candidate): number => c.gain : (c: Candidate): number => c.perPoint;
   candidates.sort((a, b) => key(b) - key(a) || b.gain - a.gain || a.points - b.points || a.id - b.id);
   return { status: 'ok', base, candidates: opts.limit ? candidates.slice(0, opts.limit) : candidates, reached: paths.length };
 }
