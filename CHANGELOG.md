@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.12] - 2026-12-14
+
+### Changed
+- Deploy checks (M2, version stays 0.23.11): the GitHub deploy workflow no longer hides a failed game data, gem check or tree art step behind continue-on-error; a failed fetch falls back to the last published copy with a warning on the run (game data stops the job when there is no copy), and the full test suite now runs on every deploy, the hourly one too, so a failing run never replaces the live site. New: m2deploy.test.ts.
+
 ## [0.23.11] - 2026-12-14
 
 ### Changed
