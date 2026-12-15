@@ -22,6 +22,13 @@ const MITIGATION_LOW_PCT = 15;
 const WEAK_HIT_RATIO = 0.9;
 const LOW_HIT_RATIO = { high: 0.5, medium: 0.75 };
 const GEAR_SLOT = /^(Helmet|Body Armour|Gloves|Boots|Amulet|Ring( [0-9])?|Belt)$/i;
+// H7: the main weapon set, flasks and charms, and socketed jewels are judged too; the lines that make a weapon or off-hand useful.
+const WEAPON_SLOT = /^Weapon [12]$/i;
+const FLASK_SLOT = /^(Flask|Charm) [0-9]+$/i;
+const JEWEL_SLOT = /^Jewel socket$/i;
+const WEAPON_LINE = /Damage|Level|Speed|Critical|Accuracy|Spirit/i;
+const OFFHAND_LINE = /Life|Energy Shield|Resistance|Block|Armour|Evasion|Mana/i;
+const isUnique = (g: GearItem): boolean => /^unique$/i.test(g.rarity);
 
 export interface Gap { id: string; title: string; why: string; priority: Priority }
 export interface RecCharacter extends CharacterLike { mainSkill?: string; gear?: GearItem[]; offence?: Offence }
@@ -66,21 +73,53 @@ export function defenceGaps(character: CharacterLike, pack: MechanicsPack): Defe
 
 export interface GearRec { slot: string; item: string; score: number; reasons: string[]; priority: Priority }
 
-// Worn armour, jewellery and belt, weakest first.
+// Worn armour, jewellery and belt, weakest first. H7: also the main weapons (Weapon 1 and 2), flasks, charms and socketed jewels, each
+// judged by what that slot is for. Uniques are never judged like rares: a unique is worn for its own effect, which the app cannot weigh
+// yet, so they are left out here and listed by uniquesKept.
 export function weakestGear(gear: GearItem[] | undefined): GearRec[] {
   const out: GearRec[] = [];
+  const push = (g: GearItem, score: number, reasons: string[]): void => {
+    if (score > 0) out.push({ slot: g.slot, item: g.name || g.base, score, reasons, priority: score >= 4 ? 'high' : score >= 2 ? 'medium' : 'low' });
+  };
   for (const g of gear ?? []) {
+    if (isUnique(g)) continue;
+    const texts = g.lines.map((l) => l.text);
+    const normal = /^normal$/i.test(g.rarity);
+    if (WEAPON_SLOT.test(g.slot)) {
+      const off = g.slot.endsWith('2');
+      const useful = texts.filter((t) => WEAPON_LINE.test(t) || (off && OFFHAND_LINE.test(t)));
+      const reasons: string[] = [];
+      let score = 0;
+      if (!useful.length) { score += 2; reasons.push(off ? 'no damage, defence or resistance lines' : 'no damage, speed or skill level lines'); }
+      if (normal) { score += 1; reasons.push('a normal (white) item'); }
+      push(g, score, reasons);
+      continue;
+    }
+    if (FLASK_SLOT.test(g.slot)) {
+      push(g, normal ? 1 : 0, ['a normal ' + (g.slot.startsWith('Charm') ? 'charm' : 'flask') + ' with no extra effect']);
+      continue;
+    }
+    if (JEWEL_SLOT.test(g.slot)) {
+      push(g, texts.length < 2 ? 1 : 0, ['only ' + texts.length + ' line(s)']);
+      continue;
+    }
     if (!GEAR_SLOT.test(g.slot)) continue;
-    const { sums, counted } = sumLines(g.lines.map((l) => l.text));
+    const { sums, counted } = sumLines(texts);
     const res = sums.fire + sums.cold + sums.lightning + sums.chaos;
     const reasons: string[] = [];
     let score = 0;
     if (sums.life <= 0 && sums.energyShield <= 0 && (g.energyShield ?? 0) <= 0) { score += 3; reasons.push('no Life or Energy Shield'); }
     if (res <= 0) { score += 2; reasons.push('no resistances'); }
     if (/^(rare|magic)$/i.test(g.rarity) && counted.length < 2) { score += 1; reasons.push('only ' + counted.length + ' useful line(s) (Life, resistances, attributes, movement)'); }
-    if (score > 0) out.push({ slot: g.slot, item: g.name || g.base, score, reasons, priority: score >= 4 ? 'high' : score >= 2 ? 'medium' : 'low' });
+    push(g, score, reasons);
   }
   return out.sort((a, b) => b.score - a.score);
+}
+
+// H7: the worn uniques in the judged slots. They are not scored, so the page names them and says why.
+export function uniquesKept(gear: GearItem[] | undefined): { slot: string; item: string }[] {
+  const judged = (s: string): boolean => GEAR_SLOT.test(s) || WEAPON_SLOT.test(s) || FLASK_SLOT.test(s) || JEWEL_SLOT.test(s);
+  return (gear ?? []).filter((g) => isUnique(g) && judged(g.slot)).map((g) => ({ slot: g.slot, item: g.name || g.base }));
 }
 
 export type StatGroup = 'weapon' | 'jewellery' | 'armour';

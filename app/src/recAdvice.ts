@@ -79,12 +79,22 @@ const SLOT_WHY: [RegExp, string][] = [
   [/Boots/, 'Boots are the only slot with Movement Speed, which you need to dodge and clear faster.'],
   [/Helmet|Body Armour|Gloves/, 'Armour pieces carry most of your Life, defence and resistances.'],
   [/Ring|Amulet|Belt/, 'Jewellery and the belt are where resistances and Life come cheapest.'],
+  [/^Weapon 2/, 'The off-hand is a shield, focus, quiver or second weapon: it should add damage or defence.'], // H7
+  [/^Weapon/, 'Your weapon sets most of the damage of an attack, and a caster weapon carries spell levels and damage.'],
+  [/^(Flask|Charm)/, 'Flasks and charms are cheap to improve: a magic one adds recovery or a useful effect.'],
+  [/^Jewel/, 'A jewel socket costs a passive point, so the jewel in it should carry several lines you use.'],
 ];
 
 // Why a weak slot matters and how to upgrade it now.
 export function gearTip(r: GearRec, st: Stage): Tip {
   const why = (SLOT_WHY.find(([re]) => re.test(r.slot))?.[1] ?? 'This slot is weak.') + ' Missing: ' + r.reasons.join('; ') + '.';
-  const how = ['Replace ' + r.item + ' with an item that has Life and at least one resistance' + (/Boots/.test(r.slot) ? ', plus Movement Speed' : '') + '.', st.get];
+  // H7: weapons, off-hands, flasks, charms and jewels get their own advice.
+  const first = /^Weapon 2/.test(r.slot) ? 'Replace ' + r.item + ' with an off-hand that adds damage for your skill, or Life, defence and resistances.'
+    : /^Weapon/.test(r.slot) ? 'Replace ' + r.item + ' with a weapon that has damage, speed or + skill level lines for your skill.'
+      : /^(Flask|Charm)/.test(r.slot) ? 'Swap ' + r.item + ' for a magic one with a recovery or utility mod (a Transmutation Orb makes one).'
+        : /^Jewel/.test(r.slot) ? 'Replace ' + r.item + ' with a jewel that has three or four lines you use (damage for your skill, Life or defence).'
+          : 'Replace ' + r.item + ' with an item that has Life and at least one resistance' + (/Boots/.test(r.slot) ? ', plus Movement Speed' : '') + '.';
+  const how = [first, st.get];
   return { why, how };
 }
 

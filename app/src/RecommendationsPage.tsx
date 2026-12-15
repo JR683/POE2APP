@@ -10,7 +10,7 @@ import { loadGemSet } from './offence/gemLoader';
 import type { GemSet } from './offence/gemLoader';
 import { loadTree } from './offence/modPool';
 import type { Character } from './pobImport';
-import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, supportsForSkill, weakestGear } from './recommendations';
+import { buildRecommendations, gearStatsForSkill, searchSkills, skillOptions, supportsForSkill, uniquesKept, weakestGear } from './recommendations';
 import type { Priority, RecCharacter, Recommendations as Recs, SkillOption } from './recommendations';
 import { defaultSkill, weaponKind } from './recommendationsFallback';
 import ManualSkillPicker from './ManualSkillPicker';
@@ -118,8 +118,11 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
   };
   const gear = () => {
     if (!character) return <Note text={NO_CHAR} />;
-    if (!rec.gear.length) return <Note text={character.gear?.length ? 'No weak gear slots flagged.' : 'No worn gear was imported with this character.'} />;
+    const kept = uniquesKept(character.gear); // H7
+    const keptNote = kept.length ? <Note text={'Uniques are not judged like rares, because each is worn for its own effect: ' + kept.map((u) => u.item + ' (' + u.slot + ')').join(', ') + '.'} /> : null;
+    if (!rec.gear.length) return <><Note text={character.gear?.length ? 'No weak gear slots flagged.' : 'No worn gear was imported with this character.'} />{keptNote}</>;
     return (
+      <>
       <ol className="rec-list">
         {rec.gear.map((g) => {
           const t = gearTip(g, stage);
@@ -132,6 +135,8 @@ export function RecommendationsView({ character, pack, set, advice, pick, query,
           );
         })}
       </ol>
+      {keptNote}
+      </>
     );
   };
   const stats = () => {
