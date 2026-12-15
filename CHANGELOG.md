@@ -6,6 +6,12 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.11] - 2026-12-14
+
+### Changed
+- Passive tree defence lines on the Defence tab (H6-1, version stays 0.23.10): Armour also applies to, damage taken as and Recoup as Life lines on your allocated passive tree and ascendancy nodes are now read with the item lines, so the max hits match Path of Building more closely; lines the app does not take (with a condition, Recoup as Mana or Energy Shield, Guard, Nightguard) are named as not counted. New: h6tree.test.ts.
+- Node Advisor scores defence (H6-2, version stays 0.23.10): the Armour applies to and damage taken as lines on each path are worked out with the Defence tab maths and shown as the biggest max hit change in a new Max hit column, in the reason and in the .build note, with a Max hit sort button. New: h6advisor.test.ts.
+
 ## [0.23.10] - 2026-12-14
 
 ### Changed
