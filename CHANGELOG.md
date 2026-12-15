@@ -6,6 +6,11 @@ Rules: every paste that changes the app adds a line under Unreleased. Cutting a 
 
 ## [Unreleased]
 
+## [0.23.13] - 2026-12-14
+
+### Changed
+- Weakest Gear Slots covers every slot (H7, version stays 0.23.12): the Recommendations page now also judges the main weapons (an off-hand by its damage or defence lines), normal flasks and charms, and jewels with fewer than two lines, each with its own advice, and it never judges a unique like a rare; the uniques it skips are named in one line. New: h7gear.test.ts.
+
 ## [0.23.12] - 2026-12-14
 
 ### Changed

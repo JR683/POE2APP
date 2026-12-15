@@ -115,3 +115,4 @@ Columns: version, date (America/New_York), what changed (one line), build comman
 | 0.23.10 | 2026-12-14 | Weapons on the Gear notes card, with an Add my weapons button for older plans (H9) | npm run build | PASS: build ok, js 813 kB, changelog, What's new, H9 tests pass | Harness |
 | 0.23.11 | 2026-12-14 | Passive tree defence lines on the Defence tab and a Max hit score in the Node Advisor (H6) | npm run build | PASS: build ok, js 815 kB, changelog, What's new, H6 tests pass | Harness |
 | 0.23.12 | 2026-12-14 | Deploy checks: no hidden failures, tests on every deploy, the hourly one too (M2) | npm run build | PASS: build ok, js 815 kB, changelog, What's new, M2 tests pass | Harness |
+| 0.23.13 | 2026-12-14 | Weakest Gear Slots covers weapons, flasks, charms and jewels and skips uniques (H7) | npm run build | PASS: build ok, js 818 kB, changelog, What's new, H7 tests pass | Harness |
